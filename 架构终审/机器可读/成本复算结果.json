@@ -1,0 +1,585 @@
+{
+  "meta": {
+    "note": "全部为显式假设下的算术结果，不是实测、不是报价、不是账单。",
+    "evidence_grade": "[算术/假设]",
+    "prices_cny_per_million_tokens": {
+      "strong": {
+        "input": 6.0,
+        "cached_input": 1.5,
+        "output": 18.0
+      },
+      "cheap": {
+        "input": 1.5,
+        "cached_input": 0.375,
+        "output": 4.5
+      }
+    },
+    "tokens_per_call_assumption": {
+      "plan": [
+        8000,
+        1500,
+        "strong"
+      ],
+      "draft": [
+        12000,
+        2500,
+        "strong"
+      ],
+      "merge": [
+        10000,
+        800,
+        "strong"
+      ],
+      "repair_rewrite": [
+        13000,
+        2500,
+        "strong"
+      ],
+      "extract": [
+        6000,
+        800,
+        "cheap"
+      ],
+      "judge": [
+        8000,
+        500,
+        "cheap"
+      ],
+      "retrieval_miss": [
+        1500,
+        200,
+        "cheap"
+      ]
+    },
+    "base_params": {
+      "S": 5,
+      "k": 2,
+      "J": 2,
+      "p_repair_1": 0.35,
+      "p_repair_2": 0.1,
+      "q_retrieval": 0.7,
+      "h_prompt_token": 0.6,
+      "r_retry": 0.06,
+      "max_attempts": 3,
+      "price_factor": 1.0,
+      "chars_per_chapter": 3000,
+      "author_review_min_fixed": 4.0,
+      "author_rewrite_min": 25.0,
+      "adoption_rate": 0.6,
+      "author_hour_value_cny": 60.0,
+      "infra_alloc_cny_per_chapter": 0.08,
+      "platform_ops_alloc_cny_per_chapter": 0.3,
+      "chapters_per_author_month": 22.0
+    },
+    "correction_of_A1": {
+      "A1_claim": "章节级上界 39 次调用",
+      "why_incomplete": "39 = 1 规划 + 5*(2 候选+1 合并+1 抽取+2 评审) + 2 轮修复*4 = 39，未计 5 次检索未命中与每个调用的重试",
+      "A2_values": {
+        "fixed_base_path_before_retry": 34.3,
+        "fixed_base_path_expected_retry": 36.358,
+        "retrieval_inclusive_upper_before_retry": 44,
+        "retrieval_inclusive_upper_with_expected_retry_6pct": 46.64,
+        "hard_worst_attempts_max_attempts_3": 132,
+        "max_config_k4_upper_before_retry": 54,
+        "max_config_k4_hard_worst_attempts_3": 162
+      }
+    }
+  },
+  "categories": {
+    "fixed_parameter_base_path": {
+      "definition": "S=5,k=2,J=2,q=0.70,p1=0.35,p2=0.10,r=6%,h=60%(token),max_attempts=3; 期望值口径",
+      "calls_breakdown": {
+        "planning": 1.0,
+        "drafting": 10,
+        "merge_select": 5.0,
+        "extraction": 5.0,
+        "evaluation": 10,
+        "repair_rewrite": 0.44999999999999996,
+        "repair_extract": 0.44999999999999996,
+        "repair_eval": 0.8999999999999999,
+        "retrieval_miss": 1.5000000000000002,
+        "total": 34.3
+      },
+      "calls_before_retry": 34.3,
+      "calls_after_expected_retry": 36.358,
+      "tokens": {
+        "strong_in": 183850.0,
+        "strong_out": 31625.0,
+        "cheap_in": 122150.0,
+        "cheap_out": 10110.0,
+        "total_in": 306000.0,
+        "total_out": 41735.0
+      },
+      "cost_before_retry_cny": {
+        "strong_in": 0.6067,
+        "strong_out": 0.5693,
+        "cheap_in": 0.1008,
+        "cheap_out": 0.0455,
+        "total": 1.3222
+      },
+      "cost_with_expected_retry_cny": {
+        "strong_in": 0.6431,
+        "strong_out": 0.6034,
+        "cheap_in": 0.1068,
+        "cheap_out": 0.0482,
+        "total": 1.4016
+      }
+    },
+    "retrieval_inclusive_upper_before_retry": {
+      "definition": "q=0（5 场检索全未命中）、修复打满 2 轮、k=2、J=2；重试前确定性上界",
+      "calls": 44.0,
+      "calls_breakdown": {
+        "planning": 1.0,
+        "drafting": 10,
+        "merge_select": 5.0,
+        "extraction": 5.0,
+        "evaluation": 10,
+        "repair_rewrite": 2.0,
+        "repair_extract": 2.0,
+        "repair_eval": 4.0,
+        "retrieval_miss": 5.0,
+        "total": 44.0
+      },
+      "cost_cny": {
+        "strong_in": 0.6732,
+        "strong_out": 0.639,
+        "cheap_in": 0.1332,
+        "cheap_out": 0.0612,
+        "total": 1.5066
+      }
+    },
+    "retrieval_inclusive_upper_with_expected_retry_6pct": {
+      "definition": "在上一行基础上乘 (1+r), r=6% 期望重试假设（非最坏）",
+      "calls": 46.64,
+      "cost_cny": {
+        "strong_in": 0.7136,
+        "strong_out": 0.6773,
+        "cheap_in": 0.1412,
+        "cheap_out": 0.0649,
+        "total": 1.597
+      }
+    },
+    "hard_attempt_worst_case_max_attempts_3": {
+      "definition": "每次调用都重试到上限 3 次尝试（max_attempts=3），44*3=132 次；无预算阻断时的理论最坏",
+      "calls": 132,
+      "cost_cny": {
+        "strong_in": 2.0196,
+        "strong_out": 1.917,
+        "cheap_in": 0.3997,
+        "cheap_out": 0.1836,
+        "total": 4.5199
+      }
+    },
+    "max_configurable_k4_hard_worst": {
+      "definition": "候选数上限 k=4、2 轮修复、5 次检索未命中、每次最多 3 次尝试：54*3=162 次",
+      "calls_before_retry": 54.0,
+      "worst_attempts": 162,
+      "cost_before_retry_cny": 2.3526,
+      "cost_worst_attempts_3_cny": 7.0579,
+      "stress_h0_price3x_worst_attempts_cost_cny": 30.0281
+    }
+  },
+  "hard_budget": {
+    "baseline_B_cny": 1.4016,
+    "warn_at_80pct_cny": 1.1212,
+    "hard_cap_at_130pct_cny": 1.822,
+    "note": "B=固定参数基础路径含期望重试的机器成本；硬上限=1.3B。预扣制下每次调用前按 upper_bound 预留，预留不足则不发送；因此账单不超过 hard_cap，超出需求的后果是降级/升级作者，不是继续消费。",
+    "uncapped_worst_attempts_cost_cny": 4.5199,
+    "uncapped_worst_vs_cap_ratio": 2.48,
+    "hard_cap_covers_retrieval_upper_with_6pct_retry": true,
+    "gap_to_upper_with_6pct_retry_cny": 0.225
+  },
+  "cache_audit": {
+    "prompt_prefix_cache": {
+      "current_meaning": "h=0.60 是输入 token 的加权缓存占比（token-level），不是请求级命中率",
+      "formula": "input_cost = N_in * ((1-h)*p_input + h*p_cached) / 1e6; 若给定请求级命中率 p_req 与命中时可缓存前缀 token 占比 e，则 h = p_req * e",
+      "warning": "若把 60% 当作请求级命中率且 e<1（如 0.7），真实 token 占比 h=0.42，成本高于 A1 表；请求级和 token 级不可混用"
+    },
+    "retrieval_cache": {
+      "current_meaning": "q=0.70 是请求/场景级检索缓存命中率；未命中增加 1 次便宜模型调用（1500 in/200 out），不是 token 折扣",
+      "formula": "retrieval_miss_calls = S * (1-q)"
+    },
+    "conversion_table": [
+      {
+        "request_level_hit_p_req": 0.0,
+        "cached_token_share_e": 0.5,
+        "effective_token_level_h": 0.0,
+        "base_expected_model_bill_cny": 2.0151
+      },
+      {
+        "request_level_hit_p_req": 0.0,
+        "cached_token_share_e": 0.7,
+        "effective_token_level_h": 0.0,
+        "base_expected_model_bill_cny": 2.0151
+      },
+      {
+        "request_level_hit_p_req": 0.0,
+        "cached_token_share_e": 1.0,
+        "effective_token_level_h": 0.0,
+        "base_expected_model_bill_cny": 2.0151
+      },
+      {
+        "request_level_hit_p_req": 0.3,
+        "cached_token_share_e": 0.5,
+        "effective_token_level_h": 0.15,
+        "base_expected_model_bill_cny": 1.8617
+      },
+      {
+        "request_level_hit_p_req": 0.3,
+        "cached_token_share_e": 0.7,
+        "effective_token_level_h": 0.21,
+        "base_expected_model_bill_cny": 1.8004
+      },
+      {
+        "request_level_hit_p_req": 0.3,
+        "cached_token_share_e": 1.0,
+        "effective_token_level_h": 0.3,
+        "base_expected_model_bill_cny": 1.7083
+      },
+      {
+        "request_level_hit_p_req": 0.6,
+        "cached_token_share_e": 0.5,
+        "effective_token_level_h": 0.3,
+        "base_expected_model_bill_cny": 1.7083
+      },
+      {
+        "request_level_hit_p_req": 0.6,
+        "cached_token_share_e": 0.7,
+        "effective_token_level_h": 0.42,
+        "base_expected_model_bill_cny": 1.5856
+      },
+      {
+        "request_level_hit_p_req": 0.6,
+        "cached_token_share_e": 1.0,
+        "effective_token_level_h": 0.6,
+        "base_expected_model_bill_cny": 1.4016
+      },
+      {
+        "request_level_hit_p_req": 0.85,
+        "cached_token_share_e": 0.5,
+        "effective_token_level_h": 0.425,
+        "base_expected_model_bill_cny": 1.5805
+      },
+      {
+        "request_level_hit_p_req": 0.85,
+        "cached_token_share_e": 0.7,
+        "effective_token_level_h": 0.595,
+        "base_expected_model_bill_cny": 1.4067
+      },
+      {
+        "request_level_hit_p_req": 0.85,
+        "cached_token_share_e": 1.0,
+        "effective_token_level_h": 0.85,
+        "base_expected_model_bill_cny": 1.1459
+      }
+    ]
+  },
+  "scenarios": {
+    "optimistic": {
+      "name": "optimistic",
+      "params": {
+        "S": 5,
+        "k": 1,
+        "J": 2,
+        "p_repair_1": 0.2,
+        "p_repair_2": 0.05,
+        "q_retrieval": 0.9,
+        "h_prompt_token": 0.85,
+        "r_retry": 0.03,
+        "max_attempts": 3,
+        "price_factor": 0.7,
+        "chars_per_chapter": 3000,
+        "author_review_min_fixed": 4.0,
+        "author_rewrite_min": 25.0,
+        "adoption_rate": 0.85,
+        "author_hour_value_cny": 60.0,
+        "infra_alloc_cny_per_chapter": 0.08,
+        "platform_ops_alloc_cny_per_chapter": 0.3,
+        "chapters_per_author_month": 22.0
+      },
+      "calls_before_retry": 27.5,
+      "calls_after_expected_retry": 28.325,
+      "model_bill_cny_per_chapter": 0.5084165296875,
+      "author_min_per_chapter": 7.75,
+      "author_time_value_cny_per_chapter": 7.750000000000001,
+      "platform_infra_alloc_cny_per_chapter": 0.08,
+      "platform_ops_alloc_cny_per_chapter": 0.3,
+      "platform_cash_cost_cny_per_chapter": 0.8884165296875,
+      "total_economic_cost_cny_per_chapter": 8.6384165296875,
+      "adopted_kchars_per_chapter_attempt": 2.55,
+      "per_adopted_kchar": {
+        "model_bill_cny": 0.19937903125,
+        "platform_cash_cost_cny": 0.3483986390931373,
+        "author_minutes": 3.03921568627451,
+        "author_time_value_cny": 3.0392156862745106,
+        "total_economic_cost_cny": 3.3876143253676476
+      }
+    },
+    "base": {
+      "name": "base",
+      "params": {
+        "S": 5,
+        "k": 2,
+        "J": 2,
+        "p_repair_1": 0.35,
+        "p_repair_2": 0.1,
+        "q_retrieval": 0.7,
+        "h_prompt_token": 0.6,
+        "r_retry": 0.06,
+        "max_attempts": 3,
+        "price_factor": 1.0,
+        "chars_per_chapter": 3000,
+        "author_review_min_fixed": 4.0,
+        "author_rewrite_min": 25.0,
+        "adoption_rate": 0.6,
+        "author_hour_value_cny": 60.0,
+        "infra_alloc_cny_per_chapter": 0.08,
+        "platform_ops_alloc_cny_per_chapter": 0.3,
+        "chapters_per_author_month": 22.0
+      },
+      "calls_before_retry": 34.3,
+      "calls_after_expected_retry": 36.358,
+      "model_bill_cny_per_chapter": 1.4015571750000002,
+      "author_min_per_chapter": 14.0,
+      "author_time_value_cny_per_chapter": 14.0,
+      "platform_infra_alloc_cny_per_chapter": 0.08,
+      "platform_ops_alloc_cny_per_chapter": 0.3,
+      "platform_cash_cost_cny_per_chapter": 1.7815571750000003,
+      "total_economic_cost_cny_per_chapter": 15.781557175,
+      "adopted_kchars_per_chapter_attempt": 1.7999999999999998,
+      "per_adopted_kchar": {
+        "model_bill_cny": 0.7786428750000002,
+        "platform_cash_cost_cny": 0.9897539861111114,
+        "author_minutes": 7.777777777777779,
+        "author_time_value_cny": 7.777777777777779,
+        "total_economic_cost_cny": 8.76753176388889
+      }
+    },
+    "pessimistic": {
+      "name": "pessimistic",
+      "params": {
+        "S": 5,
+        "k": 3,
+        "J": 2,
+        "p_repair_1": 0.6,
+        "p_repair_2": 0.25,
+        "q_retrieval": 0.4,
+        "h_prompt_token": 0.3,
+        "r_retry": 0.15,
+        "max_attempts": 3,
+        "price_factor": 2.0,
+        "chars_per_chapter": 3000,
+        "author_review_min_fixed": 4.0,
+        "author_rewrite_min": 25.0,
+        "adoption_rate": 0.3,
+        "author_hour_value_cny": 60.0,
+        "infra_alloc_cny_per_chapter": 0.08,
+        "platform_ops_alloc_cny_per_chapter": 0.3,
+        "chapters_per_author_month": 22.0
+      },
+      "calls_before_retry": 42.4,
+      "calls_after_expected_retry": 48.76,
+      "model_bill_cny_per_chapter": 5.003103749999998,
+      "author_min_per_chapter": 21.5,
+      "author_time_value_cny_per_chapter": 21.5,
+      "platform_infra_alloc_cny_per_chapter": 0.08,
+      "platform_ops_alloc_cny_per_chapter": 0.3,
+      "platform_cash_cost_cny_per_chapter": 5.383103749999998,
+      "total_economic_cost_cny_per_chapter": 26.883103749999997,
+      "adopted_kchars_per_chapter_attempt": 0.8999999999999999,
+      "per_adopted_kchar": {
+        "model_bill_cny": 5.559004166666665,
+        "platform_cash_cost_cny": 5.981226388888888,
+        "author_minutes": 23.888888888888893,
+        "author_time_value_cny": 23.888888888888893,
+        "total_economic_cost_cny": 29.870115277777778
+      }
+    },
+    "stress": {
+      "name": "stress",
+      "params": {
+        "S": 5,
+        "k": 3,
+        "J": 2,
+        "p_repair_1": 0.7,
+        "p_repair_2": 0.35,
+        "q_retrieval": 0.25,
+        "h_prompt_token": 0.0,
+        "r_retry": 0.2,
+        "max_attempts": 3,
+        "price_factor": 3.0,
+        "chars_per_chapter": 3000,
+        "author_review_min_fixed": 4.0,
+        "author_rewrite_min": 25.0,
+        "adoption_rate": 0.25,
+        "author_hour_value_cny": 60.0,
+        "infra_alloc_cny_per_chapter": 0.08,
+        "platform_ops_alloc_cny_per_chapter": 0.3,
+        "chapters_per_author_month": 22.0
+      },
+      "calls_before_retry": 43.95,
+      "calls_after_expected_retry": 52.74,
+      "model_bill_cny_per_chapter": 9.329823000000001,
+      "author_min_per_chapter": 22.75,
+      "author_time_value_cny_per_chapter": 22.75,
+      "platform_infra_alloc_cny_per_chapter": 0.08,
+      "platform_ops_alloc_cny_per_chapter": 0.3,
+      "platform_cash_cost_cny_per_chapter": 9.709823000000002,
+      "total_economic_cost_cny_per_chapter": 32.459823,
+      "adopted_kchars_per_chapter_attempt": 0.75,
+      "per_adopted_kchar": {
+        "model_bill_cny": 12.439764000000002,
+        "platform_cash_cost_cny": 12.94643066666667,
+        "author_minutes": 30.333333333333332,
+        "author_time_value_cny": 30.333333333333332,
+        "total_economic_cost_cny": 43.279764
+      }
+    }
+  },
+  "capacity_tiers": {
+    "S": {
+      "authors": 1,
+      "books": 1,
+      "chapters_month": 22.0,
+      "chapters_day": 0.73,
+      "monthly_model_calls_base": 799.9,
+      "evening_window_calls_base": 9.3,
+      "evening_avg_qps_base": 0.0006,
+      "evening_concurrent_chapters": 0.01,
+      "evening_peak_parallel_calls_est": 0.02,
+      "monthly_model_bill_base_cny": 30.8,
+      "monthly_platform_cash_base_cny": 39.2,
+      "monthly_total_econ_base_cny": 347.2,
+      "monthly_model_spend_hard_cap_if_every_chapter_hits_cap_cny": 40.1,
+      "worst_attempts_per_chapter_132": 132,
+      "evening_avg_qps_if_all_worst_attempts": 0.002
+    },
+    "M": {
+      "authors": 10,
+      "books": 15,
+      "chapters_month": 220.0,
+      "chapters_day": 7.33,
+      "monthly_model_calls_base": 7998.8,
+      "evening_window_calls_base": 93.3,
+      "evening_avg_qps_base": 0.0065,
+      "evening_concurrent_chapters": 0.05,
+      "evening_peak_parallel_calls_est": 0.16,
+      "monthly_model_bill_base_cny": 308.3,
+      "monthly_platform_cash_base_cny": 391.9,
+      "monthly_total_econ_base_cny": 3471.9,
+      "monthly_model_spend_hard_cap_if_every_chapter_hits_cap_cny": 400.8,
+      "worst_attempts_per_chapter_132": 132,
+      "evening_avg_qps_if_all_worst_attempts": 0.024
+    },
+    "L": {
+      "authors": 100,
+      "books": 150,
+      "chapters_month": 2200.0,
+      "chapters_day": 73.33,
+      "monthly_model_calls_base": 79987.6,
+      "evening_window_calls_base": 933.2,
+      "evening_avg_qps_base": 0.0648,
+      "evening_concurrent_chapters": 0.53,
+      "evening_peak_parallel_calls_est": 1.6,
+      "monthly_model_bill_base_cny": 3083.4,
+      "monthly_platform_cash_base_cny": 3919.4,
+      "monthly_total_econ_base_cny": 34719.4,
+      "monthly_model_spend_hard_cap_if_every_chapter_hits_cap_cny": 4008.5,
+      "worst_attempts_per_chapter_132": 132,
+      "evening_avg_qps_if_all_worst_attempts": 0.235
+    }
+  },
+  "adoption_sensitivity": [
+    {
+      "adoption_rate": 0.2,
+      "author_min_per_chapter": 24.0,
+      "author_time_value_cny": 24.0,
+      "model_bill_cny": 1.4016,
+      "platform_cash_cny": 1.7816,
+      "total_economic_cost_cny": 25.7816,
+      "model_bill_per_adopted_kchar_cny": 2.3359,
+      "platform_cash_per_adopted_kchar_cny": 2.9693,
+      "author_min_per_adopted_kchar": 40.0,
+      "total_econ_per_adopted_kchar_cny": 42.9693
+    },
+    {
+      "adoption_rate": 0.3,
+      "author_min_per_chapter": 21.5,
+      "author_time_value_cny": 21.5,
+      "model_bill_cny": 1.4016,
+      "platform_cash_cny": 1.7816,
+      "total_economic_cost_cny": 23.2816,
+      "model_bill_per_adopted_kchar_cny": 1.5573,
+      "platform_cash_per_adopted_kchar_cny": 1.9795,
+      "author_min_per_adopted_kchar": 23.889,
+      "total_econ_per_adopted_kchar_cny": 25.8684
+    },
+    {
+      "adoption_rate": 0.4,
+      "author_min_per_chapter": 19.0,
+      "author_time_value_cny": 19.0,
+      "model_bill_cny": 1.4016,
+      "platform_cash_cny": 1.7816,
+      "total_economic_cost_cny": 20.7816,
+      "model_bill_per_adopted_kchar_cny": 1.168,
+      "platform_cash_per_adopted_kchar_cny": 1.4846,
+      "author_min_per_adopted_kchar": 15.833,
+      "total_econ_per_adopted_kchar_cny": 17.318
+    },
+    {
+      "adoption_rate": 0.6,
+      "author_min_per_chapter": 14.0,
+      "author_time_value_cny": 14.0,
+      "model_bill_cny": 1.4016,
+      "platform_cash_cny": 1.7816,
+      "total_economic_cost_cny": 15.7816,
+      "model_bill_per_adopted_kchar_cny": 0.7786,
+      "platform_cash_per_adopted_kchar_cny": 0.9898,
+      "author_min_per_adopted_kchar": 7.778,
+      "total_econ_per_adopted_kchar_cny": 8.7675
+    },
+    {
+      "adoption_rate": 0.85,
+      "author_min_per_chapter": 7.75,
+      "author_time_value_cny": 7.75,
+      "model_bill_cny": 1.4016,
+      "platform_cash_cny": 1.7816,
+      "total_economic_cost_cny": 9.5316,
+      "model_bill_per_adopted_kchar_cny": 0.5496,
+      "platform_cash_per_adopted_kchar_cny": 0.6986,
+      "author_min_per_adopted_kchar": 3.039,
+      "total_econ_per_adopted_kchar_cny": 3.7379
+    },
+    {
+      "adoption_rate": 0.95,
+      "author_min_per_chapter": 5.250000000000001,
+      "author_time_value_cny": 5.250000000000001,
+      "model_bill_cny": 1.4016,
+      "platform_cash_cny": 1.7816,
+      "total_economic_cost_cny": 7.0316,
+      "model_bill_per_adopted_kchar_cny": 0.4918,
+      "platform_cash_per_adopted_kchar_cny": 0.6251,
+      "author_min_per_adopted_kchar": 1.842,
+      "total_econ_per_adopted_kchar_cny": 2.4672
+    }
+  ],
+  "budget_policy_ref": "事件契约_v2.0.json budget_policy + D-43 BudgetBaseline",
+  "degradation_order": [
+    "80% B：候选数 k 2→1（仅未开始起草场景）",
+    "80%+：关闭可选上下文增强/重排/多路径风格试探；保留检索缓存",
+    "80%+：首评审置信度>=TH-EVAL-001 且无硬规则违规时跳过第二评审",
+    "90% B：自动修复轮次上限 2→1",
+    "100% B：停止一切可选模型调用，仅完成已起草内容的必需抽取/校验/闸门",
+    "130% B：阻断新付费调用，章标 budget_blocked，升级作者"
+  ],
+  "never_cut": [
+    "授权与撤权检查",
+    "可见性/POV 过滤",
+    "抽取",
+    "硬一致性校验",
+    "闸门判定",
+    "正典 CAS",
+    "预算预留与账本",
+    "审计"
+  ]
+}

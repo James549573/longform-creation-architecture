@@ -1,0 +1,78 @@
+{
+  "world_id": "W-1991",
+  "period": {
+    "start": "1991-03",
+    "calendar": "公历",
+    "region": "虚构的澄江县"
+  },
+  "rules": [
+    {
+      "rule_id": "WR-01",
+      "type": "economic",
+      "text": "县城供销社试行柜台承包，押金与租金由县社核定",
+      "effects": [
+        "柜台承包需缴押金",
+        "赊货须经主任签字"
+      ],
+      "confidence": 0.6,
+      "historical_refs": [
+        "HIST-01"
+      ]
+    }
+  ],
+  "places": [
+    {
+      "place_id": "PLC-01",
+      "name": "澄江县供销社",
+      "attributes": {
+        "note": "虚构地点"
+      }
+    },
+    {
+      "place_id": "PLC-02",
+      "name": "供销社后院办公室",
+      "attributes": {
+        "note": "虚构地点"
+      }
+    }
+  ],
+  "organizations": [
+    {
+      "org_id": "ORG-01",
+      "name": "澄江县供销社",
+      "interests": [
+        "清理滞销库存",
+        "完成承包试点"
+      ],
+      "resources": {
+        "cash": 5000
+      }
+    }
+  ],
+  "resource_ledger": {
+    "currency": "CNY",
+    "balances": {
+      "ORG-01": 5000,
+      "CH-001": 320
+    }
+  },
+  "historical_facts": [
+    {
+      "fact_id": "HIST-01",
+      "text": "1991年价格双轨制仍在过渡",
+      "status": "true_pending",
+      "visible_to_characters": true,
+      "source_refs": [
+        "TODO-VERIFY"
+      ]
+    }
+  ],
+  "fictional_disclosures": [
+    {
+      "id": "FD-01",
+      "text": "澄江县及全部人物、商号均为虚构"
+    }
+  ],
+  "version": 1,
+  "schema_version": "1.0"
+}

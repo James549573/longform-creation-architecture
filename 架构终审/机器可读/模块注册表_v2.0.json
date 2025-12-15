@@ -1,0 +1,1665 @@
+{
+  "meta": {
+    "registry": "story-engine-module-registry",
+    "version": "2.0.0",
+    "date": "2026-07-10",
+    "phase_namespace": "PH0 paper/architecture; PH1 single-book collaborative completion; PH2 author-level learning + second book + supervised automation pilot; PH3 platform learning + cross-media expansion",
+    "deployment_policy": "PH1 modular monolith, one process, one relational DB, object store, local task queue. Logical layers are NOT microservices. Async only for evaluation batches, learning trials, derivatives.",
+    "write_policy": "Single-writer per data object. Cross-module writes only via commands/events handled by the owner.",
+    "single_writer_rule": "Only the owner listed in 数据契约.json may persist an object. LLM agents never hold final write authority.",
+    "revision": {
+      "date": "2026-07-10",
+      "from": "1.0.0",
+      "changes": [
+        "M-18 owns 改为 ['D-39']（原为 'extension of D-23'，与 D-23 归 M-01 冲突）",
+        "全部模块统一事件字段：events_emitted / events_consumed（主处理）/ broadcast_subscriptions（失效与通知）/ commands_issued / commands_handled / internal_signals_emitted / internal_signals_consumed",
+        "M-03 不再发布 DriveRenewed，改为发布 DriveRenewalProposed；M-12 为 DriveRenewed 唯一发布者",
+        "M-16 不再发布 ConsentChanged，改为发 ChangeConsent 命令给 M-18；M-18 为 ConsentChanged 唯一发布者",
+        "M-16 的 WorkbenchCommand / AuthorOverride 移出领域事件；M-17 的 Job* 移入 internal_signals；M-15 的 AssetRejected 移入 internal_signals",
+        "修正非机器可读 reads: 'D-04?' -> 'D-04 (optional)', 'D-08?' -> 'D-08 (optional)', 'read-model caches only (derived, not authoritative)' 保留但标注 owns_objects=[]"
+      ]
+    },
+    "module_count": 18,
+    "command_names": [
+      "WorkbenchCommand",
+      "CommitCanon",
+      "ChangeConsent",
+      "ReplayJob"
+    ],
+    "authority": "架构终审/00_统一架构终审稿.md + this file",
+    "supersedes": "1.1.0",
+    "note_v2": "新增 CreateBranch / MergeBranch / ResolveMergeConflict 命令；新增 M-04 的 D-40/D-41、M-07 的 D-42、M-17 的 D-43；补齐广播处理器语义、部署单元与交互授权矩阵。"
+  },
+  "modules": [
+    {
+      "id": "M-01",
+      "name": "Intent & Constraint Intake",
+      "layer": "L4",
+      "phase": "PH1",
+      "responsibility": "Normalize the raw authored seed into StoryIntent, merge author hard/soft/forbidden constraints, record assumptions and conflicts; escalate contradictions.",
+      "owns": [
+        "D-01",
+        "D-23"
+      ],
+      "reads": [
+        "D-24"
+      ],
+      "inputs": [
+        "AuthorCommand.CreateWork",
+        "raw_seed",
+        "constraints"
+      ],
+      "outputs": [
+        "StoryIntent",
+        "AuthorConstraint",
+        "AssumptionList"
+      ],
+      "events_emitted": [
+        "IntentNormalized",
+        "AuthorConstraintUpdated"
+      ],
+      "events_consumed": [],
+      "allowed_calls": [],
+      "sync_or_async": "sync",
+      "failure_recovery": "Validation error -> AuthorClarificationRequired; no partial intent persisted. Idempotent on command_id.",
+      "acceptance": "Every hard constraint appears verbatim; inferred assumptions have confidence and reversible flag; no constraint silently dropped.",
+      "broadcast_subscriptions": [
+        "PolicyPromoted",
+        "PolicyRolledBack"
+      ],
+      "commands_issued": [],
+      "commands_handled": [
+        "WorkbenchCommand"
+      ],
+      "internal_signals_emitted": [],
+      "internal_signals_consumed": [],
+      "transaction_boundary": "单写事务：D-01 + D-23 + outbox(IntentNormalized/AuthorConstraintUpdated)",
+      "idempotency": "command_id (WorkbenchCommand)",
+      "derived_read_models_owned": []
+    },
+    {
+      "id": "M-02",
+      "name": "Reading Value & Signal Analysis",
+      "layer": "L4",
+      "phase": "PH1",
+      "responsibility": "Extract genre contract, reading value profile, reader-expectation hypotheses and optional licensed market signals.",
+      "owns": [
+        "D-02",
+        "D-03",
+        "D-04"
+      ],
+      "reads": [
+        "D-01",
+        "D-23"
+      ],
+      "inputs": [
+        "StoryIntent",
+        "AuthorConstraint",
+        "optional MarketSignal"
+      ],
+      "outputs": [
+        "ReadingValueProfile",
+        "ThemeFrame",
+        "MarketSignal"
+      ],
+      "events_emitted": [
+        "ValueProfileReady",
+        "ValueConflict"
+      ],
+      "events_consumed": [
+        "IntentNormalized"
+      ],
+      "allowed_calls": [
+        "M-01"
+      ],
+      "sync_or_async": "sync",
+      "failure_recovery": "Missing market data -> prior-only mode with confidence <= 0.4; value/taboo conflict -> return to M-01 for author decision.",
+      "acceptance": "Profile contains >=1 emotional + >=1 cognitive reward; every gap is tagged as hypothesis with source; no unlicensed text stored.",
+      "broadcast_subscriptions": [
+        "AuthorConstraintUpdated",
+        "PolicyPromoted",
+        "PolicyRolledBack"
+      ],
+      "commands_issued": [],
+      "commands_handled": [],
+      "internal_signals_emitted": [],
+      "internal_signals_consumed": [],
+      "transaction_boundary": "单写事务：D-02/D-03/D-04 + outbox",
+      "idempotency": "intent_id + intent_version",
+      "derived_read_models_owned": []
+    },
+    {
+      "id": "M-03",
+      "name": "Concept & Long-Arc Planner",
+      "layer": "L4",
+      "phase": "PH1",
+      "responsibility": "Generate differentiated concepts, candidate paths, select by hard gates -> Pareto -> constrained scoring, build ArcPlan and VolumePlan.",
+      "owns": [
+        "D-05",
+        "D-11",
+        "D-12",
+        "D-16"
+      ],
+      "reads": [
+        "D-02",
+        "D-03",
+        "D-06",
+        "D-07",
+        "D-08",
+        "D-09",
+        "D-12",
+        "D-17",
+        "D-23"
+      ],
+      "inputs": [
+        "ReadingValueProfile",
+        "ThemeFrame",
+        "world/cast/drive snapshots"
+      ],
+      "outputs": [
+        "StoryPackage",
+        "CandidatePath[]",
+        "ArcPlan",
+        "VolumePlan"
+      ],
+      "events_emitted": [
+        "StoryPackageReady",
+        "AuthorChoiceRequired",
+        "DriveRenewalProposed"
+      ],
+      "events_consumed": [
+        "ValueProfileReady",
+        "DriveDecayed",
+        "ReplanRequested",
+        "PromiseOverdue",
+        "BranchMerged"
+      ],
+      "allowed_calls": [
+        "M-04",
+        "M-05",
+        "M-12",
+        "M-10"
+      ],
+      "sync_or_async": "sync (long-running extraction may be async)",
+      "failure_recovery": "No feasible concept -> return rejected reasons + 2-3 relaxation options; low confidence -> keep primary + backup, request author choice; never force a pick.",
+      "acceptance": "Five-axis diversity check passes for shortlist; every rejection has a reason; selected path has confidence and DecisionRecord reference.",
+      "broadcast_subscriptions": [
+        "AuthorConstraintUpdated",
+        "CharacterChanged",
+        "DriveRenewed",
+        "HypothesisDeprecated",
+        "PolicyPromoted",
+        "PolicyRolledBack"
+      ],
+      "commands_issued": [],
+      "commands_handled": [
+        "WorkbenchCommand"
+      ],
+      "internal_signals_emitted": [],
+      "internal_signals_consumed": [],
+      "transaction_boundary": "单写事务：D-05/D-11/D-12/D-16 + outbox；不写世界对象",
+      "idempotency": "package_id / drive_renewal_proposal_id",
+      "derived_read_models_owned": []
+    },
+    {
+      "id": "M-04",
+      "name": "World Canon & Event Store",
+      "layer": "L3",
+      "phase": "PH1",
+      "responsibility": "Sole writer of world model, canonical facts, events, snapshots and revisions. Validates time/causality/visibility/immutability, assigns sequence, emits committed events.",
+      "owns": [
+        "D-06",
+        "D-18",
+        "D-20",
+        "D-21",
+        "D-38",
+        "D-40",
+        "D-41"
+      ],
+      "reads": [
+        "D-07",
+        "D-23",
+        "D-40",
+        "D-41"
+      ],
+      "inputs": [
+        "EventProposed",
+        "Command.Revision",
+        "WorldInit"
+      ],
+      "outputs": [
+        "EventCommitted",
+        "CanonFact",
+        "StateSnapshot",
+        "CanonConflict"
+      ],
+      "events_emitted": [
+        "EventCommitted",
+        "CanonRevised",
+        "CanonConflict",
+        "BranchMerged",
+        "BranchMergeFailed"
+      ],
+      "events_consumed": [
+        "EventProposed"
+      ],
+      "allowed_calls": [],
+      "sync_or_async": "sync write; subscriptions async",
+      "failure_recovery": "Append-only log; write conflict -> reject with conflicting fact ids; partial transaction rolled back; snapshots rebuildable from event 0.",
+      "acceptance": "No in-place update; every fact traces to an event; replay reproduces state_hash; non-owner writes rejected in tests.",
+      "broadcast_subscriptions": [],
+      "commands_issued": [],
+      "commands_handled": [
+        "CommitCanon",
+        "WorkbenchCommand",
+        "CreateBranch",
+        "MergeBranch",
+        "ResolveMergeConflict"
+      ],
+      "internal_signals_emitted": [],
+      "internal_signals_consumed": [],
+      "transaction_boundary": "正典提交事务：D-20 + D-18 + D-21 指针 + D-38(若有) + outbox(EventCommitted) 同一 DB 事务；快照可后置重算",
+      "idempotency": "command_id=CommitCanon；event_id；expected_sequence 乐观锁",
+      "derived_read_models_owned": []
+    },
+    {
+      "id": "M-05",
+      "name": "Character & Belief Engine",
+      "layer": "L3",
+      "phase": "PH1",
+      "responsibility": "Own character profiles, relationship edges and private beliefs; update beliefs only from witnessed/told events; enforce character change rules.",
+      "owns": [
+        "D-07",
+        "D-08",
+        "D-19"
+      ],
+      "reads": [
+        "D-18",
+        "D-20"
+      ],
+      "inputs": [
+        "EventCommitted",
+        "Command.CharacterEdit"
+      ],
+      "outputs": [
+        "Character",
+        "RelationshipEdge",
+        "Belief",
+        "BeliefUpdated",
+        "OOCSignal"
+      ],
+      "events_emitted": [
+        "BeliefUpdated",
+        "CharacterChanged",
+        "OOCSignal"
+      ],
+      "events_consumed": [
+        "EventCommitted",
+        "CanonRevised",
+        "BranchMerged"
+      ],
+      "allowed_calls": [],
+      "sync_or_async": "sync",
+      "failure_recovery": "Unknown source event -> reject belief update; revision -> rebuild beliefs from revision point for affected characters.",
+      "acceptance": "Every belief has source_event or explicit self_deception; values change only via CharacterChangeEvent with >=2 pressures + irreversible choice + cost.",
+      "broadcast_subscriptions": [],
+      "commands_issued": [],
+      "commands_handled": [],
+      "internal_signals_emitted": [],
+      "internal_signals_consumed": [],
+      "transaction_boundary": "消费事务：信念/关系更新 + 已处理消息表 + outbox(BeliefUpdated) 同一事务；按 event_id 幂等",
+      "idempotency": "event_id（消费去重表）",
+      "derived_read_models_owned": []
+    },
+    {
+      "id": "M-06",
+      "name": "Chapter & Scene Planner",
+      "layer": "L4",
+      "phase": "PH1",
+      "responsibility": "Produce rolling ChapterPlan (must-change, banned, exit conditions) and SceneSpec/Beat with POV and visible facts; block chapters with no meaningful progress.",
+      "owns": [
+        "D-13",
+        "D-14",
+        "D-15"
+      ],
+      "reads": [
+        "D-04",
+        "D-06",
+        "D-07",
+        "D-08",
+        "D-10",
+        "D-12",
+        "D-13",
+        "D-22",
+        "D-23"
+      ],
+      "inputs": [
+        "VolumePlan",
+        "StateSnapshot",
+        "StoryDrive[]",
+        "Promise[]",
+        "ReaderState"
+      ],
+      "outputs": [
+        "ChapterPlan",
+        "SceneSpec[]",
+        "ChapterBlocked",
+        "ReplanRequested"
+      ],
+      "events_emitted": [
+        "ChapterPlanned",
+        "SceneSpecReady",
+        "ChapterBlocked",
+        "ReplanRequested"
+      ],
+      "events_consumed": [
+        "StoryPackageReady",
+        "DriveRenewed",
+        "RepairExhausted",
+        "PromiseOverdue",
+        "DriveDecayed",
+        "BranchMerged",
+        "BranchMergeFailed"
+      ],
+      "allowed_calls": [
+        "M-04",
+        "M-05",
+        "M-12"
+      ],
+      "sync_or_async": "sync",
+      "failure_recovery": "No progress possible -> ChapterBlocked with diagnosis, do not emit filler; replan <=2 rounds then escalate to author.",
+      "acceptance": "Each plan has 2-3 mandatory state changes and exit conditions; banned list references prior evidence; scene specs pass visibility pre-check.",
+      "broadcast_subscriptions": [
+        "AuthorConstraintUpdated",
+        "BudgetWarning",
+        "CharacterChanged",
+        "ReaderStateUpdated",
+        "RepairRequested",
+        "PolicyPromoted",
+        "PolicyRolledBack"
+      ],
+      "commands_issued": [],
+      "commands_handled": [
+        "WorkbenchCommand"
+      ],
+      "internal_signals_emitted": [],
+      "internal_signals_consumed": [],
+      "transaction_boundary": "单写事务：D-13/D-14/D-15 + outbox",
+      "idempotency": "chapter_plan_id + base_snapshot_seq + policy_version",
+      "derived_read_models_owned": []
+    },
+    {
+      "id": "M-07",
+      "name": "Memory Retrieval & Context Assembly",
+      "layer": "L2",
+      "phase": "PH1",
+      "responsibility": "Build role-visible context for a scene: filter facts/beliefs/memories by POV and time, retrieve relevant history, summarize within budget, expose forbidden-leak list.",
+      "owns": [
+        "D-42"
+      ],
+      "reads": [
+        "D-04 (optional)",
+        "D-07",
+        "D-08",
+        "D-09",
+        "D-10",
+        "D-13",
+        "D-14",
+        "D-18",
+        "D-19",
+        "D-20",
+        "D-22",
+        "D-42"
+      ],
+      "inputs": [
+        "SceneSpec",
+        "ContextBudget",
+        "PolicyVersion.P2"
+      ],
+      "outputs": [
+        "AssembledContext",
+        "ForbiddenLeakList",
+        "ContextTrace"
+      ],
+      "events_emitted": [
+        "ContextAssembled"
+      ],
+      "events_consumed": [
+        "SceneSpecReady",
+        "CanonRevised",
+        "BeliefUpdated",
+        "CharacterChanged",
+        "ConsentChanged",
+        "BranchMerged"
+      ],
+      "allowed_calls": [
+        "M-04",
+        "M-05",
+        "M-12"
+      ],
+      "sync_or_async": "sync",
+      "failure_recovery": "Retrieval failure -> degrade to minimal canon+scene spec, log degraded flag; never inject unfiltered facts. Budget overflow -> drop oldest low-relevance chunks, keep current scene and beliefs.",
+      "acceptance": "No fact outside character visibility enters context; forbidden leak list non-empty when appropriate; context trace reproduces retrieval.",
+      "owns_derived": [
+        "read-model caches (derived, not authoritative; rebuildable)"
+      ],
+      "broadcast_subscriptions": [
+        "PolicyPromoted",
+        "PolicyRolledBack",
+        "HypothesisDeprecated",
+        "EventCommitted"
+      ],
+      "commands_issued": [],
+      "commands_handled": [],
+      "internal_signals_emitted": [],
+      "internal_signals_consumed": [],
+      "transaction_boundary": "只读；写派生缓存不进入权威事务；缓存条目带 built_from_sequence",
+      "idempotency": "scene_id + canon_seq + policy_version（缓存键）",
+      "derived_read_models_owned": [
+        "RM-01",
+        "RM-02"
+      ]
+    },
+    {
+      "id": "M-08",
+      "name": "Scene Drafting",
+      "layer": "L5",
+      "phase": "PH1",
+      "responsibility": "Generate scene drafts from SceneSpec + AssembledContext with N samples; no persistence authority; return text + self-reported uncertainties.",
+      "owns": [],
+      "reads": [
+        "AssembledContext",
+        "SceneSpec",
+        "StyleGuide local",
+        "PolicyVersion.P1"
+      ],
+      "inputs": [
+        "SceneSpec",
+        "AssembledContext",
+        "sample_count",
+        "model_route"
+      ],
+      "outputs": [
+        "SceneDraft",
+        "DraftMeta"
+      ],
+      "events_emitted": [
+        "DraftProduced",
+        "ModelCallFailed"
+      ],
+      "events_consumed": [
+        "SceneSpecReady",
+        "ContextAssembled",
+        "RepairRequested"
+      ],
+      "allowed_calls": [],
+      "sync_or_async": "sync per draft; samples may parallelize",
+      "failure_recovery": "Timeout/refusal -> retry with backup model; partial -> discard sample; all fail -> RepairExhausted with diagnostics, keep prior snapshot.",
+      "acceptance": "Draft references only provided context; metadata records/ model/prompt/policy versions; can produce >=1 valid sample within budget.",
+      "owns_note": "仅持有临时草稿工件；发布后由 M-15 写 D-33。",
+      "broadcast_subscriptions": [
+        "PolicyPromoted",
+        "PolicyRolledBack",
+        "BudgetWarning"
+      ],
+      "commands_issued": [],
+      "commands_handled": [],
+      "internal_signals_emitted": [],
+      "internal_signals_consumed": [],
+      "transaction_boundary": "无持久写；草稿与元数据写对象存储，状态由调用方事务推进",
+      "idempotency": "draft_request_id（scene_id+round+sample_idx）",
+      "derived_read_models_owned": []
+    },
+    {
+      "id": "M-09",
+      "name": "Extraction & Consistency Validator",
+      "layer": "L6",
+      "phase": "PH1",
+      "responsibility": "Extract candidate events/facts/state changes from drafts and check hard rules: world rules, timeline, knowledge visibility, repetition, promise, word count, prohibited content.",
+      "owns": [],
+      "reads": [
+        "D-06",
+        "D-18",
+        "D-19",
+        "D-20",
+        "D-10",
+        "D-13",
+        "D-14"
+      ],
+      "inputs": [
+        "SceneDraft",
+        "SceneSpec",
+        "StateSnapshot"
+      ],
+      "outputs": [
+        "ExtractedEvents",
+        "HardViolations",
+        "ValidationPassed/Failed"
+      ],
+      "events_emitted": [
+        "ValidationPassed",
+        "ValidationFailed",
+        "EventProposed"
+      ],
+      "events_consumed": [
+        "DraftProduced"
+      ],
+      "allowed_calls": [
+        "M-04"
+      ],
+      "sync_or_async": "sync (rules); LLM extraction may be async",
+      "failure_recovery": "Extraction low confidence -> flag needs_review, do not silently accept; validator crash -> fail closed (no canonization).",
+      "acceptance": "Every extracted event has source text span; every hard violation has rule id + evidence; visibility leak tests catch injected leaks.",
+      "owns_note": "无权威对象；产出为临时校验/修复工件，经 owner 命令落库。",
+      "broadcast_subscriptions": [
+        "CanonConflict",
+        "PolicyPromoted",
+        "PolicyRolledBack"
+      ],
+      "commands_issued": [],
+      "commands_handled": [],
+      "internal_signals_emitted": [],
+      "internal_signals_consumed": [],
+      "transaction_boundary": "无持久写；候选事件交 M-04 暂存（按 draft_id 键）",
+      "idempotency": "draft_id",
+      "derived_read_models_owned": []
+    },
+    {
+      "id": "M-10",
+      "name": "Quality Evaluation",
+      "layer": "L6",
+      "phase": "PH1",
+      "responsibility": "Evaluate scenes/chapters/concepts on four layers (language, plot, reader psychology, long-term narrative) with hard rules, judges and human anchors; report confidence and disagreement.",
+      "owns": [
+        "D-17"
+      ],
+      "reads": [
+        "D-02",
+        "D-03",
+        "D-10",
+        "D-12",
+        "D-13",
+        "D-14",
+        "D-22",
+        "D-28"
+      ],
+      "inputs": [
+        "Candidate artifact",
+        "RubricVersion",
+        "AnchorSet"
+      ],
+      "outputs": [
+        "EvalReport",
+        "gate_result",
+        "LowConfidenceAlert"
+      ],
+      "events_emitted": [
+        "EvalCompleted",
+        "EvalLowConfidence",
+        "GateFailed",
+        "GatePassed"
+      ],
+      "events_consumed": [
+        "DraftProduced",
+        "ValidationPassed",
+        "RepairSucceeded"
+      ],
+      "allowed_calls": [
+        "M-04",
+        "M-05",
+        "M-12"
+      ],
+      "sync_or_async": "hard rules sync; LLM judges async with barrier",
+      "failure_recovery": "Judge timeout -> retry/alternate model family; persistent disagreement -> lower confidence, mark needs_review, never fabricate consensus.",
+      "acceptance": "No single scalar total; every score has confidence + evidence; self-family judging avoided or flagged; human anchor version recorded.",
+      "broadcast_subscriptions": [
+        "OOCSignal",
+        "ReaderStateUpdated",
+        "AssetPublished",
+        "CharacterChanged",
+        "ModelVersionChanged",
+        "PolicyPromoted",
+        "PolicyRolledBack"
+      ],
+      "commands_issued": [],
+      "commands_handled": [],
+      "internal_signals_emitted": [],
+      "internal_signals_consumed": [],
+      "transaction_boundary": "单写事务：D-17 + outbox；评价调用不持有 DB 事务",
+      "idempotency": "draft_id + rubric_version",
+      "derived_read_models_owned": []
+    },
+    {
+      "id": "M-11",
+      "name": "Repair Orchestrator",
+      "layer": "L6",
+      "phase": "PH1",
+      "responsibility": "Route failures to targeted repairs: rewrite scenes, adjust plan, request canon revision; enforce max rounds and escalation; never write canonical state directly.",
+      "owns": [],
+      "reads": [
+        "D-17",
+        "D-13",
+        "D-14",
+        "PolicyVersion.P6",
+        "D-25",
+        "D-26"
+      ],
+      "inputs": [
+        "EvalReport",
+        "HardViolations",
+        "RepairPolicy"
+      ],
+      "outputs": [
+        "RepairRequest",
+        "RepairResult",
+        "RepairExhausted"
+      ],
+      "events_emitted": [
+        "RepairRequested",
+        "RepairSucceeded",
+        "RepairExhausted",
+        "AuthorEscalation"
+      ],
+      "events_consumed": [
+        "ValidationFailed",
+        "ValidationPassed",
+        "GateFailed",
+        "EvalLowConfidence",
+        "GatePassed",
+        "ModelCallFailed",
+        "BranchMergeFailed"
+      ],
+      "allowed_calls": [
+        "M-08",
+        "M-09",
+        "M-10"
+      ],
+      "sync_or_async": "sync orchestration",
+      "failure_recovery": "Max rounds reached or same signature repeats -> stop, preserve best draft + reasons, escalate to author or block chapter.",
+      "acceptance": "Repairs always re-pass validator/evaluator; rollback path exists for every repair type; no hidden edits to canon.",
+      "owns_note": "无权威对象；产出为临时校验/修复工件，经 owner 命令落库。",
+      "broadcast_subscriptions": [
+        "ChapterPlanned",
+        "ChapterBlocked",
+        "CanonConflict",
+        "OOCSignal",
+        "EvalCompleted",
+        "BudgetWarning",
+        "PolicyPromoted",
+        "PolicyRolledBack"
+      ],
+      "commands_issued": [
+        "CommitCanon"
+      ],
+      "commands_handled": [
+        "WorkbenchCommand"
+      ],
+      "internal_signals_emitted": [],
+      "internal_signals_consumed": [],
+      "transaction_boundary": "编排状态（临时）单写；跨模块副作用全部通过命令/事件，不直接写他方对象",
+      "idempotency": "target + round + failure_signature",
+      "derived_read_models_owned": []
+    },
+    {
+      "id": "M-12",
+      "name": "Story Drive, Promise & Reader State Ledger",
+      "layer": "L3",
+      "phase": "PH1",
+      "responsibility": "Maintain drives, promise ledger and reader state; detect decay/overdue; renew drives only from existing assets; emit alerts to planner.",
+      "owns": [
+        "D-09",
+        "D-10",
+        "D-22"
+      ],
+      "reads": [
+        "D-18",
+        "D-20",
+        "D-33"
+      ],
+      "inputs": [
+        "EventCommitted",
+        "AssetPublished",
+        "PlanHooks"
+      ],
+      "outputs": [
+        "DriveDecayed",
+        "PromiseOverdue",
+        "DriveRenewed",
+        "LedgerSnapshot"
+      ],
+      "events_emitted": [
+        "DriveDecayed",
+        "PromiseOverdue",
+        "DriveRenewed",
+        "ReaderStateUpdated"
+      ],
+      "events_consumed": [
+        "EventCommitted",
+        "AssetPublished",
+        "CanonRevised",
+        "DriveRenewalProposed",
+        "BranchMerged"
+      ],
+      "allowed_calls": [
+        "M-04"
+      ],
+      "sync_or_async": "async subscriber; barrier after chapter commit so next plan reads fresh state",
+      "failure_recovery": "Missed event -> replay from last_sequence; conflict -> rebuild ledger from canon + published assets; never infer reader knowledge from unpublished plans.",
+      "acceptance": "Every promise has plant + window + fairness rule; overdue detected; reader-known facts only from published chapters; renewal references old asset.",
+      "broadcast_subscriptions": [
+        "BeliefUpdated"
+      ],
+      "commands_issued": [],
+      "commands_handled": [
+        "WorkbenchCommand"
+      ],
+      "internal_signals_emitted": [],
+      "internal_signals_consumed": [],
+      "transaction_boundary": "消费事务：D-09/D-10/D-22 + 已处理消息表 + outbox 同一事务；章提交后同步屏障",
+      "idempotency": "event_id（消费去重表）；renewal_proposal_id",
+      "derived_read_models_owned": [
+        "RM-03"
+      ]
+    },
+    {
+      "id": "M-13",
+      "name": "Case & Mechanism Library",
+      "layer": "L2",
+      "phase": "PH1",
+      "responsibility": "Store positive/failure cases with context features and usage rules; forbid failure cases as positive examples; serve retrieval to learning and generation.",
+      "owns": [
+        "D-25",
+        "D-26"
+      ],
+      "reads": [
+        "D-17",
+        "D-08 (optional)",
+        "D-13"
+      ],
+      "inputs": [
+        "EvalCompleted",
+        "EventCommitted",
+        "AuthorEdit"
+      ],
+      "outputs": [
+        "CaseRecord",
+        "FailureCase",
+        "CaseQueryResult"
+      ],
+      "events_emitted": [
+        "CaseRecorded",
+        "CaseQuarantined"
+      ],
+      "events_consumed": [
+        "EvalCompleted",
+        "RepairExhausted",
+        "AssetPublished",
+        "ConsentChanged"
+      ],
+      "allowed_calls": [
+        "M-10"
+      ],
+      "sync_or_async": "async",
+      "failure_recovery": "Extraction failure -> keep raw trace ref for manual review; duplicate cases -> merge by content hash; poisoned case -> quarantine flag.",
+      "acceptance": "FailureCase.forbidden_as_positive_example enforced by retrieval; every case links to evidence refs; no copyrighted full text beyond allowed excerpt lengths.",
+      "broadcast_subscriptions": [
+        "EventCommitted"
+      ],
+      "commands_issued": [],
+      "commands_handled": [],
+      "internal_signals_emitted": [],
+      "internal_signals_consumed": [],
+      "transaction_boundary": "单写事务：D-25/D-26 + outbox；撤权清理按 ConsentChanged 版本条件执行",
+      "idempotency": "eval_id / asset_id（内容哈希去重）",
+      "derived_read_models_owned": []
+    },
+    {
+      "id": "M-14",
+      "name": "Learning, Trials & Policy Registry",
+      "layer": "L7",
+      "phase": "PH2 (shadow) / PH3 (platform)",
+      "responsibility": "Attribute outcomes, maintain mechanism cards, run shadow/controlled trials, manage policy versions across seven slots, thresholds registry, promotion/rollback.",
+      "owns": [
+        "D-27",
+        "D-28",
+        "D-29",
+        "D-30",
+        "D-31",
+        "D-32",
+        "D-35",
+        "D-37"
+      ],
+      "reads": [
+        "D-25",
+        "D-26",
+        "D-17",
+        "D-36",
+        "D-01",
+        "D-02"
+      ],
+      "inputs": [
+        "CaseRecorded",
+        "EvalCompleted",
+        "AuthorEdit",
+        "ExperimentRequest",
+        "HumanAnchorReview"
+      ],
+      "outputs": [
+        "PolicyVersion",
+        "ValidationTrial",
+        "DeprecationRecord",
+        "ThresholdRegistry"
+      ],
+      "events_emitted": [
+        "PolicyPromoted",
+        "PolicyRolledBack",
+        "TrialCompleted",
+        "HypothesisDeprecated"
+      ],
+      "events_consumed": [
+        "CaseRecorded",
+        "EvalCompleted",
+        "ModelVersionChanged",
+        "ConsentChanged",
+        "CaseQuarantined"
+      ],
+      "allowed_calls": [
+        "M-13",
+        "M-10",
+        "M-17"
+      ],
+      "sync_or_async": "async only; never in the chapter critical path",
+      "failure_recovery": "Trial inconclusive -> remains shadow; contamination/model change -> revalidate; bad active policy -> rollback to parent with DeprecationRecord.",
+      "acceptance": "No active policy without passed trial or explicit author opt-in for local-only; model upgrade invalidates prior claims; every promotion hash-addressed and rollback-tested.",
+      "broadcast_subscriptions": [],
+      "commands_issued": [],
+      "commands_handled": [
+        "WorkbenchCommand"
+      ],
+      "internal_signals_emitted": [],
+      "internal_signals_consumed": [],
+      "transaction_boundary": "异步事务：D-27..32/D-35/D-37 + outbox；不在章节关键路径",
+      "idempotency": "trial_id / policy_id+version",
+      "derived_read_models_owned": []
+    },
+    {
+      "id": "M-15",
+      "name": "Delivery & Cross-media Assets",
+      "layer": "L8",
+      "phase": "PH1 text / PH3 derivatives",
+      "responsibility": "Persist published text and derivative assets (POV variants, taste variants, storyboards, scripts, interactive scenes); manage versions and publication state; never writes canon.",
+      "owns": [
+        "D-33",
+        "D-34"
+      ],
+      "reads": [
+        "D-14",
+        "D-18",
+        "D-20",
+        "D-22",
+        "D-12"
+      ],
+      "inputs": [
+        "DeliverableRequest",
+        "ApprovedDraft",
+        "DerivativeSpec"
+      ],
+      "outputs": [
+        "Asset",
+        "DerivativeSpec",
+        "PublicationRecord"
+      ],
+      "events_emitted": [
+        "AssetPublished",
+        "DerivativeGenerated"
+      ],
+      "events_consumed": [
+        "CanonRevised",
+        "EventCommitted",
+        "ConsentChanged",
+        "BranchMerged"
+      ],
+      "allowed_calls": [
+        "M-04",
+        "M-12",
+        "M-08"
+      ],
+      "sync_or_async": "text publish sync; derivatives async",
+      "failure_recovery": "Generation failure -> keep source asset, mark derivative failed with reason; canon revision -> mark affected derivatives stale, do not silently regenerate.",
+      "acceptance": "Derivative traces to source scene + canon version; no canon writes; published assets immutable.",
+      "broadcast_subscriptions": [
+        "AuthorizationDenied",
+        "ComplianceFlag",
+        "PolicyRolledBack"
+      ],
+      "commands_issued": [],
+      "commands_handled": [
+        "WorkbenchCommand"
+      ],
+      "internal_signals_emitted": [
+        "AssetRejected"
+      ],
+      "internal_signals_consumed": [],
+      "transaction_boundary": "单写事务：D-33/D-34 + outbox；已发布资产不可变，只追加版本/状态",
+      "idempotency": "asset_id（不可变版本）；source_ref+type",
+      "derived_read_models_owned": []
+    },
+    {
+      "id": "M-16",
+      "name": "Creator Workbench & Governance API",
+      "layer": "L9",
+      "phase": "PH1",
+      "responsibility": "Author-facing commands and views: plan review, take-over, edit, approve, rollback, consent toggles, decision log; records DecisionRecord; enforces author final control.",
+      "owns": [
+        "D-24"
+      ],
+      "reads": [
+        "all authorized views"
+      ],
+      "inputs": [
+        "AuthorCommand",
+        "AuthorEdit",
+        "ConsentChange"
+      ],
+      "outputs": [
+        "Commands to modules",
+        "DecisionRecord",
+        "WorkbenchView"
+      ],
+      "events_emitted": [],
+      "events_consumed": [
+        "AuthorChoiceRequired",
+        "AuthorEscalation",
+        "BranchMerged",
+        "BranchMergeFailed"
+      ],
+      "allowed_calls": [
+        "M-01",
+        "M-03",
+        "M-06",
+        "M-11",
+        "M-14",
+        "M-15",
+        "M-04",
+        "M-12",
+        "M-17"
+      ],
+      "sync_or_async": "sync",
+      "failure_recovery": "Command conflicts -> optimistic version check, reject stale edit and show diff; author edits become RevisionRecord/DecisionRecord, never direct overwrite.",
+      "acceptance": "Every author override auditable; author can always pause learning/rollback; UI views show confidence and evidence, not just scores.",
+      "broadcast_subscriptions": [
+        "ValueConflict",
+        "StoryPackageReady",
+        "ChapterPlanned",
+        "ChapterBlocked",
+        "CanonConflict",
+        "OOCSignal",
+        "EvalCompleted",
+        "EvalLowConfidence",
+        "RepairSucceeded",
+        "RepairExhausted",
+        "PromiseOverdue",
+        "DerivativeGenerated",
+        "CaseQuarantined",
+        "TrialCompleted",
+        "HypothesisDeprecated",
+        "BudgetWarning",
+        "AuthorizationDenied",
+        "PolicyPromoted",
+        "PolicyRolledBack",
+        "ConsentChanged",
+        "ComplianceFlag"
+      ],
+      "commands_issued": [
+        "WorkbenchCommand",
+        "ChangeConsent",
+        "ReplayJob",
+        "CreateBranch",
+        "MergeBranch",
+        "ResolveMergeConflict"
+      ],
+      "commands_handled": [],
+      "internal_signals_emitted": [
+        "AuthorOverride"
+      ],
+      "internal_signals_consumed": [],
+      "transaction_boundary": "命令受理：D-24 与命令幂等记录同一事务；不直接写业务对象",
+      "idempotency": "command_id",
+      "derived_read_models_owned": [
+        "RM-04"
+      ]
+    },
+    {
+      "id": "M-17",
+      "name": "Agent Runtime, Cost & Observability",
+      "layer": "L1",
+      "phase": "PH1",
+      "responsibility": "Task queue, retries, idempotency, dead-letter, model gateway, prompt/policy resolution, budget ledger, tracing, cost guard and degradation.",
+      "owns": [
+        "D-36",
+        "D-43"
+      ],
+      "reads": [
+        "D-31",
+        "D-37",
+        "D-43"
+      ],
+      "inputs": [
+        "JobRequest",
+        "ModelCall"
+      ],
+      "outputs": [
+        "JobResult",
+        "CostLedger",
+        "TraceSpan",
+        "BudgetWarning"
+      ],
+      "events_emitted": [
+        "BudgetWarning",
+        "ModelVersionChanged"
+      ],
+      "events_consumed": [],
+      "allowed_calls": [],
+      "sync_or_async": "infrastructure; sync for model calls, async for queues",
+      "failure_recovery": "At-least-once queue with idempotency keys; retry/backoff; dead-letter with replay; budget at 80% -> degrade, 130% -> stop and mark.",
+      "acceptance": "Every model call has trace + cost row; jobs resumable from checkpoint; no lost task on restart.",
+      "broadcast_subscriptions": [
+        "ContextAssembled",
+        "ModelCallFailed",
+        "AuthorizationDenied",
+        "PolicyPromoted",
+        "PolicyRolledBack",
+        "ConsentChanged"
+      ],
+      "commands_issued": [],
+      "commands_handled": [
+        "WorkbenchCommand",
+        "ReplayJob"
+      ],
+      "internal_signals_emitted": [
+        "JobQueued",
+        "JobStarted",
+        "JobSucceeded",
+        "JobFailed",
+        "JobDeadLettered"
+      ],
+      "internal_signals_consumed": [
+        "JobQueued",
+        "JobStarted",
+        "JobSucceeded",
+        "JobFailed",
+        "JobDeadLettered"
+      ],
+      "transaction_boundary": "作业状态与 D-36 账本同库事务；模型调用在事务外，预留/结算分两步写",
+      "idempotency": "job_id + attempt；message_id；reservation_id",
+      "derived_read_models_owned": []
+    },
+    {
+      "id": "M-18",
+      "name": "Safety, Authorization & Compliance",
+      "layer": "L9",
+      "phase": "PH1",
+      "responsibility": "Check platform content policy, historical/factual risk flags, licensing/consent, data isolation; veto forbidden operations; audit.",
+      "owns": [
+        "D-39"
+      ],
+      "reads": [
+        "D-23",
+        "D-06",
+        "D-03"
+      ],
+      "inputs": [
+        "PolicyCheckRequest",
+        "ConsentChange"
+      ],
+      "outputs": [
+        "AuthorizationDenied",
+        "ComplianceFlag",
+        "Redaction"
+      ],
+      "events_emitted": [
+        "ConsentChanged",
+        "AuthorizationDenied",
+        "ComplianceFlag"
+      ],
+      "events_consumed": [],
+      "allowed_calls": [],
+      "sync_or_async": "sync gate",
+      "failure_recovery": "Uncertain -> fail closed for publication; flag for human review; never bypass by fallback model.",
+      "acceptance": "Content/consent checks run before publish and before cross-book use; denial reasons logged; no cross-tenant read without consent.",
+      "owns_note": "授权/同意记录 D-39 ConsentRecord；D-23 仍归 M-01。",
+      "broadcast_subscriptions": [
+        "AuthorConstraintUpdated"
+      ],
+      "commands_issued": [],
+      "commands_handled": [
+        "ChangeConsent"
+      ],
+      "internal_signals_emitted": [],
+      "internal_signals_consumed": [],
+      "transaction_boundary": "授权事务：D-39 + outbox(ConsentChanged) 同一事务；版本 CAS 拒绝旧授权",
+      "idempotency": "command_id；author_id + authorization_version CAS",
+      "layer_note": "cross-cutting (L9 governance)",
+      "derived_read_models_owned": []
+    }
+  ],
+  "deployment": {
+    "units": [
+      {
+        "unit_id": "U-1",
+        "kind": "modular_monolith",
+        "modules": [
+          "M-01",
+          "M-02",
+          "M-03",
+          "M-04",
+          "M-05",
+          "M-06",
+          "M-07",
+          "M-08",
+          "M-09",
+          "M-10",
+          "M-11",
+          "M-12",
+          "M-13",
+          "M-14",
+          "M-15",
+          "M-16",
+          "M-17",
+          "M-18"
+        ],
+        "process": "single API + worker process with local durable queue; async only for eval batches/learning/derivatives",
+        "datastore": "single relational DB + single object store",
+        "isolation": "module boundaries enforced by schema ownership, command/event contracts, and code review; no network RPC between modules in PH1-PH2",
+        "note": "逻辑层不是微服务；至少 4 条拆分触发条件见 00 终审稿。"
+      }
+    ],
+    "split_triggers": [
+      "单库写锁/队列积压成为可测瓶颈且垂直扩容 2 次仍不达标",
+      "独立团队需要独立发布节奏且契约测试覆盖 >90%",
+      "学习/导数任务与交互写作出现资源隔离硬要求（如合规或配额）",
+      "单章流水线跨机恢复 RTO 超过已约定目标且单体无法通过租约解决"
+    ]
+  },
+  "interaction_permissions": {
+    "modules": {
+      "M-01": {
+        "object_writes": [
+          "D-01",
+          "D-23"
+        ],
+        "commands_issued": [],
+        "commands_handled": [
+          "WorkbenchCommand"
+        ],
+        "events_emitted": [
+          "IntentNormalized",
+          "AuthorConstraintUpdated"
+        ],
+        "event_subscriptions": [
+          "PolicyPromoted",
+          "PolicyRolledBack"
+        ],
+        "internal_signals_emitted": []
+      },
+      "M-02": {
+        "object_writes": [
+          "D-02",
+          "D-03",
+          "D-04"
+        ],
+        "commands_issued": [],
+        "commands_handled": [],
+        "events_emitted": [
+          "ValueProfileReady",
+          "ValueConflict"
+        ],
+        "event_subscriptions": [
+          "IntentNormalized",
+          "AuthorConstraintUpdated",
+          "PolicyPromoted",
+          "PolicyRolledBack"
+        ],
+        "internal_signals_emitted": []
+      },
+      "M-03": {
+        "object_writes": [
+          "D-05",
+          "D-11",
+          "D-12",
+          "D-16"
+        ],
+        "commands_issued": [],
+        "commands_handled": [
+          "WorkbenchCommand"
+        ],
+        "events_emitted": [
+          "StoryPackageReady",
+          "AuthorChoiceRequired",
+          "DriveRenewalProposed"
+        ],
+        "event_subscriptions": [
+          "ValueProfileReady",
+          "DriveDecayed",
+          "ReplanRequested",
+          "PromiseOverdue",
+          "BranchMerged",
+          "AuthorConstraintUpdated",
+          "CharacterChanged",
+          "DriveRenewed",
+          "HypothesisDeprecated",
+          "PolicyPromoted",
+          "PolicyRolledBack"
+        ],
+        "internal_signals_emitted": []
+      },
+      "M-04": {
+        "object_writes": [
+          "D-06",
+          "D-18",
+          "D-20",
+          "D-21",
+          "D-38",
+          "D-40",
+          "D-41"
+        ],
+        "commands_issued": [],
+        "commands_handled": [
+          "CommitCanon",
+          "WorkbenchCommand",
+          "CreateBranch",
+          "MergeBranch",
+          "ResolveMergeConflict"
+        ],
+        "events_emitted": [
+          "EventCommitted",
+          "CanonRevised",
+          "CanonConflict",
+          "BranchMerged",
+          "BranchMergeFailed"
+        ],
+        "event_subscriptions": [
+          "EventProposed"
+        ],
+        "internal_signals_emitted": []
+      },
+      "M-05": {
+        "object_writes": [
+          "D-07",
+          "D-08",
+          "D-19"
+        ],
+        "commands_issued": [],
+        "commands_handled": [],
+        "events_emitted": [
+          "BeliefUpdated",
+          "CharacterChanged",
+          "OOCSignal"
+        ],
+        "event_subscriptions": [
+          "EventCommitted",
+          "CanonRevised",
+          "BranchMerged"
+        ],
+        "internal_signals_emitted": []
+      },
+      "M-06": {
+        "object_writes": [
+          "D-13",
+          "D-14",
+          "D-15"
+        ],
+        "commands_issued": [],
+        "commands_handled": [
+          "WorkbenchCommand"
+        ],
+        "events_emitted": [
+          "ChapterPlanned",
+          "SceneSpecReady",
+          "ChapterBlocked",
+          "ReplanRequested"
+        ],
+        "event_subscriptions": [
+          "StoryPackageReady",
+          "DriveRenewed",
+          "RepairExhausted",
+          "PromiseOverdue",
+          "DriveDecayed",
+          "BranchMerged",
+          "BranchMergeFailed",
+          "AuthorConstraintUpdated",
+          "BudgetWarning",
+          "CharacterChanged",
+          "ReaderStateUpdated",
+          "RepairRequested",
+          "PolicyPromoted",
+          "PolicyRolledBack"
+        ],
+        "internal_signals_emitted": []
+      },
+      "M-07": {
+        "object_writes": [
+          "D-42",
+          "RM-01",
+          "RM-02"
+        ],
+        "commands_issued": [],
+        "commands_handled": [],
+        "events_emitted": [
+          "ContextAssembled"
+        ],
+        "event_subscriptions": [
+          "SceneSpecReady",
+          "CanonRevised",
+          "BeliefUpdated",
+          "CharacterChanged",
+          "ConsentChanged",
+          "BranchMerged",
+          "PolicyPromoted",
+          "PolicyRolledBack",
+          "HypothesisDeprecated",
+          "EventCommitted"
+        ],
+        "internal_signals_emitted": []
+      },
+      "M-08": {
+        "object_writes": [],
+        "commands_issued": [],
+        "commands_handled": [],
+        "events_emitted": [
+          "DraftProduced",
+          "ModelCallFailed"
+        ],
+        "event_subscriptions": [
+          "SceneSpecReady",
+          "ContextAssembled",
+          "RepairRequested",
+          "PolicyPromoted",
+          "PolicyRolledBack",
+          "BudgetWarning"
+        ],
+        "internal_signals_emitted": []
+      },
+      "M-09": {
+        "object_writes": [],
+        "commands_issued": [],
+        "commands_handled": [],
+        "events_emitted": [
+          "ValidationPassed",
+          "ValidationFailed",
+          "EventProposed"
+        ],
+        "event_subscriptions": [
+          "DraftProduced",
+          "CanonConflict",
+          "PolicyPromoted",
+          "PolicyRolledBack"
+        ],
+        "internal_signals_emitted": []
+      },
+      "M-10": {
+        "object_writes": [
+          "D-17"
+        ],
+        "commands_issued": [],
+        "commands_handled": [],
+        "events_emitted": [
+          "EvalCompleted",
+          "EvalLowConfidence",
+          "GateFailed",
+          "GatePassed"
+        ],
+        "event_subscriptions": [
+          "DraftProduced",
+          "ValidationPassed",
+          "RepairSucceeded",
+          "OOCSignal",
+          "ReaderStateUpdated",
+          "AssetPublished",
+          "CharacterChanged",
+          "ModelVersionChanged",
+          "PolicyPromoted",
+          "PolicyRolledBack"
+        ],
+        "internal_signals_emitted": []
+      },
+      "M-11": {
+        "object_writes": [],
+        "commands_issued": [
+          "CommitCanon"
+        ],
+        "commands_handled": [
+          "WorkbenchCommand"
+        ],
+        "events_emitted": [
+          "RepairRequested",
+          "RepairSucceeded",
+          "RepairExhausted",
+          "AuthorEscalation"
+        ],
+        "event_subscriptions": [
+          "ValidationFailed",
+          "ValidationPassed",
+          "GateFailed",
+          "EvalLowConfidence",
+          "GatePassed",
+          "ModelCallFailed",
+          "BranchMergeFailed",
+          "ChapterPlanned",
+          "ChapterBlocked",
+          "CanonConflict",
+          "OOCSignal",
+          "EvalCompleted",
+          "BudgetWarning",
+          "PolicyPromoted",
+          "PolicyRolledBack"
+        ],
+        "internal_signals_emitted": []
+      },
+      "M-12": {
+        "object_writes": [
+          "D-09",
+          "D-10",
+          "D-22",
+          "RM-03"
+        ],
+        "commands_issued": [],
+        "commands_handled": [
+          "WorkbenchCommand"
+        ],
+        "events_emitted": [
+          "DriveDecayed",
+          "PromiseOverdue",
+          "DriveRenewed",
+          "ReaderStateUpdated"
+        ],
+        "event_subscriptions": [
+          "EventCommitted",
+          "AssetPublished",
+          "CanonRevised",
+          "DriveRenewalProposed",
+          "BranchMerged",
+          "BeliefUpdated"
+        ],
+        "internal_signals_emitted": []
+      },
+      "M-13": {
+        "object_writes": [
+          "D-25",
+          "D-26"
+        ],
+        "commands_issued": [],
+        "commands_handled": [],
+        "events_emitted": [
+          "CaseRecorded",
+          "CaseQuarantined"
+        ],
+        "event_subscriptions": [
+          "EvalCompleted",
+          "RepairExhausted",
+          "AssetPublished",
+          "ConsentChanged",
+          "EventCommitted"
+        ],
+        "internal_signals_emitted": []
+      },
+      "M-14": {
+        "object_writes": [
+          "D-27",
+          "D-28",
+          "D-29",
+          "D-30",
+          "D-31",
+          "D-32",
+          "D-35",
+          "D-37"
+        ],
+        "commands_issued": [],
+        "commands_handled": [
+          "WorkbenchCommand"
+        ],
+        "events_emitted": [
+          "PolicyPromoted",
+          "PolicyRolledBack",
+          "TrialCompleted",
+          "HypothesisDeprecated"
+        ],
+        "event_subscriptions": [
+          "CaseRecorded",
+          "EvalCompleted",
+          "ModelVersionChanged",
+          "ConsentChanged",
+          "CaseQuarantined"
+        ],
+        "internal_signals_emitted": []
+      },
+      "M-15": {
+        "object_writes": [
+          "D-33",
+          "D-34"
+        ],
+        "commands_issued": [],
+        "commands_handled": [
+          "WorkbenchCommand"
+        ],
+        "events_emitted": [
+          "AssetPublished",
+          "DerivativeGenerated"
+        ],
+        "event_subscriptions": [
+          "CanonRevised",
+          "EventCommitted",
+          "ConsentChanged",
+          "BranchMerged",
+          "AuthorizationDenied",
+          "ComplianceFlag",
+          "PolicyRolledBack"
+        ],
+        "internal_signals_emitted": [
+          "AssetRejected"
+        ]
+      },
+      "M-16": {
+        "object_writes": [
+          "D-24",
+          "RM-04"
+        ],
+        "commands_issued": [
+          "WorkbenchCommand",
+          "ChangeConsent",
+          "ReplayJob",
+          "CreateBranch",
+          "MergeBranch",
+          "ResolveMergeConflict"
+        ],
+        "commands_handled": [],
+        "events_emitted": [],
+        "event_subscriptions": [
+          "AuthorChoiceRequired",
+          "AuthorEscalation",
+          "BranchMerged",
+          "BranchMergeFailed",
+          "ValueConflict",
+          "StoryPackageReady",
+          "ChapterPlanned",
+          "ChapterBlocked",
+          "CanonConflict",
+          "OOCSignal",
+          "EvalCompleted",
+          "EvalLowConfidence",
+          "RepairSucceeded",
+          "RepairExhausted",
+          "PromiseOverdue",
+          "DerivativeGenerated",
+          "CaseQuarantined",
+          "TrialCompleted",
+          "HypothesisDeprecated",
+          "BudgetWarning",
+          "AuthorizationDenied",
+          "PolicyPromoted",
+          "PolicyRolledBack",
+          "ConsentChanged",
+          "ComplianceFlag"
+        ],
+        "internal_signals_emitted": [
+          "AuthorOverride"
+        ]
+      },
+      "M-17": {
+        "object_writes": [
+          "D-36",
+          "D-43"
+        ],
+        "commands_issued": [],
+        "commands_handled": [
+          "WorkbenchCommand",
+          "ReplayJob"
+        ],
+        "events_emitted": [
+          "BudgetWarning",
+          "ModelVersionChanged"
+        ],
+        "event_subscriptions": [
+          "ContextAssembled",
+          "ModelCallFailed",
+          "AuthorizationDenied",
+          "PolicyPromoted",
+          "PolicyRolledBack",
+          "ConsentChanged"
+        ],
+        "internal_signals_emitted": [
+          "JobQueued",
+          "JobStarted",
+          "JobSucceeded",
+          "JobFailed",
+          "JobDeadLettered"
+        ]
+      },
+      "M-18": {
+        "object_writes": [
+          "D-39"
+        ],
+        "commands_issued": [],
+        "commands_handled": [
+          "ChangeConsent"
+        ],
+        "events_emitted": [
+          "ConsentChanged",
+          "AuthorizationDenied",
+          "ComplianceFlag"
+        ],
+        "event_subscriptions": [
+          "AuthorConstraintUpdated"
+        ],
+        "internal_signals_emitted": []
+      }
+    },
+    "rules": [
+      "模块只能写 owns 中对象，以及 derived_read_models_owned 中派生存储",
+      "跨模块同步调用仅允许通过 commands_issued（issuer 必须为自己）",
+      "跨模块异步只读契约仅允许 events_consumed ∪ broadcast_subscriptions",
+      "禁止通配符、禁止直接跨模块写对象、LLM 无写权"
+    ]
+  },
+  "module_count": 18
+}

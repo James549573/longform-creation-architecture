@@ -1,0 +1,14 @@
+{
+  "edge_id": "EDGE-001",
+  "from": "CH-001",
+  "to": "CH-002",
+  "type": "上下级",
+  "trust": 0.35,
+  "fear": 0.4,
+  "leverage": 0.5,
+  "debt": "赊销货款800元",
+  "notes": "周德贵掌握柜台与货源审批",
+  "last_event": "EV-0042",
+  "version": 1,
+  "schema_version": "1.0"
+}

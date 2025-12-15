@@ -1,0 +1,2040 @@
+{
+  "meta": {
+    "name": "a9-whole-book-review-increment",
+    "version": "1.0.0",
+    "date": "2026-07-10",
+    "round": "A9",
+    "status": "design_unverified",
+    "measured": [],
+    "evidence_policy": "仅设计、离线静态断言与内存状态机夹具；未实现服务、未联网、未调用任何模型或业务 API、未付费。金额、时长、窗口、章数、概率均为说明性假设，不是报价、成本预测或实测结论。",
+    "precedence": "本文件是 A9 新增路径（整书终审包）的增量契约，叠加在 A2–A8 及 A8 验收修订之上；不替换 A8 的 D-56 逐章受限委托，不修改 A7 OpenAPI 0.2.0 的 12 个公开操作与 10 个 Agent 工具；与 A8 冲突处以 A8 验收修订为准，本文件只定义新对象/新工作台操作/新命令与新事件。"
+  },
+  "baseline": {
+    "files": {
+      "a8_contract": {
+        "path": "设计基线文档（未包含）",
+        "sha256": "9bf349f2646c7c5101ee5e2b56a01bb5404143cd4f533c174b5d9c75316c07b4"
+      },
+      "a8_errata_override": {
+        "path": "设计基线文档（未包含）",
+        "sha256": "ac97439bc96346a9ba1446e53578ef7d96e05ebd216bb9df5150480ac6cc88bb"
+      },
+      "a8_errata_doc": {
+        "path": "设计基线文档（未包含）",
+        "sha256": "69b3ece55c637f09a59f539812a4f2ea6cfe76db8f9d4494e924ce69918e1a72"
+      },
+      "a7_merged_openapi": {
+        "path": "设计基线文档（未包含）",
+        "sha256": "f500026cdac88c7a309af3ceff39743454c21f995df5adfb41f832c3bace70fa"
+      }
+    },
+    "counts_before": {
+      "modules": 20,
+      "objects": 56,
+      "commands": 12,
+      "events": 60,
+      "read_models": 6,
+      "thresholds": 37,
+      "public_rest_ops": 12,
+      "workbench_ops": 3,
+      "mcp_tools": 10,
+      "oauth_scopes": 12
+    },
+    "legacy_ops": {
+      "count": 12,
+      "digest": "94b58546bacc045da162c44e75625376f1f09046c144d3983cc46511a40dd16e",
+      "items": [
+        {
+          "operationId": "applyCandidate",
+          "method": "PATCH",
+          "path": "/works/{work_id}/chapters/{chapter_id}",
+          "scopes": [
+            "chapters:apply",
+            "chapters:read",
+            "results:read"
+          ]
+        },
+        {
+          "operationId": "cancelRun",
+          "method": "POST",
+          "path": "/runs/{run_id}/cancel",
+          "scopes": [
+            "runs:cancel"
+          ]
+        },
+        {
+          "operationId": "createHandoff",
+          "method": "POST",
+          "path": "/handoffs",
+          "scopes": [
+            "handoffs:propose",
+            "results:read"
+          ]
+        },
+        {
+          "operationId": "createRun",
+          "method": "POST",
+          "path": "/runs",
+          "scopes": [
+            "runs:create"
+          ]
+        },
+        {
+          "operationId": "estimateRun",
+          "method": "POST",
+          "path": "/estimates",
+          "scopes": [
+            "runs:estimate"
+          ]
+        },
+        {
+          "operationId": "getChapter",
+          "method": "GET",
+          "path": "/works/{work_id}/chapters/{chapter_id}",
+          "scopes": [
+            "chapters:read"
+          ]
+        },
+        {
+          "operationId": "getHandoff",
+          "method": "GET",
+          "path": "/handoffs/{handoff_id}",
+          "scopes": [
+            "handoffs:read"
+          ]
+        },
+        {
+          "operationId": "getResult",
+          "method": "GET",
+          "path": "/runs/{run_id}/result",
+          "scopes": [
+            "results:read"
+          ]
+        },
+        {
+          "operationId": "getRun",
+          "method": "GET",
+          "path": "/runs/{run_id}",
+          "scopes": [
+            "runs:read"
+          ]
+        },
+        {
+          "operationId": "getUsage",
+          "method": "GET",
+          "path": "/runs/{run_id}/usage",
+          "scopes": [
+            "usage:read"
+          ]
+        },
+        {
+          "operationId": "listCapabilities",
+          "method": "GET",
+          "path": "/capabilities",
+          "scopes": [
+            "catalog:read"
+          ]
+        },
+        {
+          "operationId": "reviewRun",
+          "method": "POST",
+          "path": "/runs/{run_id}/review",
+          "scopes": [
+            "results:read",
+            "runs:review"
+          ]
+        }
+      ]
+    },
+    "baseline_note": "A8 验收修订后：对象 56、命令 12、事件 60、工作台操作 3、读模型 6、阈值 37、公开 REST 12、Agent 工具 10、OAuth scope 12、模块 20。A9 不改变这些旧接口。"
+  },
+  "decision": {
+    "recommended": "conditional_whole_book_review",
+    "one_line": "新开“整书终审包”路径：平台在隔离分支多批次生成/修订整书候选，封存为不可变整书清单；作者只对整书候选包做一次整书终审决策，批准即整书原子采纳为一个新不可变 BookVersion。逐章受限委托（A8 D-56）原样保留，不放宽、不混用。",
+    "verdict": "有条件可行，不能无条件承诺",
+    "conditions": [
+      "短篇档（同一次生产窗口内全部章节可封存）：接近单次终审体验，但预算/质量门/模型策略/授权仍可能暂停，需要作者处理例外。",
+      "长篇档（多批次、跨月、多暂停）：终审决策仍只有一次（对最终封存包），但生成阶段并不“无人中断”；跨章一致性由隔离事实账本 + 全书门禁保证到“可审阅”程度，不等于文学质量保证。",
+      "任何档位都不承诺“写完”“一次成功”或“供应商账单必不超总上限”；不承诺作者不需要阅读全书。"
+    ],
+    "options": [
+      {
+        "id": "A_chapter_by_chapter",
+        "label": "逐章终审（A8 D-56 既有路径）",
+        "kept": true,
+        "where": "个人 Agent / 作者逐章确认",
+        "strengths": [
+          "每次决策范围最小（1 章），失败局部化，单章依赖快照与同事务复核已经定义。",
+          "已有测试与最小增量，旧 10 工具/12 公开操作不变。"
+        ],
+        "limits": [
+          "N 章需要 N 次作者确认/上下文切换；离线 8 小时、最多 3 章、5 元与审阅窗口不支持整书。",
+          "跨章整体一致性只由依赖快照与逐章顺序约束间接保证；没有“整书读一遍”的审阅对象。"
+        ],
+        "role_in_a9": "保留为默认/细粒度路径；整书路径不替代它。"
+      },
+      {
+        "id": "B_volume_review",
+        "label": "分卷终审",
+        "kept": false,
+        "where": "概念中间档",
+        "strengths": [
+          "每卷一次决策可减少点击；比逐章更接近整块阅读。"
+        ],
+        "limits": [
+          "卷边界常由字数/章数人为切分，跨卷伏笔、人物弧与全局事实不受卷门禁覆盖。",
+          "若新增“卷终审对象”会形成逐章/卷/整书三套并行路径，违背最小增量；卷间一致性仍需另行检查。"
+        ],
+        "role_in_a9": "不新增卷对象或接口。若作者想分块看，可用逐章路径；若用整书路径，卷只作为生成批次与进度展示，终审对象仍是整书。"
+      },
+      {
+        "id": "C_whole_book_single_review",
+        "label": "整书一次终审（推荐）",
+        "kept": true,
+        "where": "仅受信作者工作台；新工作台增量与 2 个新对象",
+        "strengths": [
+          "审阅对象是完整有序全书候选（含替换/插入/删除与变更标记），决策一次绑定整书摘要、顺序、基版、授权与呈现。",
+          "采纳与投影分离：整书原子提交为新的不可变 BookVersion，读者要么看到旧版、要么看到完整新版，不存在半本生效。",
+          "失败/退修只重做受影响章节及其依赖闭包，但确认始终针对新的整书候选包，不把旧批准沿用到新包。"
+        ],
+        "limits": [
+          "作者仍必须阅读整书；阅读时间与遗漏风险随书长增长，系统不用“少点击”替代阅读质量。",
+          "长篇生成需要多批次与跨月预算，期间仍可能因预算、账期、模型策略、授权、结构变化、质量门暂停；这些是例外，不是终审。",
+          "公开/导出/学习被明确排除；采纳不等于发布。"
+        ],
+        "role_in_a9": "推荐且唯一新增路径；默认关闭，仅作者在工作台显式创建。"
+      }
+    ],
+    "why_not_pretend_chapter_clicks": "整书路径的决策端点是单一整书摘要绑定操作，不是把 N 次逐章批准串成脚本：任何章节的正文、顺序、基版或呈现变化都会改变 bundle_digest；旧批准不能拆分或复用；未封存的候选包不可决策；不存在逐章批准累计到“已完成”的状态。",
+    "what_cannot_be_promised": [
+      "不能承诺整书一定写完或一次通过（预算/时间/质量门/模型策略/授权均可中断）。",
+      "不能承诺生成过程无人值守（外购模型、计费、供应商策略、来源授权都不由本设计控制）。",
+      "不能承诺实际供应商账单不超过总预算（沿用 A8 诚实边界；未经作者新鲜同意不得加收或扩额）。",
+      "不能承诺文学质量或零遗漏；机器门禁只覆盖结构/一致性/依赖等可判定项。",
+      "不能承诺一次终审提高阅读质量或降低遗漏率（无用户研究证据）。"
+    ]
+  },
+  "distinctions": {
+    "one_decision": "一次作者批准决策，绑定一个不可变整书候选包 bundle_digest + presentation_digest + 基版；退修/章节变化后必须对新包再次明确决策，不沿用旧批准，不按章累计。",
+    "read_whole_book": "工作台必须向作者呈现完整有序全书（含变更/未变更标记、删除与新增、事实变更摘要与门禁告警）；阅读负担 O(书长)，系统不替作者读，也不以点击次数衡量审阅质量。",
+    "uninterrupted_production": "仅指平台可在隔离分支内连续多批次生成/修订，不需要作者逐步点击；不等于无暂停：预算、作者月度账期、计费未知、模型策略、授权/来源访问、结构变化、质量门失败均可暂停，部分需作者介入，部分自动恢复。",
+    "adoption": "批准即在单个短事务中原子产生新的不可变 BookVersion 并切换 work.current_book_version_id；所有章节、顺序、插入/删除同时生效；不是逐章生效，也没有“已采纳一部分”的中间态。",
+    "publication": "采纳不等于公开发布、导出或进入学习/评测资产。决定不改变作品可见性、不生成导出任务、不写入评测/训练数据、不进共享缓存；发布/导出若将来需要，是独立授权动作，本设计不新增。",
+    "generation_vs_decision": "“整书一次终审”描述的是决策单元，不是一次 API 调用生成整书；生产可多批次、跨日、跨月，决策只发生一次（对最终封存包）。"
+  },
+  "roles": {
+    "author_workbench": {
+      "is_principal": true,
+      "identity": "作者团队 + 受信工作台 + 新鲜交互认证（决策/改额/关闭时年龄 <= 300 秒夹具）",
+      "can": [
+        "打开整书终审件（显式选择范围、方向、上限、生产窗口、保留策略并确认到期提示）",
+        "查看整书候选包的完整正文、差异、事实摘要、门禁与费用",
+        "提交一次整书决策（approve / request_revision）",
+        "显式追加总预算（不改变期限/保留/范围/策略）",
+        "关闭并销毁候选（author_close）"
+      ],
+      "cannot": [
+        "把决策委托给 Agent、脚本或普通 OAuth 客户端",
+        "让系统自动发布/导出/学习",
+        "通过追加预算延长生产窗口或审阅窗口",
+        "在显存已失权来源时继续查看/决策"
+      ]
+    },
+    "personal_agent": {
+      "is_principal": false,
+      "auth": "A7 D-51 + D-52（authorizationCode + PKCE + DPoP）；10 个工具不变",
+      "can": [
+        "按 A7/A8 既定范围读正典章节、估费、提交单章任务、查看结果/用量、提交 pending handoff"
+      ],
+      "cannot": [
+        "打开/决策/改额/关闭整书终审件",
+        "读取任何整书候选包正文或差异（403 draft_not_exposed_to_agent）",
+        "以任何 scope 或服务身份调用整书决策或旧 apply/review 绕过确认"
+      ]
+    },
+    "ordinary_oauth_client": {
+      "is_principal": false,
+      "auth": "authorizationCode；含 chapters:apply 等 scope 的普通客户端",
+      "can": [
+        "调用旧 12 公开操作；reviewRun/applyCandidate 仍必须带工作台签发的单次 X-Confirmation-Ref"
+      ],
+      "cannot": [
+        "调用整书工作台操作或自签确认",
+        "没有 X-Confirmation-Ref 就改章/审阅"
+      ]
+    },
+    "platform_executor": {
+      "is_principal": false,
+      "identity": "独立工作负载身份，绑定 book_review_id + branch_id + execution_epoch；不是 OAuth scope，不是 service_account",
+      "can": [
+        "在隔离分支按计划生成/修订章节并写检查点（复用 D-40 分支与既有 Run/预留）",
+        "在门禁通过后调用内部封存（seal）生成不可变候选包（封存不是批准）"
+      ],
+      "cannot": [
+        "提交整书决策、追加预算、关闭审阅件、写正典/正式事实/跨书资产/评测/共享缓存",
+        "读取其他审阅件分支；在 epoch 过期、到期、暂停或来源失权后继续写分支",
+        "发布、导出、自签确认或调用旧 apply/review"
+      ]
+    },
+    "service_account": {
+      "is_principal": false,
+      "auth": "clientCredentials，8 个旧普通 scope",
+      "can": [
+        "既有服务间能力（不含任何新 scope）"
+      ],
+      "cannot": [
+        "整书终审任何操作、旧 apply/review 无确认改章、读候选包正文"
+      ]
+    }
+  },
+  "architecture_delta": {
+    "new_modules": [],
+    "objects_added": [
+      "D-57 BookReviewCase",
+      "D-58 BookCandidateBundle"
+    ],
+    "public_workbench_ops_added": [
+      "openBookReview",
+      "submitBookDecision",
+      "amendBookReviewCap",
+      "closeBookReview"
+    ],
+    "public_rest_ops_added": [],
+    "commands_added": [
+      "OpenBookReview",
+      "SubmitBookDecision",
+      "AmendBookReviewCap",
+      "CloseBookReview"
+    ],
+    "events_added": [
+      "BookReviewOpened",
+      "BookCandidateBundleSealed",
+      "BookDecisionCommitted",
+      "BookReviewRevisionRequested",
+      "BookReviewCapAmended",
+      "BookReviewClosed"
+    ],
+    "read_models_added": [
+      "BookReviewWorkspaceView"
+    ],
+    "thresholds_added": [
+      {
+        "name": "book_review_max_chapters",
+        "value": 500,
+        "note": "单件整书结果章数上限（夹具默认；不是实测容量，可按配置收紧）"
+      },
+      {
+        "name": "book_review_max_production_window_seconds",
+        "value": 2592000,
+        "note": "生产窗口上限 30 天（作者显式选择，不自动延长）"
+      },
+      {
+        "name": "book_review_max_review_window_seconds",
+        "value": 2592000,
+        "note": "作者审阅窗口上限 30 天（作者显式选择，创建后不可延长）"
+      }
+    ],
+    "oauth_scopes_added": [],
+    "agent_tools_added": [],
+    "reused": [
+      "D-40 隔离分支与运行/检查点",
+      "A8 三层预算账本与原子预留（任务、案总、作者账期）",
+      "A8 计费未知冻结/对账一次、迟到费回原账期",
+      "A8 旧 apply/review 的 X-Confirmation-Ref 收紧与无默认旁路",
+      "既有内容寻址存储与事件 outbox",
+      "既有投影/读视图机制（新增的是版本化投影与回退规则，不是新模块）",
+      "A7 既有能力标识 chapter.check.v1 / scene.revise.v1 / scene.draft.v1（个人 Agent 仍不可用 deferred 能力）"
+    ],
+    "counts_after": {
+      "modules": 20,
+      "objects": 58,
+      "commands": 16,
+      "events": 66,
+      "read_models": 7,
+      "thresholds": 40,
+      "public_rest_ops": 12,
+      "workbench_ops": 7,
+      "mcp_tools": 10,
+      "oauth_scopes": 12
+    },
+    "why_minimal": "只增 2 个对象承载整书审阅件与不可变候选包；采纳复用既有提交/版本指针/outbox 能力；不新增模块、公开 REST、scope、Agent 工具；不按卷/场景再拆对象；旧 D-56 与旧接口零改动。"
+  },
+  "objects": {
+    "D-57": {
+      "title": "BookReviewCase 整书终审件",
+      "owner": "M-17",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "book_review_id",
+        "tenant_id",
+        "author_id",
+        "work_id",
+        "source_grant_id",
+        "grant_version",
+        "authorization_epoch",
+        "origin_book_version_id",
+        "requested_changes",
+        "direction",
+        "total_cap_micros",
+        "pinned_model_policy_version",
+        "allowed_capabilities",
+        "issued_at",
+        "production_expires_at",
+        "retention_choice",
+        "author_review_expires_at",
+        "expiry_notice_acknowledged_at",
+        "status",
+        "status_reason",
+        "execution_epoch",
+        "outputs_state",
+        "current_bundle_id",
+        "version",
+        "created_at"
+      ],
+      "properties": {
+        "book_review_id": {
+          "type": "string"
+        },
+        "tenant_id": {
+          "type": "string"
+        },
+        "author_id": {
+          "type": "string"
+        },
+        "work_id": {
+          "type": "string"
+        },
+        "source_grant_id": {
+          "type": "string"
+        },
+        "grant_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "authorization_epoch": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "origin_book_version_id": {
+          "type": "string"
+        },
+        "base_book_version_id": {
+          "type": "string",
+          "description": "当前生产基版；仅由平台自动重基（作者改正典）推进，并在事件中记录；批准前必须等于 work.current_book_version_id"
+        },
+        "base_structure_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "requested_changes": {
+          "type": "array",
+          "maxItems": 500,
+          "description": "作者计划改动；未列出的正典章节在整书包中为 keep；插入使用案内临时键 new_chapter_key，提交时映射为正式 chapter_id",
+          "items": {
+            "type": "object",
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "replace",
+                  "insert",
+                  "delete"
+                ]
+              },
+              "chapter_id": {
+                "type": "string"
+              },
+              "position": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "new_chapter_key": {
+                "type": "string"
+              },
+              "brief": {
+                "type": "string",
+                "maxLength": 4000
+              }
+            }
+          }
+        },
+        "direction": {
+          "type": "string",
+          "maxLength": 8000
+        },
+        "total_cap_micros": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "pinned_model_policy_version": {
+          "type": "string"
+        },
+        "allowed_capabilities": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "chapter.check.v1",
+              "scene.revise.v1",
+              "scene.draft.v1"
+            ]
+          }
+        },
+        "issued_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "production_expires_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "retention_choice": {
+          "enum": [
+            "destroy_on_expiry",
+            "retain_for_author_review"
+          ],
+          "description": "作者创建时必选，no default（无默认）；决定生产窗口结束时未提交候选是否保留到审阅截止"
+        },
+        "review_window_seconds": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 60,
+          "maximum": 2592000,
+          "description": "retain_for_author_review 时必填；destroy_on_expiry 时必须缺省/null；创建后不可延长"
+        },
+        "author_review_expires_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "retain 时 = production_expires_at + review_window_seconds；destroy 时为 null"
+        },
+        "expiry_notice_acknowledged_at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "作者确认到期提示（含无审阅窗口/到期销毁或审阅截止具体时间）的服务端记录"
+        },
+        "status": {
+          "enum": [
+            "active",
+            "paused_budget",
+            "paused_period_cap",
+            "paused_billing_unknown",
+            "paused_model_policy",
+            "paused_base_changed",
+            "waiting_author_review",
+            "sealed_blocked",
+            "stopped",
+            "expired",
+            "committed",
+            "closed"
+          ]
+        },
+        "status_reason": {
+          "enum": [
+            "none",
+            "budget_insufficient",
+            "period_cap",
+            "billing_unknown",
+            "model_policy_changed",
+            "base_or_structure_changed",
+            "gate_blocked",
+            "author_close",
+            "source_grant_revoked",
+            "source_access_lost",
+            "production_expired",
+            "review_window_expired",
+            "committed"
+          ]
+        },
+        "execution_epoch": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "outputs_state": {
+          "enum": [
+            "none",
+            "retained",
+            "destroyed"
+          ]
+        },
+        "outputs_destroyed_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "outputs_destroy_reason": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            null,
+            "author_close",
+            "production_expired",
+            "review_window_expired",
+            "source_grant_revoked",
+            "source_access_lost",
+            "committed_cleanup"
+          ]
+        },
+        "current_bundle_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "current_bundle_digest": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "spent_micros": {
+          "type": "integer",
+          "description": "派生展示用已结算金额；权威账本不存于本对象"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "closed_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "committed_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "committed_book_version_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "D-58": {
+      "title": "BookCandidateBundle 整书候选包（不可变）",
+      "owner": "M-17",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "bundle_id",
+        "book_review_id",
+        "work_id",
+        "round_number",
+        "base_book_version_id",
+        "base_structure_version",
+        "base_manifest_digest",
+        "entry_count",
+        "chapters_digest",
+        "deletions_digest",
+        "manifest_ref",
+        "manifest_digest",
+        "bundle_digest",
+        "presentation_digest",
+        "dependency_digest",
+        "authorization_binding_digest",
+        "model_policy_version",
+        "gate_summary",
+        "state",
+        "created_at"
+      ],
+      "properties": {
+        "bundle_id": {
+          "type": "string"
+        },
+        "book_review_id": {
+          "type": "string"
+        },
+        "work_id": {
+          "type": "string"
+        },
+        "round_number": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "base_book_version_id": {
+          "type": "string"
+        },
+        "base_structure_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "base_manifest_digest": {
+          "type": "string"
+        },
+        "entry_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 500
+        },
+        "chapters": {
+          "type": "array",
+          "description": "结果书的有序章节清单（含 keep/replace/insert），每项符合 manifest_entry_schema；以内容寻址 blob 存储，表内仅存 ref/digest",
+          "items": {
+            "$ref": "#/objects/manifest_entry_schema"
+          }
+        },
+        "deletions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "chapter_id",
+              "base_revision",
+              "base_content_sha256"
+            ],
+            "properties": {
+              "chapter_id": {
+                "type": "string"
+              },
+              "base_revision": {
+                "type": "integer"
+              },
+              "base_content_sha256": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "chapters_digest": {
+          "type": "string"
+        },
+        "deletions_digest": {
+          "type": "string"
+        },
+        "manifest_ref": {
+          "type": "string",
+          "description": "整书清单 blob 引用；提交事务只写引用，不逐章拷贝"
+        },
+        "manifest_digest": {
+          "type": "string"
+        },
+        "bundle_digest": {
+          "type": "string"
+        },
+        "presentation_digest": {
+          "type": "string"
+        },
+        "presentation_ref": {
+          "type": "string"
+        },
+        "dependency_digest": {
+          "type": "string"
+        },
+        "dependency_snapshot_ref": {
+          "type": "string"
+        },
+        "story_state_digest": {
+          "type": "string"
+        },
+        "authorization_binding_digest": {
+          "type": "string"
+        },
+        "model_policy_version": {
+          "type": "string"
+        },
+        "gate_summary": {
+          "type": "object",
+          "required": [
+            "chapters_total",
+            "passed",
+            "failed_keys",
+            "blocking_fact_conflicts",
+            "check_policy_version",
+            "report_digest"
+          ],
+          "properties": {
+            "chapters_total": {
+              "type": "integer"
+            },
+            "passed": {
+              "type": "integer"
+            },
+            "failed_keys": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "blocking_fact_conflicts": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "check_policy_version": {
+              "type": "string"
+            },
+            "report_digest": {
+              "type": "string"
+            }
+          }
+        },
+        "state": {
+          "enum": [
+            "building",
+            "sealed_ready",
+            "sealed_blocked",
+            "stale",
+            "superseded",
+            "committed",
+            "destroyed",
+            "expired"
+          ]
+        },
+        "decision": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "description": "唯一一次成功决策的回执；非空即不可再次决策；批准时同事务写入",
+          "required": [
+            "decision_id",
+            "decision",
+            "decided_at",
+            "actor_author_id",
+            "fresh_auth_at",
+            "idempotency_key",
+            "bundle_digest",
+            "presentation_digest",
+            "result"
+          ],
+          "properties": {
+            "decision_id": {
+              "type": "string"
+            },
+            "decision": {
+              "enum": [
+                "approve",
+                "request_revision"
+              ]
+            },
+            "decided_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "actor_author_id": {
+              "type": "string"
+            },
+            "fresh_auth_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "idempotency_key": {
+              "type": "string"
+            },
+            "bundle_digest": {
+              "type": "string"
+            },
+            "presentation_digest": {
+              "type": "string"
+            },
+            "result": {
+              "enum": [
+                "committed",
+                "revision_requested"
+              ]
+            },
+            "committed_book_version_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "revision_request_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "superseded_by_bundle_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sealed_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "committed_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "destroyed_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "manifest_entry_schema": {
+      "title": "整书候选清单条目",
+      "type": "object",
+      "required": [
+        "position",
+        "op",
+        "chapter_id",
+        "temp_chapter_key",
+        "base_revision",
+        "base_content_sha256",
+        "content_sha256",
+        "word_count",
+        "depends_on",
+        "fact_delta_digest",
+        "gate_status",
+        "gate_report_digest"
+      ],
+      "properties": {
+        "position": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "结果书中的严格顺序位置 0..entry_count-1"
+        },
+        "op": {
+          "enum": [
+            "keep",
+            "replace",
+            "insert"
+          ]
+        },
+        "chapter_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "keep/replace 为正典章节 id；insert 在封存时可为空，提交时按 temp_chapter_key 幂等映射为新 id"
+        },
+        "temp_chapter_key": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "base_revision": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "base_content_sha256": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "content_sha256": {
+          "type": "string",
+          "description": "UTF-8 精确正文 SHA-256；删除条目不在此数组而在 deletions"
+        },
+        "word_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "depends_on": {
+          "type": "array",
+          "description": "该章声明依赖的前序章节（chapter_id 或 temp_chapter_key）；用于受影响闭包与全书门禁，不等同于顺序全依赖"
+        },
+        "fact_delta_digest": {
+          "type": "string"
+        },
+        "gate_status": {
+          "enum": [
+            "passed",
+            "failed"
+          ]
+        },
+        "gate_report_digest": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "digest_binding": {
+    "canonicalization": "SHA-256 over UTF-8 canonical JSON（键按 Unicode 码点排序、无多余空白、整数不加小数点；正文按 UTF-8 原样字节参与内容 hash）。所有 digest 为 64 位小写十六进制。",
+    "bundle_digest_components": [
+      "v = a9.bundle.v1",
+      "work_id",
+      "book_review_id",
+      "round_number",
+      "base: {base_book_version_id, base_structure_version, base_manifest_digest}",
+      "chapters: 有序 manifest 条目（position, op, chapter_id, temp_chapter_key, base_revision, base_content_sha256, content_sha256, word_count, depends_on, fact_delta_digest, gate_status, gate_report_digest）",
+      "deletions: 有序删除条目（chapter_id, base_revision, base_content_sha256）",
+      "dependency_digest",
+      "story_state_digest",
+      "authorization_binding_digest",
+      "model_policy_version",
+      "gate_summary.report_digest"
+    ],
+    "presentation_digest_components": [
+      "bundle_digest",
+      "render_format_version",
+      "ordered_chapters: [{position, chapter_id | temp_chapter_key, title, content_sha256, word_count, change_mark, gate_status}]",
+      "deletions 与结果目录",
+      "diff_summary_digest（相对基版逐章差异摘要）",
+      "fact_summary_digest（分支事实账本变更摘要与未决冲突告警）",
+      "notice_texts_digest（到期、费用、模型策略、保留选择等提示文案版本）"
+    ],
+    "authorization_binding_components": [
+      "tenant_id",
+      "author_id",
+      "work_id",
+      "source_grant_id",
+      "grant_version",
+      "authorization_epoch",
+      "scope_digest（requested_changes + direction + allowed_capabilities 的规范摘要）"
+    ],
+    "author_seen_equals_committed": "工作台只能从已封存 bundle 的呈现清单渲染；决策请求同时回传 bundle_digest 与 presentation_digest，服务端与封存值逐字节摘要比较；批准提交的 BookVersion 逐章引用 bundle.chapters 的 content_sha256 与顺序，不允许提交时重排、重渲染改写或替换任何章节。任何不一致即 412，不消费决策、不写正典。",
+    "decision_request_binding_fields": [
+      "bundle_digest",
+      "presentation_digest",
+      "expected_book_version_id",
+      "expected_structure_version",
+      "decision",
+      "idempotency_key",
+      "fresh interactive auth proof (server-observed)"
+    ],
+    "server_check_order": [
+      {
+        "step": 1,
+        "check": "idempotency replay (same key + same payload digest) returns original receipt without re-executing",
+        "failure": "409 idempotency_conflict (same key, different payload)"
+      },
+      {
+        "step": 2,
+        "check": "trusted workbench actor + fresh interactive auth <= 300s",
+        "failure": "403 fresh_auth_required / workbench_only"
+      },
+      {
+        "step": 3,
+        "check": "real-time authority clock materializes deadlines (no timer dependency, no client time)",
+        "failure": "410 production_expired / production_expiry_destroyed / review_window_expired"
+      },
+      {
+        "step": 4,
+        "check": "case non-terminal & current bundle exists; bundle state sealed_ready (or request_revision on stale/blocked with production still open)",
+        "failure": "409 already_terminal / bundle_superseded / bundle_not_ready"
+      },
+      {
+        "step": 5,
+        "check": "bundle_digest equals sealed digest; presentation_digest equals sealed presentation; payload matches",
+        "failure": "412 bundle_digest_mismatch / presentation_digest_mismatch / stale_bundle"
+      },
+      {
+        "step": 6,
+        "check": "expected & current base book version/structure/manifest equal bundle base (same-transaction re-read)",
+        "failure": "412 book_base_changed / structure_changed"
+      },
+      {
+        "step": 7,
+        "check": "authorization binding still current: source grant active, version unchanged, author retains source access",
+        "failure": "403 authorization_revoked / source_access_lost; 412 authorization_changed"
+      },
+      {
+        "step": 8,
+        "check": "quality gate all passed, no blocking fact conflict",
+        "failure": "409 bundle_not_ready"
+      },
+      {
+        "step": 9,
+        "check": "approve: single short commit transaction (see adoption_and_projection); request_revision: production window open",
+        "failure": "412/409/410 as applicable"
+      }
+    ]
+  },
+  "workbench_operations": [
+    {
+      "operationId": "openBookReview",
+      "method": "POST",
+      "path": "/v1/workbench/book-reviews",
+      "surface": "trusted_author_workbench",
+      "fresh_interactive_auth": true,
+      "not_exposed_to": [
+        "personal_agent",
+        "ordinary_oauth_client",
+        "service_account",
+        "platform_executor"
+      ],
+      "request_required": [
+        "work_id",
+        "requested_changes",
+        "direction",
+        "total_cap_micros",
+        "production_window_seconds",
+        "retention_choice",
+        "acknowledge_expiry_notice",
+        "confirm_limits",
+        "source_grant_id",
+        "pinned_model_policy_version",
+        "allowed_capabilities",
+        "idempotency_key"
+      ],
+      "request_conditional": {
+        "review_window_seconds": "required iff retention_choice=retain_for_author_review (60..2592000); must be absent/null iff destroy_on_expiry"
+      },
+      "request_schema_notes": {
+        "production_window_seconds": "1..2592000（夹具上限 30 天）；production_expires_at = issued_at + production_window_seconds；创建后不可延长",
+        "retention_choice": "无默认；缺失 400 explicit_retention_choice_required",
+        "acknowledge_expiry_notice": "必须为 true；否则 400 expiry_notice_ack_required",
+        "confirm_limits": "必须为 true；否则 400 confirm_limits_required",
+        "requested_changes": "只允许 replace/insert/delete，总数 <= 500；结果书章数 <= 500；与正典结构冲突 409 book_too_large / scope_invalid"
+      },
+      "response_201": [
+        "book_review_id",
+        "status=active",
+        "execution_epoch=1",
+        "base_book_version_id",
+        "base_structure_version",
+        "production_expires_at",
+        "author_review_expires_at",
+        "retention_choice",
+        "outputs_state=none",
+        "total_cap_micros",
+        "expiry_notice（明文：生产截止、审阅截止或到期即销毁/无审阅窗口、谁可看候选、不自动发布/导出/学习）",
+        "notice_digest"
+      ],
+      "errors": [
+        "400 explicit_retention_choice_required",
+        "400 expiry_notice_ack_required",
+        "400 retention_choice_invalid",
+        "400 review_window_invalid",
+        "400 production_window_invalid",
+        "400 cap_invalid",
+        "400 scope_invalid",
+        "400 direction_required",
+        "403 fresh_auth_required",
+        "403 workbench_only",
+        "403 authorization_revoked",
+        "403 source_access_lost",
+        "409 book_too_large",
+        "409 idempotency_conflict"
+      ],
+      "idempotency": "同 key 同请求指纹返回同一 book_review_id 与 201；同 key 异指纹 409 idempotency_conflict；不重复创建、不重复预留。",
+      "default_off": true
+    },
+    {
+      "operationId": "submitBookDecision",
+      "method": "POST",
+      "path": "/v1/workbench/book-reviews/{book_review_id}/decision",
+      "surface": "trusted_author_workbench",
+      "fresh_interactive_auth": true,
+      "not_exposed_to": [
+        "personal_agent",
+        "ordinary_oauth_client",
+        "service_account",
+        "platform_executor"
+      ],
+      "request_required": [
+        "decision",
+        "bundle_digest",
+        "presentation_digest",
+        "expected_book_version_id",
+        "expected_structure_version",
+        "idempotency_key"
+      ],
+      "request_optional": [
+        "notes",
+        "revision_scope"
+      ],
+      "decision_enum": [
+        "approve",
+        "request_revision"
+      ],
+      "semantics": {
+        "approve": "仅当 bundle=sealed_ready、全部章节过门禁、绑定/基版/授权/实时期限均通过时，在一个短事务内整书原子上线为新 BookVersion；无逐章生效中间态。",
+        "request_revision": "不写正典；只在生产窗口仍开放时创建后续（round+1），受影响闭包按 revision_scope ∪ 声明依赖的下游计算；未受影响候选按 hash 复用；旧包 superseded；新包封存后需作者对新 bundle_digest 再做一次明确决策。"
+      },
+      "response_201": [
+        "decision_id",
+        "result=committed | revision_requested",
+        "bundle_digest",
+        "committed_book_version_id（approve）",
+        "new_round_number（request_revision）",
+        "affected_closure（request_revision）",
+        "reused_chapters（request_revision）",
+        "effects：canonical_book_version_only（无 publish/export/learn）"
+      ],
+      "errors": [
+        "403 fresh_auth_required",
+        "403 workbench_only",
+        "403 draft_not_exposed_to_agent",
+        "403 authorization_revoked",
+        "403 source_access_lost",
+        "404 book_review_not_found",
+        "409 idempotency_conflict",
+        "409 already_terminal",
+        "409 already_decided",
+        "409 bundle_superseded",
+        "409 bundle_not_ready",
+        "410 production_expired",
+        "410 production_expiry_destroyed",
+        "410 review_window_expired",
+        "410 case_closed",
+        "412 bundle_digest_mismatch",
+        "412 presentation_digest_mismatch",
+        "412 book_base_changed",
+        "412 structure_changed",
+        "412 authorization_changed",
+        "412 stale_bundle"
+      ],
+      "idempotency": "同 key 同正文返回首次决策回执（不重复提交/不重复产生版本）；同 key 异正文 409；不同 key 对已决策包 409 already_decided。并发双批准只有一个事务能通过 bundle 状态 CAS 并创建唯一 BookVersion。"
+    },
+    {
+      "operationId": "amendBookReviewCap",
+      "method": "POST",
+      "path": "/v1/workbench/book-reviews/{book_review_id}/cap",
+      "surface": "trusted_author_workbench",
+      "fresh_interactive_auth": true,
+      "not_exposed_to": [
+        "personal_agent",
+        "ordinary_oauth_client",
+        "service_account",
+        "platform_executor"
+      ],
+      "request_required": [
+        "new_total_cap_micros",
+        "acknowledge_increment",
+        "idempotency_key"
+      ],
+      "semantics": "仅增加 total_cap_micros（新值必须 > 当前值；acknowledge_increment=true）；是作者新的收费上限授权；不改变 production_expires_at、author_review_expires_at、retention_choice、scope、模型策略或预算账本历史；已过期则 410，不复活。",
+      "response_200": [
+        "book_review_id",
+        "total_cap_micros",
+        "production_expires_at（未变）",
+        "author_review_expires_at（未变）",
+        "status"
+      ],
+      "errors": [
+        "400 cap_invalid",
+        "400 explicit_ack_required",
+        "403 fresh_auth_required",
+        "403 workbench_only",
+        "409 already_terminal",
+        "409 idempotency_conflict",
+        "410 production_expired",
+        "410 review_window_expired",
+        "410 case_closed"
+      ],
+      "idempotency": "同 key 同新值返回同一结果；同 key 异值 409。"
+    },
+    {
+      "operationId": "closeBookReview",
+      "method": "POST",
+      "path": "/v1/workbench/book-reviews/{book_review_id}/close",
+      "surface": "trusted_author_workbench",
+      "fresh_interactive_auth": true,
+      "not_exposed_to": [
+        "personal_agent",
+        "ordinary_oauth_client",
+        "service_account",
+        "platform_executor"
+      ],
+      "request_required": [
+        "reason",
+        "idempotency_key"
+      ],
+      "request_schema_notes": {
+        "reason": "仅允许 author_close；到期销毁是系统物化，不通过本端点"
+      },
+      "semantics": "作者主动终止：epoch+1、平台停止一切新调用、立即销毁全部分支候选与候选包正文/派生缓存，记录审计 hash/金额/原因；已 committed 的案子 409 already_committed，不能以此撤回已采纳版本；已 stopped/closed/expired 的重复关闭幂等返回首次结果。",
+      "response_200": [
+        "book_review_id",
+        "status=closed",
+        "outputs_state=destroyed",
+        "outputs_destroy_reason=author_close",
+        "outputs_destroyed_at"
+      ],
+      "errors": [
+        "403 fresh_auth_required",
+        "403 workbench_only",
+        "409 idempotency_conflict",
+        "409 already_committed"
+      ],
+      "idempotency": "重复关闭幂等，不二次递增 epoch。"
+    }
+  ],
+  "state_machine": {
+    "statuses": [
+      "active",
+      "paused_budget",
+      "paused_period_cap",
+      "paused_billing_unknown",
+      "paused_model_policy",
+      "paused_base_changed",
+      "waiting_author_review",
+      "sealed_blocked",
+      "stopped",
+      "expired",
+      "committed",
+      "closed"
+    ],
+    "terminal_statuses": [
+      "stopped",
+      "expired",
+      "committed",
+      "closed"
+    ],
+    "transitions": [
+      {
+        "from": "active",
+        "on": "budget reservation would exceed total_cap_micros",
+        "to": "paused_budget",
+        "effects": "no call; candidates retained; author may amend cap (explicit) or close"
+      },
+      {
+        "from": "paused_budget",
+        "on": "amendBookReviewCap raises cap and fits next step",
+        "to": "active",
+        "effects": "same deadlines/scope/policy; not an extension"
+      },
+      {
+        "from": "active",
+        "on": "author period ledger insufficient (atomic dual-ledger rule)",
+        "to": "paused_period_cap",
+        "effects": "both ledgers uncharged; auto-resume at next period boundary or when period cap raised"
+      },
+      {
+        "from": "paused_period_cap",
+        "on": "next period begins or period cap raised",
+        "to": "active",
+        "effects": "if within production window and not otherwise paused"
+      },
+      {
+        "from": "active",
+        "on": "billing response unknown",
+        "to": "paused_billing_unknown",
+        "effects": "reservation frozen; same run not retried; whole case pauses; reconcile once then resume"
+      },
+      {
+        "from": "paused_billing_unknown",
+        "on": "reconciliation settles frozen reservation",
+        "to": "active",
+        "effects": "if budget/deadline/other gates allow; no duplicate settlement"
+      },
+      {
+        "from": "active",
+        "on": "pinned model policy changed/unavailable",
+        "to": "paused_model_policy",
+        "effects": "no new calls; no auto switch; existing sealed_ready bundle may still be approved (no model call in commit); production continuation requires closing and opening a new case"
+      },
+      {
+        "from": "active",
+        "on": "author edits/replaces/inserts/deletes canonical chapters",
+        "to": "active",
+        "effects": "platform auto-rebases: base version advances; candidates whose own base or declared deps changed are marked stale and regenerated within remaining budget/time; unaffected candidates reused; recorded event"
+      },
+      {
+        "from": "active",
+        "on": "all planned changes have valid candidates and production calls finish",
+        "to": "sealed_ready (bundle) → waiting_author_review or sealed_blocked",
+        "effects": "no more production calls while awaiting decision"
+      },
+      {
+        "from": "waiting_author_review",
+        "on": "author edits canonical or structure changes",
+        "to": "paused_base_changed",
+        "effects": "bundle becomes stale; no auto spending; approve refused 412; author may request_revision (rebase) or close"
+      },
+      {
+        "from": "paused_base_changed",
+        "on": "author submits request_revision (production window open)",
+        "to": "active",
+        "effects": "new round rebased on current canonical; affected closure regenerated; untouched valid candidates reused; old bundle superseded"
+      },
+      {
+        "from": "waiting_author_review",
+        "on": "author submits request_revision (production window open)",
+        "to": "active",
+        "effects": "new round; old bundle superseded; no approval carried"
+      },
+      {
+        "from": "sealed_blocked",
+        "on": "author submits request_revision with notes (production window open)",
+        "to": "active",
+        "effects": "new round targeted at failed/affected chapters; old bundle superseded"
+      },
+      {
+        "from": "waiting_author_review",
+        "on": "author submits approve with valid binding",
+        "to": "committed",
+        "effects": "atomic whole-book commit; new BookVersion; generation epoch ends; candidate workspace cleaned after commit"
+      },
+      {
+        "from": "paused_base_changed",
+        "on": "production_expires_at reached",
+        "to": "expired",
+        "effects": "per retention_choice: destroy or keep sealed_ready bundle? stale bundle is never reviewable → destroyed"
+      },
+      {
+        "from": "active|paused_budget|paused_period_cap|paused_billing_unknown|paused_model_policy|waiting_author_review",
+        "on": "production_expires_at reached (author clock, any transaction)",
+        "to": "expired or retained-review waiting",
+        "effects": "if waiting_author_review with sealed_ready and retention_choice=retain_for_author_review → remain reviewable until author_review_expires_at; otherwise stop and destroy candidates (production_expired)"
+      },
+      {
+        "from": "retained-review",
+        "on": "author_review_expires_at reached",
+        "to": "expired",
+        "effects": "destroy candidates (review_window_expired); no decision accepted; 410"
+      },
+      {
+        "from": "any non-terminal",
+        "on": "source grant revoked or author loses source access",
+        "to": "stopped",
+        "effects": "epoch+1; immediately destroy all candidates; reason source_grant_revoked / source_access_lost; decision/read 403 or 410"
+      },
+      {
+        "from": "any non-terminal",
+        "on": "author closeBookReview",
+        "to": "closed",
+        "effects": "epoch+1; destroy all candidates; reason author_close"
+      },
+      {
+        "from": "active|paused_*|waiting_author_review|paused_base_changed",
+        "on": "author amends cap (explicit, fresh auth)",
+        "to": "same status or active if paused_budget resolved",
+        "effects": "deadlines unchanged"
+      }
+    ],
+    "event_matrix": [
+      {
+        "event": "budget_exhausted (total cap)",
+        "production_calls": "none",
+        "candidates": "retained",
+        "deadlines": "unchanged",
+        "resume": "author amendBookReviewCap or close",
+        "decision_allowed": "only if sealed_ready retained/waiting"
+      },
+      {
+        "event": "period_cap",
+        "production_calls": "none",
+        "candidates": "retained",
+        "deadlines": "unchanged",
+        "resume": "auto next period",
+        "decision_allowed": "same as above"
+      },
+      {
+        "event": "billing_unknown",
+        "production_calls": "none",
+        "candidates": "retained",
+        "deadlines": "unchanged",
+        "resume": "auto after reconcile",
+        "decision_allowed": "same as above"
+      },
+      {
+        "event": "model_policy_changed",
+        "production_calls": "none",
+        "candidates": "retained",
+        "deadlines": "unchanged",
+        "resume": "new case (new policy)",
+        "decision_allowed": "existing sealed_ready bundle yes (with notice); new production no"
+      },
+      {
+        "event": "natural production expiry + destroy_on_expiry",
+        "production_calls": "none",
+        "candidates": "destroyed at deadline",
+        "deadlines": "final",
+        "resume": "never",
+        "decision_allowed": "no (410 production_expiry_destroyed)"
+      },
+      {
+        "event": "natural production expiry + retain_for_author_review with sealed_ready bundle",
+        "production_calls": "none",
+        "candidates": "retained until author_review_expires_at",
+        "deadlines": "review deadline = production_expires_at + window",
+        "resume": "no production; review/approve/close only",
+        "decision_allowed": "yes within window"
+      },
+      {
+        "event": "natural production expiry + retain but no sealed_ready bundle (incomplete/stale/blocked)",
+        "production_calls": "none",
+        "candidates": "destroyed (production_expired)",
+        "deadlines": "final",
+        "resume": "never",
+        "decision_allowed": "no"
+      },
+      {
+        "event": "review_window_expired",
+        "production_calls": "none",
+        "candidates": "destroyed (review_window_expired)",
+        "deadlines": "final",
+        "resume": "never",
+        "decision_allowed": "no (410 review_window_expired)"
+      },
+      {
+        "event": "author close",
+        "production_calls": "none; epoch+1",
+        "candidates": "destroyed immediately (author_close)",
+        "deadlines": "final",
+        "resume": "never; new case only",
+        "decision_allowed": "no"
+      },
+      {
+        "event": "source grant revoked / agent-or-grant replaced",
+        "production_calls": "none; epoch+1",
+        "candidates": "destroyed immediately (source_grant_revoked)",
+        "deadlines": "final",
+        "resume": "never",
+        "decision_allowed": "no (403 authorization_revoked)"
+      },
+      {
+        "event": "author loses source access",
+        "production_calls": "none; epoch+1",
+        "candidates": "destroyed immediately (source_access_lost)",
+        "deadlines": "final",
+        "resume": "never",
+        "decision_allowed": "no (403 source_access_lost; no text returned)"
+      },
+      {
+        "event": "commit approved (atomically)",
+        "production_calls": "none",
+        "candidates": "digitally committed into new BookVersion; workspace cleaned (committed_cleanup)",
+        "deadlines": "final",
+        "resume": "n/a",
+        "decision_allowed": "no (already_decided); later revocation/expiry cannot undo committed version"
+      },
+      {
+        "event": "author edits during review",
+        "production_calls": "none",
+        "candidates": "bundle marked stale; no auto spend",
+        "deadlines": "unchanged",
+        "resume": "author request_revision (rebase) while production window open, or close",
+        "decision_allowed": "no (412 book_base_changed)"
+      }
+    ],
+    "post_commit_rule": "已 committed 的不可变 BookVersion 不因之后撤权、授权到期、模型策略变化、close、投影失败或后台回滚/补偿而回滚或撤销；提交事务成功即生效（与撤权并发时以同一事务内的顺序/锁为准：撤权先到则拒绝，提交先到则版本保留）。之后若作者想改回旧内容，只能发起新的前进式整书终审，产生另一个新版本。",
+    "pre_commit_rule": "提交事务成功之前的任何失败（质量门、基版/结构变化、授权撤销/失权、到期、断电、投影未建立）都不改变正典指针与旧版本；旧书继续可读，候选不进入正典/正式事实/跨区资产。",
+    "deadlines": {
+      "production_expires_at": "issued_at + production_window_seconds（作者显式选择，<= 30 天夹具上限）；创建后不可延长",
+      "author_review_expires_at": "retain_for_author_review 时 = production_expires_at + review_window_seconds；destroy_on_expiry 时为 null；创建后不可延长",
+      "real_time_rule": "每个读写/生成启动/结果提交/封存/决策/预算事务内，用服务端权威时间与已持久化 deadline 比较（now >= deadline 即过期）；不使用客户端时间；后台定时器只负责物理清理/通知，不是正确性前提",
+      "boundary": "now == deadline 视为已过期；过期物化幂等（epoch 仅 +1 一次）",
+      "no_silent_extension": "任何暂停均不推迟 deadline；追加预算不改变 deadline；过期后不自动恢复"
+    }
+  },
+  "adoption_and_projection": {
+    "book_version": {
+      "immutable": true,
+      "fields": [
+        "book_version_id",
+        "work_id",
+        "parent_book_version_id",
+        "manifest_ref",
+        "manifest_digest",
+        "entry_count",
+        "structure_version",
+        "decision_id",
+        "created_at"
+      ],
+      "pointer": "works.current_book_version_id（乐观 CAS：提交时 WHERE current_book_version_id = bundle.base_book_version_id）",
+      "structure_version": "插入/删除/重排使 structure_version+1；仅正文替换不改变 structure_version"
+    },
+    "commit_transaction": {
+      "single_transaction": true,
+      "all_or_nothing": true,
+      "preconditions": [
+        "bundle.state=sealed_ready（或 CAS sealed_ready→committed）",
+        "authorization_binding 当前有效（同事务重读）",
+        "work.current_book_version_id = bundle.base_book_version_id",
+        "work.structure_version = bundle.base_structure_version",
+        "gate_summary.passed == entry_count 且无 blocking_fact_conflicts",
+        "decision payload digests match sealed bundle; decision not previously consumed"
+      ],
+      "statements": [
+        "UPDATE book_candidate_bundles SET state='committed', decision=..., committed_at=... WHERE bundle_id=? AND state='sealed_ready'",
+        "INSERT INTO book_versions (header pointing to staged manifest blob/digest, parent=base, decision_id)  [manifest blob 在事务前已写入内容寻址存储并校验 digest]",
+        "UPDATE works SET current_book_version_id=new, structure_version=new, version=version+1 WHERE work_id=? AND current_book_version_id=base",
+        "INSERT INTO decision_receipts / idempotency record（唯一键 book_review_id+idempotency_key；唯一约束 bundle_id decision 一次）",
+        "INSERT INTO outbox (BookVersionCommitted / BookDecisionCommitted)  [投影由 outbox 异步构建]",
+        "UPDATE book_review_cases SET status='committed', outputs_state='destroyed', outputs_destroy_reason='committed_cleanup'"
+      ],
+      "row_writes_constant": 6,
+      "complexity": "O(1) 语句与行数，与章节数 N 无关（整书清单作为一个已暂存 blob 的引用写入；事务内不逐章复制正文）",
+      "why_no_long_transaction": "长耗时工作（模型生成、逐章修订、封存清单构建、门禁检查、投影建立）全部在提交事务之外完成；提交只做元数据 CAS + 指针切换 + outbox，不改写/不重写章节正文。大书 500 章与 5 章提交成本同等。"
+    },
+    "projections": {
+      "not_authoritative": "投影均为派生物，权威是可在线阅读的不可变 BookVersion 正文；投影不参与采纳正确性",
+      "types": [
+        "reading_render",
+        "search_index",
+        "toc_view",
+        "formal_story_ledger_projection",
+        "word_count_stats"
+      ],
+      "record": "{projection_type, target_book_version_id, generation, status: pending|building|ready|failed, built_at}",
+      "serve_rule": "读请求固定一个 book_version_id（默认 current）。只有该版本对应投影 ready 且 generation 为最新时才用投影；否则同步回退：直接从该不可变 BookVersion 的正文 blob 渲染（无模型调用）。任何响应只来自单一 book_version_id 的清单，禁止混用不同版本的章节或目录。",
+      "build": "outbox 至少一次；构建器按 (projection_type, target_book_version_id) 幂等 upsert；失败重试退避，不阻塞阅读、不回滚正典",
+      "old_version_readability": "旧 BookVersion 永远可按 version_id 读取（保留策略由既有留存决定）；旧投影 kept untouched；新版本投影失败时旧书仍可读，新书走回退",
+      "late_build_rule": "历史版本的迟到构建只能写该历史版本的记录，不能把 current 指针或当前版本可服务投影改成旧版本；写投影需满足 generation > existing.generation 且目标版本仍存在",
+      "failure_handling": "投影 failed 不改变 work.current_book_version_id；作者看到 projection_degraded 提示；读走回退；重试成功恢复",
+      "rollback_rule": "回滚只允许：①未提交事务回滚（指针/版本不变）；②派生投影重建/标记失败，绝不改 current_book_version_id；③要恢复旧内容只能由作者发起新的前进式整书决策，产生新的 BookVersion。任何后台补偿、重试或回滚作业不得覆盖更新的 BookVersion（以版本序与 generation 条件写入）。",
+      "publish_export_learning": "全部 false；见 isolation_and_effects"
+    }
+  },
+  "failure_modes": [
+    {
+      "point": "generation call fails/timeout",
+      "canonical": "unchanged",
+      "candidates": "none for that step",
+      "author_sees": "retry/paused_budget/billing_unknown per rules",
+      "recovery": "reservation settles/freezes; retry if allowed; unknown billing never retries same run"
+    },
+    {
+      "point": "one chapter fails quality gate",
+      "canonical": "unchanged",
+      "candidates": "bundle sealed_blocked, no partial adoption",
+      "author_sees": "per-chapter failed list",
+      "recovery": "auto-repair within cap then author request_revision or close"
+    },
+    {
+      "point": "power loss during production",
+      "canonical": "unchanged",
+      "candidates": "last per-chapter checkpoint persists in branch; partial step rolled back",
+      "author_sees": "resumes from checkpoint",
+      "recovery": "idempotent step re-run"
+    },
+    {
+      "point": "power loss before commit txn",
+      "canonical": "old version",
+      "candidates": "bundle still sealed_ready; no decision receipt",
+      "author_sees": "decision can be resubmitted",
+      "recovery": "idempotency safe"
+    },
+    {
+      "point": "power loss mid commit txn",
+      "canonical": "atomic: either old version or full new version + receipt",
+      "candidates": "consistent with outcome",
+      "author_sees": "after restart re-read; resubmit same key returns receipt if committed",
+      "recovery": "no half book"
+    },
+    {
+      "point": "projection build fails after commit",
+      "canonical": "new version committed",
+      "candidates": "committed",
+      "author_sees": "new and old readable; degraded notice",
+      "recovery": "fallback render; retry projection; no rollback"
+    },
+    {
+      "point": "late/older projection build finishes",
+      "canonical": "unchanged",
+      "candidates": "n/a",
+      "author_sees": "current/newer still served",
+      "recovery": "write only to historical record; never flip pointer"
+    },
+    {
+      "point": "rollback/compensation after newer commit",
+      "canonical": "newer version stays",
+      "candidates": "n/a",
+      "author_sees": "no regression",
+      "recovery": "conditional writes reject stale rollback"
+    },
+    {
+      "point": "author edits canonical during production",
+      "canonical": "author's new version",
+      "candidates": "affected closure stale and regenerated; unaffected reused",
+      "author_sees": "rebase notice/cost",
+      "recovery": "within remaining budget/deadline"
+    },
+    {
+      "point": "author edits canonical during review",
+      "canonical": "author's new version",
+      "candidates": "bundle stale; no auto spend",
+      "author_sees": "approve fails 412; can request revision",
+      "recovery": "new round then new explicit decision"
+    },
+    {
+      "point": "revocation/expiry after commit",
+      "canonical": "committed version stays",
+      "candidates": "cleaned",
+      "author_sees": "book readable",
+      "recovery": "no auto rollback; affects future only"
+    },
+    {
+      "point": "revocation/expiry before commit",
+      "canonical": "unchanged",
+      "candidates": "destroyed",
+      "author_sees": "403/410",
+      "recovery": "new authorization + new case"
+    },
+    {
+      "point": "budget exhausted",
+      "canonical": "unchanged",
+      "candidates": "retained as-is",
+      "author_sees": "paused_budget with required next reservation",
+      "recovery": "explicit cap amendment or close"
+    },
+    {
+      "point": "billing unknown",
+      "canonical": "unchanged",
+      "candidates": "retained",
+      "author_sees": "frozen amount and case paused",
+      "recovery": "reconcile once; no retry same run"
+    },
+    {
+      "point": "structure changed after seal",
+      "canonical": "author's new version",
+      "candidates": "bundle stale",
+      "author_sees": "412 structure_changed",
+      "recovery": "request revision (rebase) or close"
+    }
+  ],
+  "revision": {
+    "trigger": "author submits request_revision on sealed_ready bundle, or on sealed_blocked/stale bundle while production window is open",
+    "request": [
+      "notes (direction for changes)",
+      "revision_scope: subset of manifest chapters/temp keys the author wants changed"
+    ],
+    "affected_closure_rule": "affected = revision_scope ∪ {任意章节 | 其依赖闭包（depends_on 传递闭包）与 revision_scope 有交集}；再加上自身 base 已变化或门禁失败的章节。其余章节若 content_sha256、base_revision、依赖快照、模型策略与门禁报告均未变，则可按原 hash 复用，不重新调用模型、不重复计费。",
+    "reuse_rule": "复用判定按内容 hash 与依赖快照逐章记录；新包 manifest 必须列出全书，复用章节标记 reused=true 并附原内容 hash",
+    "new_bundle": "round_number+1；旧 bundle → superseded；新 bundle 封存后得到新的 bundle_digest 与 presentation_digest；作者必须对新的整书候选包再做一次明确决策",
+    "no_carry_over": "旧包的决策/批准不转移、不部分继承；不存在把未变更章节的旧“批准”自动带入新包；未变更章节的阅读进度可展示，但不构成批准",
+    "gate_recheck": "复用章节保留原门禁报告 digest 并纳入新包 gate_summary；受影响章节与新章节完整重跑门禁",
+    "partial_fix_answer": "可以只修受影响部分；但修完形成新的整书包，仍需要一次针对新包的明确确认（不是逐章确认，也不是沿用旧确认）"
+  },
+  "production": {
+    "book_level_story_state": {
+      "where": "隔离分支的候选事实账本（人物状态、时间线、世界规则、关系、伏笔/回收、物品等），从基版正典事实快照 + 作者方向派生",
+      "read_scope": "生成第 i 章只读基版正典事实 + 本分支前序已封存候选的事实增量 + 作者方向；不读其他书、其他案、共享缓存、评测集",
+      "isolation": "候选事实与正文不进入正式事实/正典/跨书资产/评测/共享缓存；提交前全部留在分支",
+      "formal_after_commit": "批准提交后，正式故事事实账本仅作为新 BookVersion 的派生投影建立（可重算、可失败重试、失败不阻止读正文）；失败时不混用旧版本事实",
+      "consistency_checks": "顺序/依赖快照、全书事实冲突检测（blocking/non-blocking）、章节连续性、未回收伏笔/未定义指代等启发式告警；机器门禁不能判定文学质量",
+      "no_auto_learning": "候选正文、事实增量、作者退修意见均不进入训练/评测/共享资产"
+    },
+    "batches": "生产按批次（建议夹具 10–20 章/批）在隔离分支推进，每章检查点独立短事务；批次间可暂停/恢复；批次不是审阅/批准单元",
+    "write_barrier": "每次模型调用前与每次写分支检查点前，同事务复核：case active、now<production_expires_at、execution_epoch 匹配、来源授权有效且作者未失权、钉住模型策略未变、预算预留成功；任一失败丢弃在途结果（费用按实际结算，不产生候选）",
+    "author_edit_during_production": "自动重基（仅记录与失效重生成，不扩权）：base 推进到作者新版本；自身 base 变化或依赖闭包含被改章节的候选标 stale 并在剩余预算/窗口内重生成；未受影响候选复用",
+    "author_edit_during_review": "不自动花费；bundle 标 stale，case→paused_base_changed；作者 request_revision 才开新一轮",
+    "stop_vs_pause": "暂停（预算/账期/计费未知/模型策略）不销毁候选、不递增 epoch；关闭/撤权/失权/到期销毁候选并终结；epoch 仅在关闭、撤权/失权、生产到期时 +1",
+    "structure_ops": {
+      "replace": "针对某正典章节生成替换候选；base_revision/base_content_sha256 绑定；作者改该章后候选 stale",
+      "insert": "使用案内 temp_chapter_key + position；整书包中列出插入位置；提交时按 temp_key 幂等映射为新正典 chapter_id；同一案内 temp_key 唯一",
+      "delete": "候选包 deletions 列出被删章节的 base revision/hash；提交后结果书不含该章；旧 BookVersion 仍保留该章（旧书可读）",
+      "structure_version": "提交前校验 work.structure_version == bundle.base_structure_version；任何作者插入/删除/重排都会使其变化并令包 stale；重排仅通过整书清单顺序表达，不接受运行中对已有正典章节的隐式重排",
+      "limits": "requested_changes <= 500；结果书章数 <= 500（阈值可配置）；0 章结果拒绝 409 scope_invalid"
+    }
+  },
+  "budget_and_flows": {
+    "ledgers": "完全复用 A8 三层账本：子 Run 预留；同一 book_review_id 总预算（总预留+已结算+未知冻结 <= total_cap_micros）；同作者同账期共享额度。两本账同一次原子预留，任一不足两本都不扣。",
+    "reservation": "每次章节生成/返工/重生成调用前按报价预留；调用实际费用结算，未用释放；actual 可超预留（平台按 A8 规则吸收/对账，不向作者静默加收）。",
+    "cap_honesty": "total_cap_micros 是新增收费授权上限口径，不承诺供应商发票必 <= 总上限；迟到差额可高于上限，超出部分由平台对账吸收或另定商业规则，未经作者新鲜同意不得加收或扩额。",
+    "cap_amendment": "仅作者显式 amendBookReviewCap 增加总上限；不改变任何期限/保留/范围/策略；已过期 410。",
+    "period_boundary": "跨月：作者账期额度不足 → paused_period_cap；下个账期额度到位且案仍在生产窗口内则自动恢复（属于同一授权内，非延长）；迟到费用始终回原账期；原账期超支不占用新账期额度。",
+    "unknown_billing": "计费应答未知：该预留冻结、整案暂停、不重试同一 run；对账后只结算一次并自动恢复（若其它条件满足）。",
+    "late_fees": "迟到费用记入产生该费用的原账期与本案账本；若致本案超过总上限，平台吸收超上限部分并记录，不自动追加作者收费。",
+    "model_policy_change": "案钉住模型策略版本；变化即 paused_model_policy，不自动切模型/不改钉住版本；已有 sealed_ready 包仍可决策（提交不调用模型，工作台提示生成时的策略版本）；继续生产须关闭并新开案。",
+    "expiry": "生产窗口到期：若处于 waiting_author_review 且有 sealed_ready 且 retention=retain → 保留至审阅截止；否则销毁候选、status=expired；不自动延长。",
+    "stop": "closeBookReview：终止、销毁候选、审计留 hash/金额；已提交版本不撤回。",
+    "cross_month_scenario": "夹具：月额度 1.60 元；c1 结算 0.76 后余额 0.84，c2 需预留 1.00 → paused_period_cap（不扣两本账）；次月自动恢复，c2 0.78、c3 0.80 在新账期结算；旧账期迟到费 0.05 回旧账期，不影响新账期余额。"
+  },
+  "isolation_and_effects": {
+    "candidates_scope": "仅隔离分支工作区与不可变候选包（不可变清单 + 内容寻址正文 blob），仅在受信工作台按授权展示",
+    "candidate_never_in": [
+      "canonical_chapters",
+      "formal_story_memory",
+      "cross_book_assets",
+      "eval_or_training_sets",
+      "shared_cache",
+      "public_surfaces"
+    ],
+    "context_allowed": [
+      "same work base book version & facts",
+      "same review case branch earlier sealed candidates & fact deltas",
+      "author direction & revision notes",
+      "pinned capability/model policy"
+    ],
+    "commit_effects": [
+      "insert immutable BookVersion",
+      "advance work.current_book_version_id (CAS)",
+      "outbox BookVersionCommitted",
+      "decision receipt",
+      "cleanup candidate workspace (committed_cleanup)"
+    ],
+    "auto_publish": false,
+    "auto_export": false,
+    "auto_learning": false,
+    "auto_eval_ingest": false,
+    "visibility_change_on_commit": false,
+    "export_queue_change_on_commit": false,
+    "publish_requires_separate_authorized_action": true,
+    "destroy_semantics": "关闭/到期/撤权/失权后任何接口不返回候选正文或差异，仅保留 bundle_digest、manifest_digest、金额、原因与时间等审计信息；物理删除可异步重试但逻辑拒绝即时生效。",
+    "agent_read_candidate": "403 draft_not_exposed_to_agent（所有个人 Agent 工具与普通客户端均不返回候选包内容）"
+  },
+  "compatibility": {
+    "old_public_rest_ops_unchanged": 12,
+    "legacy_ops_digest": "94b58546bacc045da162c44e75625376f1f09046c144d3983cc46511a40dd16e",
+    "a8_d56_unchanged": true,
+    "a8_errata_unchanged": true,
+    "a7_merged_openapi_sha256": "f500026cdac88c7a309af3ceff39743454c21f995df5adfb41f832c3bace70fa",
+    "new_public_rest_ops": 0,
+    "new_oauth_scopes": 0,
+    "new_agent_tools": 0,
+    "a7_confirmation_gate_retained": "reviewRun/applyCandidate 仍必须带受信工作台签发、单次消费、同事务校验的 X-Confirmation-Ref；普通 OAuth 客户端/个人 Agent/服务账号/平台执行器均不可签发或自行使用",
+    "new_path_surface": "仅 trusted_author_workbench；不计入公开 OpenAPI 0.2.0，不映射 MCP 工具，不向个人 Agent 或 client_credentials 开放",
+    "default_off": true,
+    "no_loosening": [
+      "不改 D-56 的 3 章/8 小时/5 元夹具边界与作者审阅窗口语义",
+      "不把 D-52 自动升级为整书终审或写权限",
+      "不新增 Agent scope/工具，不让个人 Agent 读候选或批准",
+      "不放松旧 apply/review 的确认前置，不提供默认旁路",
+      "不改变旧公开操作路径/方法/schema/错误码语义（除既有 A8 明确收紧）"
+    ],
+    "legacy_apply_behavior": "旧逐章路径继续可用：逐章 apply 仍需 X-Confirmation-Ref + If-Match + 有效 run/result；与整书路径互不混用、互不继承状态。"
+  },
+  "tier_assumptions": {
+    "status": "assumption_not_measured",
+    "unit_price_fixture": "沿用 A8 夹具：单章一次生成/改稿结算约 0.76–1.20 元（中位约 0.95 元，1 元=1,000,000 微元）；不是报价/成本实测",
+    "short_work": {
+      "assumption": "1–12 章、约 1.5–6 万字；生产窗口 <= 7 天；审阅窗口 24–72 小时（作者显式选择）；初稿 + 最多 1 次局部退修",
+      "budget_range_yuan": {
+        "6_chapters_30k_words": {
+          "base": [
+            4.6,
+            7.2
+          ],
+          "with_repair_and_one_revision": [
+            8,
+            19
+          ],
+          "tail_p90": [
+            25,
+            35
+          ]
+        },
+        "12_chapters_60k_words": {
+          "base": [
+            9.1,
+            14.4
+          ],
+          "with_repair_and_one_revision": [
+            16,
+            38
+          ],
+          "tail_p90": [
+            50,
+            70
+          ]
+        }
+      },
+      "budget_note": "预算上沿建议按区间上沿或尾部下限设置；按中位设置时预算暂停概率显著上升",
+      "interruption_probability_assumption": {
+        "budget_pause_at_p90_cap": "3%–8%",
+        "budget_pause_at_median_cap": "30%–50%",
+        "model_policy_change_within_7d": "3%–10%",
+        "author_edit_or_structure_rebase": "10%–20%",
+        "authorization_or_source_change": "1%–5%",
+        "quality_gate_needs_author": "5%–15%",
+        "any_non_final_exception": "20%–40%"
+      },
+      "review_time_assumption": "3 万字通读约 1–2 小时 + 差异/事实摘要 15–30 分钟；6 万字约 2–4.5 小时；按 300–500 字/分钟且非疲劳连续阅读的假设，实际更慢",
+      "omission_risk": "无法量化；短篇遗漏风险主要来自只读差异不读上下文与疲劳；机器门禁只查结构与事实一致性，不查文学质量；一次整书决策可能让作者跳过逐章细读，故呈现必须给出全文章节与变更标记"
+    },
+    "long_work": {
+      "assumption": "50–150 章（示例 100 章/约 40 万字；设计阈值上限 500 章）；生产跨 2–6 周、跨月 1–3 次，多批次每批 10–20 章；1–2 轮局部退修；审阅窗口 7–30 天（作者显式选择）",
+      "budget_range_yuan": {
+        "100_chapters_400k_words": {
+          "base": [
+            76,
+            120
+          ],
+          "with_repair_and_one_revision": [
+            120,
+            290
+          ],
+          "tail_p90": [
+            350,
+            500
+          ]
+        }
+      },
+      "budget_note": "按作者月度账期 50–100 元假设计划内跨月暂停 1–3 次（自动恢复，不是失败）；中位约 180–200 元，尾部可为中位 2 倍以上（相关失败与全量重写）",
+      "interruption_probability_assumption": {
+        "budget_pause": "10%–25%（取决于上限）",
+        "planned_period_pause": "60%–90%（若跨月且月度额度有限；属计划内暂停）",
+        "model_policy_change": "每 30 天 5%–15%，2–3 月累计 10%–40%",
+        "author_edit_or_structure_rebase": "25%–45%",
+        "authorization_or_source_change": "5%–15%",
+        "quality_gate_or_fact_conflict_needs_author": "15%–35%",
+        "any_unplanned_exception": "50%–75%",
+        "any_pause_including_planned_period": ">80%"
+      },
+      "review_time_assumption": "40 万字通读约 12–25 小时（300–500 字/分钟、含批注/回看更久），分散在 7–30 天；差异复核 2–6 小时；未读完全书就批准的风险高于短篇",
+      "omission_risk": "高于短篇（疲劳、跨章事实/伏笔、时间间隔长、只读差异）；无法量化，需用户研究；审阅窗口上限与阅读时长需产品确认"
+    },
+    "correlation_and_tail": [
+      "单章失败、返工、质量门、预算消耗、传递重生成彼此正相关，不能用独立同分布的“章数×均值”外推总成本；预算应按分位数而非期望设置。",
+      "一个上游事实错误可波及多个下游章节，长书放大返工；模型策略变更/授权失权/计费未知会一次性暂停全部在途工作。",
+      "跨月迟到费回原账期可能使原账期超支；计费未知冻结可能让整案在月末停滞。",
+      "尾部情形：全量重写一轮 + 一次退修 + 两次授权变化 → 长书可达预算中位 2–3 倍、工期翻倍；这些尾部未被任何夹具量化验证。",
+      "概率数字是说明性假设区间（direction 可讨论，数值无数据支持），不得当作承诺或 SLA；未做真实计费、用户研究或并发实验。"
+    ],
+    "unverifiable_now": [
+      "真实模型单价、实际结算分布、返工率与质量门命中率",
+      "作者介入概率、审阅时长、遗漏率与阅读质量提升（需用户研究）",
+      "供应商账单行为与迟到费分布、模型策略变更频率",
+      "500 章规模下的存储/渲染/投影时延与容量（未压测）",
+      "审阅窗口上限与长书阅读时长的匹配"
+    ],
+    "click_saving_note": "逐章路径 N 次决策 → 整书路径 1 次决策，减少的是决策次数与上下文切换，不是阅读字数或审阅深度；不得把节约点击当作阅读质量或遗漏率改善。"
+  },
+  "error_codes": {
+    "400": {
+      "explicit_retention_choice_required": "open 未提供 retention_choice（无默认）",
+      "expiry_notice_ack_required": "未确认到期提示",
+      "retention_choice_invalid": "retention_choice 不在枚举内或与 review_window_seconds 组合非法",
+      "review_window_invalid": "retain 缺窗口、destroy 带窗口或越界",
+      "production_window_invalid": "生产窗口缺失/越界",
+      "cap_invalid": "总上限非法；amend 新值不大于旧值",
+      "confirm_limits_required": "未确认总上限与费用边界",
+      "explicit_ack_required": "amend 未确认追加金额",
+      "scope_invalid": "requested_changes 非法/冲突/结果书为空或超限",
+      "direction_required": "方向为空或超长"
+    },
+    "403": {
+      "fresh_auth_required": "缺少新鲜交互认证或超过 300 秒夹具窗口",
+      "workbench_only": "非受信工作台调用整书操作",
+      "draft_not_exposed_to_agent": "个人 Agent/非工作台读取候选包内容",
+      "authorization_revoked": "来源授权已撤销/替换",
+      "source_access_lost": "作者已失去来源访问权限",
+      "confirmation_required": "旧 reviewRun/applyCandidate 缺 X-Confirmation-Ref（既有 A8 收紧）"
+    },
+    "404": {
+      "book_review_not_found": "案不存在或无权见",
+      "bundle_not_found": "候选包不存在或已销毁"
+    },
+    "409": {
+      "idempotency_conflict": "同幂等键不同请求指纹",
+      "already_terminal": "案已终结",
+      "already_decided": "该候选包已有成功决策",
+      "already_committed": "已提交的案不能 close 撤回",
+      "bundle_superseded": "候选包已被新轮次取代",
+      "bundle_not_ready": "封存被门禁阻断（含失败章节/事实冲突）",
+      "structure_changed": "预期结构版本与当前不一致（决定端点返回 412 structure_changed；此处保留作创建/并发冲突）",
+      "book_too_large": "超过章数阈值"
+    },
+    "410": {
+      "production_expired": "生产窗口已过（不再产生新调用/新轮次）",
+      "production_expiry_destroyed": "生产到期且作者选择到期销毁（无审阅窗口）",
+      "review_window_expired": "审阅窗口已过并销毁",
+      "case_closed": "案已由作者关闭或撤权终止",
+      "bundle_destroyed": "候选包正文已销毁"
+    },
+    "412": {
+      "bundle_digest_mismatch": "请求 bundle_digest 与封存值不符",
+      "presentation_digest_mismatch": "请求 presentation_digest 与封存呈现不符",
+      "book_base_changed": "正典基版已变（含作者改章/其他提交）",
+      "structure_changed": "正典章节结构已变（插入/删除/重排）",
+      "authorization_changed": "授权绑定版本/范围已变（非撤销）",
+      "stale_bundle": "候选包已过期/失效"
+    }
+  },
+  "acceptance_map": {
+    "A1_exact_binding_of_seen_whole_book": [
+      "B1",
+      "B2",
+      "S5"
+    ],
+    "A2_order_dependency_base_authorization_bound": [
+      "B1",
+      "B2",
+      "B3",
+      "B7",
+      "S5"
+    ],
+    "A3_chapter_replaced_inserted_deleted": [
+      "B3",
+      "B15"
+    ],
+    "A4_revocation_or_expiry_after_approval": [
+      "B6",
+      "B7"
+    ],
+    "A5_double_submit_concurrent_approval": [
+      "B8"
+    ],
+    "A6_power_loss": [
+      "B9"
+    ],
+    "A7_projection_failure_old_book_readable": [
+      "B10"
+    ],
+    "A8_rollback_not_overwrite_newer": [
+      "B10",
+      "B11"
+    ],
+    "A9_one_bad_chapter_no_partial_effect": [
+      "B4"
+    ],
+    "A10_big_book_short_transaction": [
+      "B12"
+    ],
+    "A11_partial_fix_then_one_explicit_confirm": [
+      "B5",
+      "B15"
+    ],
+    "A12_candidates_do_not_pollute_formal_assets": [
+      "B1",
+      "B13"
+    ],
+    "A13_no_agent_or_third_party_self_approval": [
+      "B1",
+      "B16"
+    ],
+    "A14_no_auto_publish_export_learning": [
+      "B1",
+      "B13"
+    ],
+    "A15_stop_resume_cross_month_late_fee": [
+      "B14"
+    ],
+    "A16_model_upgrade_authorization_expiry_review_window": [
+      "B6",
+      "B7",
+      "B14"
+    ],
+    "A17_legacy_compatibility": [
+      "B16",
+      "S1",
+      "S6"
+    ],
+    "A18_tier_estimates_and_unverifiable": [
+      "S12"
+    ]
+  },
+  "open_decisions": [
+    "真实单价、返工率、质量门阈值、作者介入率、审阅时长与遗漏率均未实测，需真实账单数据与用户研究后再定价/SLA；本文件只给假设区间。",
+    "审阅窗口上限 30 天与长书阅读时长的匹配、是否允许作者在窗口内“延后一次但不延长到期”需产品决策（当前不允许延长）。",
+    "投影类型清单（阅读渲染/搜索/目录/正式故事账本/统计）与物理清理、法务留存 SLA 未定。",
+    "新书（空书）走整书起草是否作为首发场景、是否需要单独的书纲确认步骤需产品确认；本设计技术上允许空基版全插入，但未验证体验。",
+    "发布/导出/学习/评测是独立授权流程，本版本明确不新增；未来接入点需单独评审。",
+    "多副本/跨区部署、内容寻址存储一致性与 outbox 精确一次投递需工程实现验证。",
+    "个人 Agent 未来是否可读取“已提交的整书版本”按 A7 既有范围评估，仍不可读候选。",
+    "500 章以上超长书是否允许（当前阈值 500）或需分案，需容量数据。"
+  ]
+}

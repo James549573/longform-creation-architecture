@@ -1,0 +1,355 @@
+{
+  "meta": {
+    "ledger": "A2-risk-register",
+    "date": "2026-07-10",
+    "baseline": "前期架构残差清单（13 项）",
+    "total": 13,
+    "design_status_counts": {
+      "resolved": 7,
+      "partial": 5,
+      "open": 1
+    },
+    "pending_runtime_verification": 12,
+    "launch_blockers": [
+      "R-01",
+      "R-03",
+      "R-04",
+      "R-05",
+      "R-06",
+      "R-07",
+      "R-09",
+      "R-11",
+      "R-12",
+      "R-13"
+    ],
+    "note": "design resolved 只表示契约/文档已闭环并由静态检查覆盖，不代表运行时已验证。"
+  },
+  "residuals": [
+    {
+      "id": "R-01",
+      "severity": "high",
+      "title": "D-39 ConsentRecord 缺正式 JSON Schema、迁移脚本与回滚示例",
+      "original_evidence": "前期架构残差清单 R-01：v1.0 为 38 对象、v1.1 为 39；D-39 仅有字段说明与不变量，schema 为 proposed；无 Draft 2020-12 schema、迁移/回滚脚本，也未在真实数据库执行。",
+      "decision": "将 D-39 升级为正式契约：数据契约_v2.0.json 内嵌 schemas.D-39（JSON Schema Draft 2020-12；additionalProperties=false；required 11 字段；scope 六值枚举；created_by const M-18；id/command pattern；version>=1）；对象内补 migration.up（建表、唯一键 (author_id, authorization_version)、保守回填缺省 false）、rollback（停用 v2 读取路径但保留全部记录、CONSENT_MODE=legacy_fail_closed 保持跨作品拒绝）、verification_queries。",
+      "tradeoff": "严格 schema 与 append-only 约束提高了写入门槛与迁移成本，但撤权是合规底线，不能以灵活字段换风险；回滚采用 fail-closed 会牺牲可用性（回滚期跨作品能力不可用），换取不重新打开已撤销的授权。",
+      "owner_module": "M-18（所有者/写入者）；迁移执行归实施方 DBA",
+      "failure_scenario": "旧代码直接把授权写进无约束表导致重复版本；撤权后某消费者仍读旧版本或读不到记录时默认放行；迁移中断后回滚把已撤销授权恢复为可用。",
+      "acceptance_criteria": [
+        "静态：schema 校验正例通过；缺 created_by、created_by!=M-18、scope 非法、version=0、id 格式错、额外字段等负例全部被拒",
+        "静态：checker 验证 D-39 owner=M-18、唯一写者、ConsentChanged 发布者=M-18、6 个订阅模块声明",
+        "未来：真实数据库迁移演练含中断回滚；写入日志与查询证明旧版本迟到被唯一键/CAS 拒绝；迁移后全量 author 最新版本 = 预期"
+      ],
+      "remaining_risk": "迁移 SQL 与 schema 只是纸面示例，未在 SQLite/Postgres 实跑；触发器禁止 UPDATE/DELETE 与备份轮转中的残留清除未验证；实际旧授权数据源是否存在未盘点。",
+      "design_status": "resolved",
+      "verification_status": "pending_runtime",
+      "evidence_grade": "[设计]+[静态核查]",
+      "launch_blocker": true,
+      "linked_contracts": [
+        "D-39",
+        "schemas.D-39",
+        "ChangeConsent",
+        "ConsentChanged"
+      ]
+    },
+    {
+      "id": "R-02",
+      "severity": "medium",
+      "title": "事件集 44→48 后核心事件冻结清单未同步修订",
+      "original_evidence": "残差 R-02：v1.0 44 事件，v1.1 48 事件；09 §4 的 24 个核心事件清单不含 CharacterChanged、ComplianceFlag、DriveRenewalProposed、GatePassed；冻结前缺 ADR 更新。",
+      "decision": "在事件契约_v2.0.json 新增 event_freeze_manifest：冻结清单覆盖全部 50 个事件（44 基线 + v1.1 新增 4 + v2.0 新增 BranchMerged/BranchMergeFailed），声明替代 09 §4 的 24 项清单；变更映射表逐项记录来源；checker 强制清单与实际事件名集合完全相等。",
+      "tradeoff": "全量冻结给演进增加审批成本，但避免「核心清单」和契约各说各话；采用清单随契约生成可防漂移，代价是任何事件增删都必须同步 manifest 与 ADR。",
+      "owner_module": "架构治理（09 维护者）/ M-04（事件契约执行）",
+      "failure_scenario": "实现方按旧 24 项清单冻结接口，遗漏 GatePassed 或 BranchMerged，导致正典化或合并联调时接口缺失。",
+      "acceptance_criteria": [
+        "静态：event_freeze_manifest.frozen_for_ph1 排序后 == 全部事件名排序，count==50",
+        "静态：变更映射表列出所有新增事件，v1.0 44 事件名全部保留",
+        "未来：PH1 接口冻结评审以该清单签 ADR；任何增删有变更记录"
+      ],
+      "remaining_risk": "ADR 本身尚未签署；冻结后若发现遗漏事件仍需走变更流程。",
+      "design_status": "resolved",
+      "verification_status": "pending_governance",
+      "evidence_grade": "[设计]+[静态核查]",
+      "launch_blocker": false,
+      "linked_contracts": [
+        "event_freeze_manifest",
+        "变更映射表.json"
+      ]
+    },
+    {
+      "id": "R-03",
+      "severity": "high",
+      "title": "正典化路径（GatePassed→CommitCanon→M-04）未经运行时验证",
+      "original_evidence": "残差 R-03：v1.1 规定 M-04 仅在 CommitCanon 后提交，移除 M-04 直接消费 ValidationPassed；无任何代码/测试，属设计裁定。Baseline：M-04 直接消费 ValidationPassed 曾意味着校验通过即可写正典，可能绕过质量闸门/作者豁免。",
+      "decision": "把正典化固化为 canonization_protocol：唯一入口 CommitCanon（M-11 发、M-04 处理）；五条前置条件（ValidationPassed 同 draft/base、GatePassed 同策略版本、作者豁免时 D-24 存在、授权版本一致、expected_sequence CAS）；EventProposed 仅进 staging；单事务写事件+分支 head+快照指针+修订+outbox+processed_messages；并发改稿走 D-38 新事件推进序列，旧任务 stale_candidate。",
+      "tradeoff": "多一道 GatePassed 与命令往返增加延迟与实现复杂度，换取「校验通过≠可发布」的分离和可审计性；乐观锁在高并发改稿时会让更多任务作废重写（浪费算力换不覆盖作者）。",
+      "owner_module": "M-11（命令发起）/ M-04（唯一写者）/ M-10（闸门）/ M-09（校验）",
+      "failure_scenario": "只校验未过闸门即写入正典；EventProposed 被直接落库；两个并发生成都基于 seq 214 提交，后提交覆盖先提交；重复 CommitCanon 产生双事件。",
+      "acceptance_criteria": [
+        "静态：M-04 不在 ValidationPassed 消费者中；CommitCanon issuer=M-11 handler=M-04；M-04 events_consumed 仅 EventProposed（+ 契约声明的其他）且 protocol 存在",
+        "未来：契约测试覆盖缺 ValidationPassed/缺 GatePassed/错误 base/重复 command/并发两任务提交，全部被拒且正典零变化；正确路径单事务可重放重建哈希"
+      ],
+      "remaining_risk": "所有时序仅为纸面；staging 表结构、快照触发频率、outbox 与业务表同库事务的崩溃恢复未实测；『作者豁免』的产品边界需确认。",
+      "design_status": "partial",
+      "verification_status": "pending_runtime",
+      "evidence_grade": "[设计]",
+      "launch_blocker": true,
+      "linked_contracts": [
+        "canonization_protocol",
+        "CommitCanon",
+        "GatePassed",
+        "ValidationPassed",
+        "D-38",
+        "D-21"
+      ]
+    },
+    {
+      "id": "R-04",
+      "severity": "medium",
+      "title": "撤权后的缓存清理与在途任务终止缺时限/边界",
+      "original_evidence": "残差 R-04：v1.1 仅有「立即阻断新操作、提交时复核」原则；缺具体 SLA 与失败重试策略；历史版本 04 情形 4 提到异步清理但无时限，备份/日志残留未定义。",
+      "decision": "在事件契约 consent_enforcement 中定义六阶段与 fail-closed 矩阵：T0 M-18 CAS 写 D-39+出箱 p95≤1s（设计目标）；新跨范围操作立即拒绝（0 容忍）；排队任务每次外部调用前复核；在途结果提交前硬检查、不通过丢弃；跨作品派生缓存失效 p95≤15min、24h 内完成；备份/日志不可即时删但限定访问与保留期。保留单书本地创作不受影响。",
+      "tradeoff": "每次外部调用前查版本和提交前复核增加延迟；fail-closed 在授权表故障时牺牲跨作品可用性；清理过急可能误删审计所需最小记录，过慢留存超期。",
+      "owner_module": "M-18（发布/门）/ M-17（执行前复核）/ M-13/M-14/M-15/M-07（清理与丢弃）",
+      "failure_scenario": "撤权后已排队导出任务仍执行并产生文件；在途学习任务结果写回案例库；M-18 故障时跨作品检索因读不到记录而默认放行；备份中作者数据被恢复后重新使用。",
+      "acceptance_criteria": [
+        "静态：ConsentChanged 订阅包含 M-07/M-13/M-14/M-15/M-16/M-17；D-39 归 M-18；consent_enforcement 列出六阶段与四类 fail-closed 条件；M-17 消费 ConsentChanged 并声明复核",
+        "未来：撤权时序测试（新请求/排队/在途/旧命令迟到/授权服务宕机）全部满足矩阵；清理任务完成时间与残留扫描有实测分布"
+      ],
+      "remaining_risk": "SLA 是设计目标非实测；已发出的模型调用无法撤回（只能丢弃结果）；已发布内容不删除，只更正/撤稿；『已用于训练/聚合』的追溯与通知仍未定义。",
+      "design_status": "partial",
+      "verification_status": "pending_runtime",
+      "evidence_grade": "[设计]",
+      "launch_blocker": true,
+      "linked_contracts": [
+        "consent_enforcement",
+        "D-39",
+        "ConsentChanged",
+        "AuthorizationDenied"
+      ]
+    },
+    {
+      "id": "R-05",
+      "severity": "medium",
+      "title": "计费未知态的对账协议依赖供应商能力",
+      "original_evidence": "残差 R-05：D-36 的 billing_state/reservation_id/provider_request_id 仅 proposed；供应商是否支持按 request id 对账未核实；未知时只能人工核账。04 情形 2 给出 timeout→unknown→对账，但无状态机形式化。",
+      "decision": "事件契约新增 BillingReservation 状态机（reserved→settled/released/unknown；unknown→settled/released；禁止 unknown→reserved 等三类）；D-36 补 attempt_no/job_id/reserved_cost_rmb/settled_cost_rmb/billing_reason/reconcile_after/reconcile_attempts/price_snapshot；预算预扣制下按 reserved 保守挂账，unknown 期间 Task paused_billing_unknown、禁止自动重试；released 才允许 ReplayJob，settled 需新 reservation 且作者/运维确认。",
+      "tradeoff": "预扣与挂账让可用预算偏保守并可能频繁升级作者；不盲重试避免双计费，但可能把一次成功生成作废（结果不可取回）；对账自动化的成本取决于供应商 API。",
+      "owner_module": "M-17（账本与对账）/ M-16（ReplayJob 发起与作者确认）",
+      "failure_scenario": "超时后自动重试同一请求产生双计费；unknown 永远挂起占满预算；供应商不支持 request id，只能等账期人工核对；重放沿用旧 reservation 导致账本重复累加。",
+      "acceptance_criteria": [
+        "静态：BillingReservation 状态机存在且含四态与 transitions；D-36 含 billing 字段；Task 状态机含 paused_billing_unknown 及退出迁移；ReplayJob 规则禁止 unknown 盲重放",
+        "未来：用真实供应商沙箱/账单验证 request id 对账能力；故障注入覆盖 timeout/disconnect/迟到回执，账本按 reservation 汇总无重复"
+      ],
+      "remaining_risk": "供应商能力未核实；自动对账协议未定义具体 API 字段；unknown→人工核账的周期与坏账口径未定；reasoning tokens 等额外计费是否包含在预留上界内未验证。",
+      "design_status": "partial",
+      "verification_status": "pending_vendor_and_runtime",
+      "evidence_grade": "[设计]+[算术]",
+      "launch_blocker": true,
+      "linked_contracts": [
+        "D-36",
+        "D-43",
+        "BillingReservation",
+        "paused_billing_unknown",
+        "ReplayJob"
+      ]
+    },
+    {
+      "id": "R-06",
+      "severity": "medium",
+      "title": "分支/合并缺正式对象、命令、事件与冲突契约",
+      "original_evidence": "残差 R-06：v1.1 的 39 个对象无 Branch/MergeRecord；04 情形 7 合并失败只是纸面推演；branch 语义仅 work_id+branch_id 约定，冲突可漏检。",
+      "decision": "新增 D-40 Branch、D-41 MergeRecord（均 M-04 唯一写者）；命令 CreateBranch/MergeBranch/ResolveMergeConflict（M-16 发、M-04 处理）；事件 BranchMerged（7 消费者）与 BranchMergeFailed（M-06/M-11/M-16）；MergeRecord 六态状态机；merge_contract 定义 8 类冲突与原子规则：有 blocking 冲突时目标分支零变化，裁决只生成新事件不回写历史。",
+      "tradeoff": "新增对象/命令/事件增加契约与实现成本；原子合并要求一次事务内重放全部事件，长分支可能造成长事务/大 CAS，需设合并规模上限；严格 blocking 可能把可自动处理的小冲突也推给作者，牺牲自动化换取不静默篡改正典。",
+      "owner_module": "M-04（对象/合并执行）/ M-16（作者命令）/ M-06/M-11（冲突后重规划/修复）",
+      "failure_scenario": "部分合并把分支局部 seq 直接写入主线导致序号混乱；先合并无冲突事件后遇冲突回滚不彻底；人物早知事实随合并泄漏进已发布章节；冲突裁决覆盖主线既有事实。",
+      "acceptance_criteria": [
+        "静态：D-40/D-41 存在且 owner=M-04；三命令 issuer=M-16 handler=M-04；两事件 producer=M-04 且消费者声明一致；MergeRecord 状态机迁移完整；8 类冲突枚举齐全",
+        "未来：构造 4 类冲突样例（关系分叉、知识时间线、承诺终态、时间重叠）验证零部分合并；解决后合并成功且新事件 seq 连续；重复 MergeBranch 幂等"
+      ],
+      "remaining_risk": "冲突检测算法（尤其语义冲突、动机不一致）未实现也未验证；大分支重放性能与事务上限未测；作者冲突裁决 UX 负担未测；跨分支 policy/schema 版本兼容细节仍简略。",
+      "design_status": "resolved",
+      "verification_status": "pending_runtime",
+      "evidence_grade": "[设计]+[静态核查]",
+      "launch_blocker": true,
+      "linked_contracts": [
+        "D-40",
+        "D-41",
+        "CreateBranch",
+        "MergeBranch",
+        "ResolveMergeConflict",
+        "BranchMerged",
+        "BranchMergeFailed"
+      ]
+    },
+    {
+      "id": "R-07",
+      "severity": "medium",
+      "title": "派生读模型/缓存未注册为对象，失效规则只在文档",
+      "original_evidence": "残差 R-07：M-07 的读模型缓存、向量索引无对象编号与 owner 表；v1.1 只有 built_from_sequence 与失效订阅说明，无运行时强制；04 情形 5 索引过期仅设计。",
+      "decision": "新增 D-42 ReadModelRegistration（owner M-07，注册元数据唯一写者）与数据契约 read_models（RM-01 SceneEvidenceIndex、RM-02 RetrievalContextCache、RM-03 ReaderStateView、RM-04 WorkbenchTodoView）；每个注册声明 owner_module、source_objects/events、invalidations、built_from_sequence_field、staleness_policy、rebuild_via、authorization_scope；checker 验证 owner 模块确实订阅全部失效事件；M-07 新增 EventCommitted 广播订阅（+1 条广播边，总 76）。",
+      "tradeoff": "每个派生存储都要登记并维护失效订阅，增加样板与变更耦合；读路径每次检查新鲜度增加少量开销；换来越权/过期数据可审计。",
+      "owner_module": "M-07（注册表与索引）/ M-12、M-16（各自读模型）/ M-04（正典序列）",
+      "failure_scenario": "索引 built_from_sequence 落后仍直接检索，返回旧版分块造成人物矛盾；撤权后跨作品缓存未失效继续被检索；重建遗漏墓碑返回已删版本；某模块私建缓存永不失效。",
+      "acceptance_criteria": [
+        "静态：4 个读模型注册字段齐全；owner_module 存在且对各 invalidations 有订阅；source_objects 存在；D-42 owner=M-07",
+        "未来：索引落后测试必须走降级快照或等待，不返回旧分块；重建幂等；撤权后 RM-01 跨作品条目失效"
+      ],
+      "remaining_risk": "注册表静态一致不等于运行时读路径强制；向量漂移、墓碑遗漏、全量重建耗时均未测；M-12/M-16 的读模型实现未开始。",
+      "design_status": "resolved",
+      "verification_status": "pending_runtime",
+      "evidence_grade": "[设计]+[静态核查]",
+      "launch_blocker": true,
+      "linked_contracts": [
+        "D-42",
+        "read_models",
+        "RM-01",
+        "RM-02",
+        "RM-03",
+        "RM-04"
+      ]
+    },
+    {
+      "id": "R-08",
+      "severity": "low",
+      "title": "逻辑层与部署单元映射未形式化",
+      "original_evidence": "残差 R-08：v1.0 层映射中 M-15 重复归属已在 v1.1 修正，但 layer 与部署单元映射仍未形式化；仅称单进程，无独立校验。",
+      "decision": "在模块注册表_v2.0.json 新增 deployment：唯一部署单元 U-1（modular_monolith，18 模块全在内，单关系库+单对象库，无跨模块网络 RPC）与 4 条拆分触发条件；同时 interaction_permissions 列出每模块写入域/命令收发/事件订阅；checker 验证每模块恰在 1 个部署单元、layer 字段与事件契约 layers 一致且每模块恰在 1 个逻辑层。",
+      "tradeoff": "把部署假设写成可检查契约会限制未来临时加服务，但拆分必须满足触发条件并经 ADR，避免过早分布式复杂度。",
+      "owner_module": "架构治理",
+      "failure_scenario": "实现时有人以『模块边界清晰』为由直接拆服务，引入分布式事务/重复投递复杂度；或某模块同时出现在两个层/单元，权限与故障域不清。",
+      "acceptance_criteria": [
+        "静态：deployment.units 恰 1 个且模块集合==18；split_triggers>=4；18 模块 layer 与 layers 列表一致、无重复",
+        "未来：实际部署清单与契约一致；拆分审查记录引用触发条件"
+      ],
+      "remaining_risk": "部署契约是文档级约束，无运行时拓扑检查；拆分阈值本身需实测数据才能判断。",
+      "design_status": "resolved",
+      "verification_status": "not_applicable_static_contract",
+      "evidence_grade": "[设计]+[静态核查]",
+      "launch_blocker": false,
+      "linked_contracts": [
+        "deployment",
+        "interaction_permissions",
+        "layers"
+      ]
+    },
+    {
+      "id": "R-09",
+      "severity": "medium",
+      "title": "全部阈值仍为未标定初值/未标定",
+      "original_evidence": "残差 R-09：TH-* 17 项中多项 C_initial、4 项 D_uncalibrated（TH-JUDGE-001、TH-DIVERSITY-001、TH-CANON-001、TH-DRIVE-001 值为 null）；架构静态检查不校验数值合理性。",
+      "decision": "为 17 项阈值全部补 gate_effect 与 calibration_experiment：D_uncalibrated 仅 advisory_only_until_calibrated，不得作为正典化硬门；C_initial 为 provisional_gate_until_calibrated；rule 为 hard_rule。checker 强制 null 值仅允许出现在 D_uncalibrated，且 gate_effect 与 status 匹配；阈值数值本身不改（不在本版本编造标定）。",
+      "tradeoff": "未标定阈值不作硬门会降低自动拦截强度，但避免用拍脑袋阈值误杀好稿或放过坏稿；标定需要实验样本与人工锚点，时间成本真实。",
+      "owner_module": "M-14（阈值登记）/ M-06、M-10、M-11、M-17（使用方）",
+      "failure_scenario": "把 null/初值阈值当硬门导致大量误判停住或漏放；不同模块各自复制阈值产生漂移；阈值从未被实验校准却对外宣称质量保证。",
+      "acceptance_criteria": [
+        "静态：17 项阈值均有 owner/status/gate_effect/calibration_experiment；null 仅 D_uncalibrated；无缺失状态",
+        "未来：每项阈值有标定数据来源与样本量；未标定项在运行时日志中标 advisory 且不阻断正典化"
+      ],
+      "remaining_risk": "标定本身未做；4 项 null 阈值无任何数值；C_initial 数值也可能不合理；E4/E1/E2 未运行。",
+      "design_status": "partial",
+      "verification_status": "pending_calibration",
+      "evidence_grade": "[设计]+[静态核查]",
+      "launch_blocker": true,
+      "linked_contracts": [
+        "thresholds",
+        "gate_effect"
+      ]
+    },
+    {
+      "id": "R-10",
+      "severity": "low",
+      "title": "allowed_calls 与命令白名单未在机器可读层闭环校验",
+      "original_evidence": "残差 R-10：M-16 的 allowed_calls 未升级为 commands_issued/commands_handled 完整授权矩阵；v1.1 checker 只校验命令存在性与声明一致，不校验最小权限；部分模块 allowed_calls 语义模糊（如 M-02→M-01）。",
+      "decision": "保留旧 allowed_calls 字段不删；新增 interaction_permissions：每模块 object_writes（owns + derived_read_models_owned）、commands_issued/handled、events_emitted、event_subscriptions、internal_signals_emitted；规则禁止通配符与跨模块直接写对象；checker 校验矩阵与契约双向一致、命令 issuer/handler 匹配、无未知对象/事件/模块；旧 allowed_calls 仅允许合法模块 id、无通配、无自引用，明确标注为历史提示字段不再作授权依据。",
+      "tradeoff": "新矩阵是派生冗余数据，需随契约同步；旧 allowed_calls 未删除可能造成两套口径，文档声明以 interaction_permissions 为准。",
+      "owner_module": "M-16（命令入口）/ 各模块 / 架构治理",
+      "failure_scenario": "某模块绕过命令直接调用另一模块或写其对象；M-16 向未授权处理方发命令；实现者误把 allowed_calls 当授权白名单。",
+      "acceptance_criteria": [
+        "静态：interaction_permissions 覆盖 18 模块且与 commands/events/owns 双向一致；无通配符；allowed_calls 仅合法模块且无自引用",
+        "未来：代码层依赖检查/契约测试禁止绕过命令与单写者；评审抽查无未声明跨模块写"
+      ],
+      "remaining_risk": "代码级强制未实现；allowed_calls 与 interaction_permissions 并存需在开发规范中明确后者为准；M-16 命令白名单的实际路由实现未验证。",
+      "design_status": "resolved",
+      "verification_status": "pending_runtime",
+      "evidence_grade": "[设计]+[静态核查]",
+      "launch_blocker": false,
+      "linked_contracts": [
+        "interaction_permissions",
+        "commands_issued",
+        "commands_handled"
+      ]
+    },
+    {
+      "id": "R-11",
+      "severity": "high",
+      "title": "零运行时验证：全部结论均为静态/算术/纸面推演",
+      "original_evidence": "残差 R-11：本版本仅允许免费本地静态分析与纸面推演；checker 只证明注册表内部一致，不证明业务逻辑正确；无任何模型调用、数据库、队列、并发或故障注入运行。",
+      "decision": "不把静态一致包装成能力证明：所有交付物强制标注证据等级；列出上线前阻断项 BLK-01…BLK-05（见 00 终审稿与 04 反方复核）；为每个高风险项写可执行的验收条件与未来实验映射（R-01/03/04/05/06/07/12 → 运行时契约/故障注入；R-09 → E4/E1/E2 标定；成本 → 真实账单与作者试用）。本版本不开发系统。",
+      "tradeoff": "诚实标注会让方案看起来不如『已完成』吸引人，但能避免在评审/上线中把设计当实测而被追问击穿；代价是短期缺少可运行 demo 证据，需要未来补。",
+      "owner_module": "全体 / PH1 实施",
+      "failure_scenario": "把静态检查 PASS 说成系统可用；上线后发现并发、幂等、撤权、计费对账均未验证；评审中被要求现场演示或给真实账单时无法自证。",
+      "acceptance_criteria": [
+        "静态：所有交付物与报告含证据等级/未验证项；风险台账 13/13 有闭环字段；静态检查带故障注入自测",
+        "未来：每个 launch_blocker 有对应运行记录与数据；真实账单/作者采纳率/故障注入报告可复核"
+      ],
+      "remaining_risk": "全部运行时能力、真实成本、作者体验与商业价值均未验证；这是结构性剩余风险，不因文档完整而消失。",
+      "design_status": "open",
+      "verification_status": "pending_runtime",
+      "evidence_grade": "[自审/边界声明]",
+      "launch_blocker": true,
+      "linked_contracts": [
+        "离线静态核查记录",
+        "离线静态核查记录"
+      ]
+    },
+    {
+      "id": "R-12",
+      "severity": "medium",
+      "title": "68 条基线广播裁定未验证各模块实现或显式忽略",
+      "original_evidence": "残差 R-12：v1.1 将 68 条基线单侧声明归为广播/通知，但未验证模块真的实现处理或显式忽略；另 v1.1 模块注册表实际有 75 条广播订阅（68 条来自 90 条裁定，另有 7 条既有订阅），v2.0 增 M-07 EventCommitted 后为 76 条。",
+      "decision": "事件契约新增 broadcast_handlers：对 v2.0 全部 76 条广播边逐条给 subscriber 与 handler_mode（invalidate_cache/invalidate_index/refresh_projection/recompute_policy/revalidate_policy_cache/notify_workbench/audit_guard/freeze_dependent_work），禁止 no-op；9 类关键事件的非 M-16 订阅者不得用 notify_workbench；checker 强制集合与实际广播订阅完全一致。",
+      "tradeoff": "给每条广播边定义处理语义增加样板与实现负担；严格禁止 no-op 可能迫使实现者处理本可忽略的通知，但能防止『声明了广播实际没人管』。",
+      "owner_module": "各广播订阅模块 / 架构治理",
+      "failure_scenario": "ConsentChanged 广播到某模块但该模块未清缓存；PolicyRolledBack 到达后继续用旧策略；M-16 漏接 BudgetWarning 导致作者不知情；模块把订阅当 no-op 静默丢弃。",
+      "acceptance_criteria": [
+        "静态：broadcast_handlers 边集合==全部模块 broadcast_subscriptions；每边 mode 合法；关键事件非 M-16 handler_mode != notify_workbench/no-op；76 条全覆盖",
+        "未来：逐条契约测试模拟事件投递，断言各处理模式的可观察副作用（缓存失效/投影刷新/审计记录/工作台通知）"
+      ],
+      "remaining_risk": "处理器语义标注不等于实现；76 条逐条契约测试未写；部分 handler_mode 归类由规则生成，需实现方复核是否合理。",
+      "design_status": "partial",
+      "verification_status": "pending_runtime",
+      "evidence_grade": "[设计]+[静态核查]",
+      "launch_blocker": true,
+      "linked_contracts": [
+        "broadcast_handlers",
+        "模块注册表_v2.0.json"
+      ]
+    },
+    {
+      "id": "R-13",
+      "severity": "medium",
+      "title": "TH-BUDGET-001/002 的预算基线未定义",
+      "original_evidence": "残差 R-13：80% 降级 / 130% 强制降级只有比例阈值，无每章/任务预算基线来源与调整机制；v1.1 成本模型基准每章约 36.4 次调用/¥1.40，但 39 次上界未含 5 次检索未命中与重试。",
+      "decision": "新增 D-43 BudgetBaseline（owner M-17）：baseline_calls/baseline_cost_rmb 由固定参数公式和价格快照计算；hard_cap_cost_rmb=1.3×baseline；warn_ratio=0.8；version/effective_from 钉住不中途换基线；事件契约 budget_policy 定义预扣上界、六步降级顺序与八类不可削减项。03 成本复算给出固定基础路径 34.3 次（含期望重试 36.358 次）、含检索上界 44 次（44×1.06=46.64 次、max_attempts=3 时 132 次）、k=4 最坏 54×3=162 次，并修正 A1『39 次上界』口径。",
+      "tradeoff": "硬上限预扣会在悲观/压力场景把超额任务升级给作者（人工时间上升），换取账单不透支；80% 降级降候选/评审冗余可能降低质量；基线钉住简化审计但模型调价或换模型需新建版本。",
+      "owner_module": "M-17（基线/预留/账本）/ M-14（阈值标定）/ M-06/M-08/M-11（降级执行）",
+      "failure_scenario": "无基线导致 80%/130% 无法计算或每章口径漂移；按期望成本设 130% 上限但未含检索未命中与重试，实际账单静默越线；预扣不严格导致 unknown 持续支出；降级首先砍硬校验造成泄漏。",
+      "acceptance_criteria": [
+        "静态：D-43 owner=M-17 且字段齐全；budget_policy 降级顺序含 8 类 never_cut；成本复算脚本可重跑并给出六类口径与缓存公式",
+        "未来：真实账单验证预留上界≥实付；故障/压力测试下 hard_cap 不被穿透；降级触发后质量与作者升级率有数据"
+      ],
+      "remaining_risk": "基线与降级阈值未用真实账单/作者数据标定；平台基础设施与运营分摊（¥0.08+¥0.30/章）是假设；降级对质量与采纳率的影响未知；供应商额外计费项未知。",
+      "design_status": "resolved",
+      "verification_status": "pending_runtime_and_calibration",
+      "evidence_grade": "[设计]+[算术]+[静态核查]",
+      "launch_blocker": true,
+      "linked_contracts": [
+        "D-43",
+        "budget_policy",
+        "TH-BUDGET-001",
+        "TH-BUDGET-002",
+        "03_成本与容量复算.md"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,207 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://story-engine.local/schemas/v1.0/D-06.WorldModel.schema.json",
+  "title": "WorldModel",
+  "description": "PH1 core contract schema v1.0 for D-06.WorldModel WorldModel.",
+  "type": "object",
+  "required": [
+    "world_id",
+    "period",
+    "rules",
+    "places",
+    "organizations",
+    "resource_ledger",
+    "historical_facts",
+    "fictional_disclosures",
+    "schema_version"
+  ],
+  "properties": {
+    "world_id": {
+      "type": "string"
+    },
+    "period": {
+      "type": "object",
+      "properties": {
+        "start": {
+          "type": "string"
+        },
+        "calendar": {
+          "type": "string"
+        },
+        "region": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "start",
+        "calendar",
+        "region"
+      ],
+      "additionalProperties": false
+    },
+    "rules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "rule_id": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "effects": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "historical_refs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "rule_id",
+          "type",
+          "text",
+          "effects",
+          "confidence",
+          "historical_refs"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "places": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "place_id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "attributes": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "place_id",
+          "name",
+          "attributes"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "organizations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "org_id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "interests": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "resources": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "org_id",
+          "name",
+          "interests",
+          "resources"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "resource_ledger": {
+      "type": "object"
+    },
+    "historical_facts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "fact_id": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "true_verified",
+              "true_pending",
+              "fictional"
+            ]
+          },
+          "visible_to_characters": {
+            "type": "boolean"
+          },
+          "source_refs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "fact_id",
+          "text",
+          "status",
+          "visible_to_characters",
+          "source_refs"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "fictional_disclosures": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "text"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "schema_version": {
+      "const": "1.0"
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://story-engine.local/schemas/v1.0/D-18.CanonFact.schema.json",
+  "title": "CanonFact",
+  "description": "PH1 core contract schema v1.0 for D-18.CanonFact CanonFact.",
+  "type": "object",
+  "required": [
+    "fact_id",
+    "world_id",
+    "statement",
+    "valid_from",
+    "status",
+    "source_event",
+    "tags",
+    "schema_version"
+  ],
+  "properties": {
+    "fact_id": {
+      "type": "string",
+      "pattern": "^F-"
+    },
+    "world_id": {
+      "type": "string"
+    },
+    "statement": {
+      "type": "string",
+      "minLength": 1
+    },
+    "valid_from": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}(:\\d{2})?)?$"
+    },
+    "valid_to": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}(:\\d{2})?)?$"
+    },
+    "status": {
+      "enum": [
+        "true",
+        "retconned",
+        "disputed"
+      ]
+    },
+    "source_event": {
+      "type": "string",
+      "pattern": "^EV-"
+    },
+    "truth_scope": {
+      "enum": [
+        "objective",
+        "official_record",
+        "rumor_as_fact"
+      ]
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "spoiler_level": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 3
+    },
+    "supersedes": {
+      "type": "string",
+      "pattern": "^F-"
+    },
+    "schema_version": {
+      "const": "1.0"
+    }
+  },
+  "additionalProperties": false
+}

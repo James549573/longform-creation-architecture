@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://story-engine.local/schemas/v1.0/D-14.SceneSpec.schema.json",
+  "title": "SceneSpec",
+  "description": "PH1 core contract schema v1.0 for D-14.SceneSpec SceneSpec.",
+  "type": "object",
+  "required": [
+    "scene_id",
+    "chapter_no",
+    "order",
+    "pov",
+    "time",
+    "place",
+    "cast",
+    "purpose",
+    "must_change",
+    "conflict_source",
+    "visible_facts",
+    "forbidden_leaks",
+    "target_words",
+    "exit_condition",
+    "schema_version"
+  ],
+  "properties": {
+    "scene_id": {
+      "type": "string",
+      "pattern": "^SC-"
+    },
+    "chapter_no": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "order": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "pov": {
+      "anyOf": [
+        {
+          "enum": [
+            "first_person",
+            "third_limited",
+            "third_omniscient",
+            "multi"
+          ]
+        },
+        {
+          "type": "string",
+          "pattern": "^CH-"
+        }
+      ]
+    },
+    "time": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}(:\\d{2})?)?$"
+    },
+    "place": {
+      "type": "string",
+      "pattern": "^PLC-"
+    },
+    "cast": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^CH-"
+      }
+    },
+    "purpose": {
+      "type": "string",
+      "minLength": 1
+    },
+    "must_change": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "dimension": {
+            "enum": [
+              "goal",
+              "relationship",
+              "resource",
+              "knowledge",
+              "promise"
+            ]
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          },
+          "min_delta": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        },
+        "required": [
+          "dimension",
+          "description",
+          "min_delta"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "conflict_source": {
+      "type": "string",
+      "minLength": 1
+    },
+    "visible_facts": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "forbidden_leaks": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "target_words": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "exit_condition": {
+      "type": "string",
+      "minLength": 1
+    },
+    "beats": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "schema_version": {
+      "const": "1.0"
+    }
+  },
+  "additionalProperties": false
+}

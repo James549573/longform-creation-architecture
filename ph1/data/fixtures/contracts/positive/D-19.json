@@ -1,0 +1,18 @@
+{
+  "belief_id": "BLF-030",
+  "char_id": "CH-001",
+  "fact_id": "F-0091",
+  "content": "周德贵肯赊货是要利用我清旧账，没安好心",
+  "truth_value": false,
+  "confidence": 0.55,
+  "source": "inferred",
+  "acquired_at": "1991-03-11T19:35",
+  "source_event": "EV-0042",
+  "visibility": "private",
+  "revisable_by": [
+    "EV-0050"
+  ],
+  "emotional_weight": 0.6,
+  "status": "active",
+  "schema_version": "1.0"
+}

@@ -1,0 +1,27 @@
+{
+  "chapter_plan_id": "CP-003",
+  "work_id": "W-001",
+  "chapter_no": 3,
+  "must_change": [
+    {
+      "dimension": "resource",
+      "description": "陈启明现金降至20元并背负800元货款",
+      "min_delta": 0.5
+    }
+  ],
+  "banned": [
+    {
+      "pattern": "时间一分一秒地过去",
+      "evidence_ref": "CH-002"
+    }
+  ],
+  "exit_conditions": [
+    "赊销协议签署并留有书面借据"
+  ],
+  "scene_specs": [
+    "SC-007"
+  ],
+  "forecast_state_delta": 0.6,
+  "status": "planned",
+  "schema_version": "1.0"
+}

@@ -1,0 +1,25 @@
+{
+  "revision_id": "REV-0001",
+  "world_id": "W-1991",
+  "targets": [
+    "F-0091"
+  ],
+  "old_values": [
+    {
+      "statement": "旧值"
+    }
+  ],
+  "new_values": [
+    {
+      "statement": "新值"
+    }
+  ],
+  "reason": "作者更正表述",
+  "actor": "author",
+  "affected_chapters": [
+    3
+  ],
+  "needs_rebuild": true,
+  "created_at": "2026-07-10T01:30:00+08:00",
+  "schema_version": "1.0"
+}

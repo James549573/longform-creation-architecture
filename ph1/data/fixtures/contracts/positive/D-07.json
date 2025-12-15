@@ -1,0 +1,103 @@
+{
+  "char_id": "CH-001",
+  "name": "陈启明",
+  "role": "protagonist",
+  "identity": {
+    "age": 24,
+    "origin": "澄江县青石镇",
+    "occupation": "供销社临时工",
+    "social_standing": "临时工",
+    "family": "母亲在食堂帮工，妹妹在读中学"
+  },
+  "values": [
+    {
+      "value": "让家人过上体面生活",
+      "weight": 0.9
+    },
+    {
+      "value": "不欠人情账",
+      "weight": 0.7
+    }
+  ],
+  "goals": [
+    {
+      "goal_id": "G-001",
+      "level": "arc",
+      "text": "承包日化柜台并还清赊销",
+      "status": "active"
+    }
+  ],
+  "desires": [
+    "摆脱临时工身份"
+  ],
+  "resources": {
+    "cash": 320,
+    "credit_line": 0,
+    "network": [
+      "阿坤"
+    ],
+    "information": [
+      "青鸟洗发水在百货大楼卖得动"
+    ]
+  },
+  "capabilities": [
+    {
+      "skill": "心算与盘点",
+      "level": 0.8,
+      "cost": "依赖纸笔，熬夜会出错"
+    }
+  ],
+  "limitations": [
+    "没有本钱",
+    "不懂正式账务"
+  ],
+  "beliefs_ref": [
+    "BLF-030"
+  ],
+  "misbeliefs": [
+    "周德贵肯赊货是看他可怜"
+  ],
+  "relationships": [
+    {
+      "to": "CH-002",
+      "type": "上下级",
+      "trust": 0.35,
+      "fear": 0.4,
+      "leverage": 0.5
+    }
+  ],
+  "behavioral_tendencies": [
+    "遇事先算账",
+    "被逼到墙角才冒险"
+  ],
+  "risk_preference": {
+    "type": "loss_averse_backed_into_corner",
+    "loss_aversion": 0.7,
+    "note": "输不起但敢押上柜台"
+  },
+  "commitments": [
+    {
+      "promise_id": "PRM-001",
+      "to": "CH-002",
+      "text": "三十天内还清八百元货款",
+      "due": "1991-04-10"
+    }
+  ],
+  "history": [
+    {
+      "event_id": "EV-0042",
+      "chapter": 3,
+      "summary": "签下赊销借款单"
+    }
+  ],
+  "sim_level": "CHAR-T2_utility",
+  "change_log": [
+    {
+      "chapter": 3,
+      "change": "现金320元降至20元",
+      "cause_event": "EV-0042",
+      "cost": "押金300元"
+    }
+  ],
+  "schema_version": "1.0"
+}

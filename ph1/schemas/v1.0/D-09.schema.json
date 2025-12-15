@@ -1,0 +1,135 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://story-engine.local/schemas/v1.0/D-09.StoryDrive.schema.json",
+  "title": "StoryDrive",
+  "description": "PH1 core contract schema v1.0 for D-09.StoryDrive StoryDrive.",
+  "type": "object",
+  "required": [
+    "drive_id",
+    "type",
+    "statement",
+    "stakes",
+    "clock",
+    "linked_characters",
+    "linked_promises",
+    "intensity",
+    "credibility",
+    "freshness",
+    "expiry_policy",
+    "status",
+    "schema_version"
+  ],
+  "properties": {
+    "drive_id": {
+      "type": "string",
+      "pattern": "^DRV-"
+    },
+    "type": {
+      "enum": [
+        "survival",
+        "resource_race",
+        "relationship",
+        "mystery",
+        "identity",
+        "institution",
+        "growth",
+        "countdown"
+      ]
+    },
+    "statement": {
+      "type": "string",
+      "minLength": 1
+    },
+    "stakes": {
+      "type": "object",
+      "properties": {
+        "win": {
+          "type": "string"
+        },
+        "lose": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "win",
+        "lose"
+      ],
+      "additionalProperties": false
+    },
+    "clock": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string"
+        },
+        "due": {
+          "type": "string"
+        },
+        "visible_to_reader": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "kind",
+        "due",
+        "visible_to_reader"
+      ],
+      "additionalProperties": false
+    },
+    "linked_characters": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "linked_promises": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "intensity": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "credibility": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "freshness": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "last_escalated_chapter": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "expiry_policy": {
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "active",
+        "dormant",
+        "resolved",
+        "transformed",
+        "abandoned"
+      ]
+    },
+    "origin_event": {
+      "type": "string",
+      "pattern": "^EV-"
+    },
+    "renewal_of": {
+      "type": "string",
+      "pattern": "^DRV-"
+    },
+    "schema_version": {
+      "const": "1.0"
+    }
+  },
+  "additionalProperties": false
+}

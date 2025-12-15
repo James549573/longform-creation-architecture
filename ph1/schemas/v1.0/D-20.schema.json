@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://story-engine.local/schemas/v1.0/D-20.Event.schema.json",
+  "title": "Event",
+  "description": "PH1 core contract schema v1.0 for D-20.Event Event.",
+  "type": "object",
+  "required": [
+    "event_id",
+    "world_id",
+    "type",
+    "story_time",
+    "sequence",
+    "actor",
+    "participants",
+    "witnesses",
+    "causes",
+    "effects",
+    "irreversible",
+    "visibility",
+    "schema_version"
+  ],
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "pattern": "^EV-"
+    },
+    "world_id": {
+      "type": "string"
+    },
+    "type": {
+      "type": "string",
+      "minLength": 1
+    },
+    "story_time": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}(:\\d{2})?)?$"
+    },
+    "sequence": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "actor": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^(CH-|ORG-)"
+        },
+        {
+          "const": "ENV"
+        }
+      ]
+    },
+    "participants": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "witnesses": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "location": {
+      "type": "string"
+    },
+    "causes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "effects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "fact_id": {
+            "type": "string",
+            "pattern": "^F-"
+          },
+          "op": {
+            "type": "string"
+          },
+          "payload": {}
+        },
+        "required": [
+          "op"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "irreversible": {
+      "type": "boolean"
+    },
+    "visibility": {
+      "enum": [
+        "public",
+        "private",
+        "secret"
+      ]
+    },
+    "canonical": {
+      "type": "boolean"
+    },
+    "source_text_ref": {
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "1.0"
+    }
+  },
+  "additionalProperties": false
+}

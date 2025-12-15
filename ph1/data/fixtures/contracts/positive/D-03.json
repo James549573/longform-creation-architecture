@@ -1,0 +1,30 @@
+{
+  "theme_id": "THM-001",
+  "intent_id": "INT-001",
+  "genre_contract": [
+    "历史商业成长",
+    "小人物经营流"
+  ],
+  "emotional_rewards": [
+    "以弱胜强的踏实感",
+    "绝境中算清一笔账的爽感"
+  ],
+  "cognitive_rewards": [
+    "看懂1991年县城商业的约束与机会"
+  ],
+  "social_rewards": [
+    "获得同行与读者的尊重"
+  ],
+  "forbidden_moves": [
+    "预知彩票",
+    "无成本暴富",
+    "降智对手"
+  ],
+  "tensions": [
+    "爽感与真实约束的平衡"
+  ],
+  "evidence_refs": [
+    "RVP-001"
+  ],
+  "schema_version": "1.0"
+}

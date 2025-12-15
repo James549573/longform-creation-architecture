@@ -1,0 +1,24 @@
+{
+  "decision_id": "DEC-001",
+  "actor": "author",
+  "decision_type": "author_override",
+  "inputs": [
+    "EVAL-0001"
+  ],
+  "options": [
+    {
+      "id": "accept",
+      "summary": "接受修复稿"
+    },
+    {
+      "id": "reject",
+      "summary": "退回重写"
+    }
+  ],
+  "chosen": "accept",
+  "reason": "作者审阅后接受修复稿，并确认赊销关键事实未变",
+  "confidence": 0.8,
+  "reversible": true,
+  "created_at": "2026-07-10T01:30:00+08:00",
+  "schema_version": "1.0"
+}

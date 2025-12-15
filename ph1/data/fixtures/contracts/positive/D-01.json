@@ -1,0 +1,32 @@
+{
+  "intent_id": "INT-001",
+  "raw_seed": "一个普通人回到1991年，从县城供销社柜台做起。",
+  "mode": "original_fiction",
+  "genre_tags": [
+    "历史商业成长"
+  ],
+  "constraints": {
+    "hard": [
+      "主角没有预知能力，只有时代常识"
+    ],
+    "soft": [
+      "第三人称限知"
+    ],
+    "forbidden": [
+      "不套用现有小说人物与情节"
+    ]
+  },
+  "constraint_ref": "AC-001",
+  "length_target": "80-120万字",
+  "pov": "third_limited",
+  "assumptions": [
+    {
+      "text": "主角陈启明为虚构人物",
+      "confidence": 1.0,
+      "reversible": true,
+      "decided_by": "author"
+    }
+  ],
+  "status": "clarified",
+  "schema_version": "1.0"
+}

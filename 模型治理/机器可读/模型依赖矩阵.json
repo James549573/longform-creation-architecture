@@ -1,0 +1,1128 @@
+{
+  "meta": {
+    "matrix_id": "model-dependency-matrix-v1",
+    "version": "2.2",
+    "date": "2026-07-10",
+    "evidence_grade": "[设计]；阈值来源仅为既有 ID/未标定说明，不含任何实测数值",
+    "note": "每一类必须显式回答 9 个依赖维度（不适用也要写 not_applicable）；所有模型切换先冻结 D-46，失效由 namespace/generation/scale key 隔离，不靠向 18 模块广播。",
+    "binding_order": [
+      "resolve D-45 for (task_class, scope)",
+      "verify D-44 qualified/pin",
+      "check authorization/residency/budget",
+      "create immutable D-46 pin",
+      "execute within pin",
+      "record D-36 per attempt"
+    ]
+  },
+  "global_rules": {
+    "author_facts_never_auto_rewritten": [
+      "D-06",
+      "D-18",
+      "D-20",
+      "D-23",
+      "D-24",
+      "D-39",
+      "D-17 existing",
+      "D-36 existing",
+      "D-38",
+      "D-33 published versions",
+      "D-34",
+      "D-31 historical rows",
+      "D-40/D-41 history"
+    ],
+    "rollback_scope": "仅改未来绑定的 D-45 指针/状态；不改旧 pin、旧报告、旧账本、旧索引数据（旧索引只 tombstone/降级），不改正典/已发布文本",
+    "threshold_rule": "阈值必须挂已有 threshold_id 并注明标定来源；未标定只能 provisional/advisory，不得作为质量硬门；不得编造模型实测数值",
+    "no_global_broadcast": "除 ModelDeploymentChanged 的 4 个定向消费者外，其它执行模块不订阅模型事件，只在建 pin 时通过 M-17 只读解析 D-45"
+  },
+  "classes": [
+    {
+      "task_class": "planning",
+      "label": "规划",
+      "primary_modules": [
+        "M-03",
+        "M-06"
+      ],
+      "affected_modules": [
+        "M-01",
+        "M-02",
+        "M-04",
+        "M-05",
+        "M-12",
+        "M-10",
+        "M-14",
+        "M-16",
+        "M-17",
+        "M-19"
+      ],
+      "affected_objects": [
+        "D-05",
+        "D-11",
+        "D-12",
+        "D-13",
+        "D-14",
+        "D-15",
+        "D-16"
+      ],
+      "affected_events": [
+        "StoryPackageReady",
+        "AuthorChoiceRequired",
+        "ChapterPlanned",
+        "SceneSpecReady",
+        "ReplanRequested"
+      ],
+      "switch_impact": "概念/长线/卷纲/章纲的可选路径与 must_change 结构变化；旧候选路径不可直接续算，需重排；未提交的规划建议作废重建，已提交章纲/正典不改写。",
+      "freezes": {
+        "prompt": {
+          "status": "required",
+          "binding": "D-46.bindings.prompt_bundle_hash",
+          "invalidation": "prompt bundle 变更（planner/system_role）",
+          "action": "prompt + 约束模板固定；激活不改 prompt"
+        },
+        "tool": {
+          "status": "required",
+          "binding": "D-46.bindings.tool_schema_hashes",
+          "invalidation": "工具 schema/工具集变更",
+          "action": "规划工具仅只读查询 canon/character/drive；schema hash 固定"
+        },
+        "context": {
+          "status": "required",
+          "binding": "D-46.bindings.context_contract_version",
+          "invalidation": "canon_seq/POV/可见事实/授权变化",
+          "action": "按新 pin 从 canon 快照重装配约束/可见事实；缺事实拒绝规划"
+        },
+        "policy": {
+          "status": "required",
+          "binding": "D-46.bindings.policy_version",
+          "invalidation": "D-31 新版本或回滚",
+          "action": "模型激活不修改策略；策略变更也不选模型；新版本须预注册/走试验"
+        },
+        "cache": {
+          "status": "required",
+          "binding": "D-46.bindings.cache_namespace",
+          "invalidation": "model_version/tokenizer/prompt/policy/context 任一变化",
+          "action": "namespace 含模型/tokenizer/prompt/policy；旧规划缓存不可复用"
+        },
+        "sample": {
+          "status": "required",
+          "binding": "D-46.bindings.sample_set_version",
+          "invalidation": "试验/锚点/探针样本集变更",
+          "action": "规划重验样本、失败注入场景集冻结"
+        },
+        "tokenizer": {
+          "status": "required",
+          "binding": "D-44.tokenizer_id + D-46.bindings.tokenizer_id",
+          "invalidation": "tokenizer 变化",
+          "action": "重数约束/prompt token；超窗阻断激活，不截断硬约束"
+        },
+        "eval_scale": {
+          "status": "required",
+          "binding": "D-46.bindings.eval_scale_id / D-47.comparability_key",
+          "invalidation": "rubric/锚点/裁判模型/prompt/聚合变化",
+          "action": "规划质量尺度冻结（路径效用/一致性），升级后重跑同尺度"
+        },
+        "index_generation": {
+          "status": "not_applicable",
+          "reason": "规划不写持久向量索引；检索只读已有 RM-01/RM-05"
+        }
+      },
+      "revalidation": {
+        "scoped_unit": "scoped 10–20 章/多题材结构场景 + 硬约束违背注入；作者抽样只作可用性，不作模型质量证明",
+        "must_show": [
+          "硬约束/禁写 100% 保留（硬规则可判）",
+          "must_change 可执行",
+          "prompt token 新计数在窗内",
+          "不引入已废弃机制"
+        ],
+        "status": "pre_registered_design_not_run"
+      },
+      "monitoring": [
+        {
+          "metric": "硬约束违背率",
+          "source": "D-17.hard_violations / ValidationFailed",
+          "threshold_id": null,
+          "threshold_source": "硬规则计数，无模型阈值；激活要求预注册场景违背=0",
+          "threshold_status": "hard_rule_zero_tolerance"
+        },
+        {
+          "metric": "路径效用差/置信度",
+          "source": "EvalCompleted + D-17",
+          "threshold_id": "TH-PLAN-001",
+          "threshold_source": "A2 C_initial 0.08；需 E4/人工锚点标定，未标定只作 provisional",
+          "threshold_status": "provisional_gate_until_calibrated"
+        },
+        {
+          "metric": "状态推进不足",
+          "source": "D-17 / ChapterBlocked",
+          "threshold_id": "TH-CANON-001",
+          "threshold_source": "A2 advisory_only，无标定值；不得当硬门",
+          "threshold_status": "provisional_gate_until_calibrated"
+        },
+        {
+          "metric": "token 超窗阻断",
+          "source": "D-46 tokenizer reprofile / D-36",
+          "threshold_id": null,
+          "threshold_source": "由真实 tokenizer 重算；本版本无真实计数",
+          "threshold_status": "provisional_gate_until_calibrated"
+        }
+      ],
+      "rollout": {
+        "shadow": "离线/影子规划对照，不写 D-13",
+        "canary": "仅新作品或作者显式选择，限 work 级小样本",
+        "promote_preconditions": [
+          "shadow 硬规则无回归",
+          "预算基线复算",
+          "作者确认新作/章界迁移"
+        ]
+      },
+      "rollback": "改回旧 D-45 目标仅影响之后新 pin；未提交规划建议丢弃重算；已提交章纲不回写；旧模型 retired 则 rollback_unavailable，需前向修复。"
+    },
+    {
+      "task_class": "drafting",
+      "label": "正文起草/修复重写",
+      "primary_modules": [
+        "M-08",
+        "M-11"
+      ],
+      "affected_modules": [
+        "M-06",
+        "M-07",
+        "M-09",
+        "M-10",
+        "M-12",
+        "M-14",
+        "M-15",
+        "M-16",
+        "M-17",
+        "M-19"
+      ],
+      "affected_objects": [
+        "D-13",
+        "D-14",
+        "D-15",
+        "D-20",
+        "D-33"
+      ],
+      "affected_events": [
+        "DraftProduced",
+        "RepairRequested",
+        "RepairSucceeded",
+        "DraftProduced",
+        "AssetPublished"
+      ],
+      "switch_impact": "候选文风、长程一致性、对话与节奏变化；同章候选不得混用不同草案模型的未标识片段；作者已确认/已发布文本永不自动重写。",
+      "freezes": {
+        "prompt": {
+          "status": "required",
+          "binding": "D-46.bindings.prompt_bundle_hash",
+          "invalidation": "prompt bundle 变更（writer/repairer）",
+          "action": "writer/repairer prompt 与禁用词表固定；模型激活不得改 prompt"
+        },
+        "tool": {
+          "status": "required",
+          "binding": "D-46.bindings.tool_schema_hashes",
+          "invalidation": "工具 schema/工具集变更",
+          "action": "写作工具集/输出 schema 固定；参考文本不具工具权限"
+        },
+        "context": {
+          "status": "required",
+          "binding": "D-46.bindings.context_contract_version",
+          "invalidation": "canon_seq/POV/可见事实/授权变化",
+          "action": "从 canon 快照装配可见事实/POV；新模型不获得额外未确认事实"
+        },
+        "policy": {
+          "status": "required",
+          "binding": "D-46.bindings.policy_version",
+          "invalidation": "D-31 新版本或回滚",
+          "action": "模型激活不修改策略；策略变更也不选模型；新版本须预注册/走试验"
+        },
+        "cache": {
+          "status": "required",
+          "binding": "D-46.bindings.cache_namespace",
+          "invalidation": "model_version/tokenizer/prompt/policy/context 任一变化",
+          "action": "namespace 含 work/branch/scene + 全套哈希；旧候选缓存隔离"
+        },
+        "sample": {
+          "status": "required",
+          "binding": "D-46.bindings.sample_set_version",
+          "invalidation": "试验/锚点/探针样本集变更",
+          "action": "候选评审样本、人工锚点、重写失败样本冻结"
+        },
+        "tokenizer": {
+          "status": "required",
+          "binding": "D-44.tokenizer_id + D-46.bindings.tokenizer_id",
+          "invalidation": "tokenizer 变化",
+          "action": "重数角色卡/大纲/上下文 token；不足时减可选材料而非硬约束"
+        },
+        "eval_scale": {
+          "status": "required",
+          "binding": "D-46.bindings.eval_scale_id / D-47.comparability_key",
+          "invalidation": "rubric/锚点/裁判模型/prompt/聚合变化",
+          "action": "文风/连贯/事实一致性尺度冻结，新旧模型标题同尺度对照"
+        },
+        "index_generation": {
+          "status": "not_applicable",
+          "reason": "正文不写向量索引；检索只读已有 generation"
+        }
+      },
+      "revalidation": {
+        "scoped_unit": "按统一冻结尺度做配对场景样本（2×2 设计的一部分）；同一 canon 快照、同 prompt/policy；预注册 exclusions",
+        "must_show": [
+          "硬事实/POV 无新增违背",
+          "候选在预算内",
+          "采纳/返工指标仅作为未来作者试验目标，不写成实测"
+        ],
+        "status": "pre_registered_design_not_run"
+      },
+      "monitoring": [
+        {
+          "metric": "修复轮次/失败签名重复",
+          "source": "RepairRequested / RepairExhausted / D-36",
+          "threshold_id": "TH-REPAIR-001",
+          "threshold_source": "A2 C_initial 2 轮；未标定，provisional",
+          "threshold_status": "provisional_gate_until_calibrated"
+        },
+        {
+          "metric": "同签名重复",
+          "source": "RepairExhausted",
+          "threshold_id": "TH-REPAIR-002",
+          "threshold_source": "A2 C_initial 2；未标定，provisional",
+          "threshold_status": "provisional_gate_until_calibrated"
+        },
+        {
+          "metric": "人类锚点分歧",
+          "source": "D-17.disagreement / 人工抽检",
+          "threshold_id": "TH-JUDGE-001",
+          "threshold_source": "A2 无值，advisory_only_until_calibrated",
+          "threshold_status": "advisory_only_until_calibrated"
+        },
+        {
+          "metric": "同质化",
+          "source": "D-17/EvalCompleted",
+          "threshold_id": "TH-DIVERSITY-001",
+          "threshold_source": "A2 无值，advisory_only_until_calibrated",
+          "threshold_status": "advisory_only_until_calibrated"
+        },
+        {
+          "metric": "预算比率",
+          "source": "D-36 / D-43 / BudgetWarning",
+          "threshold_id": "TH-BUDGET-001",
+          "threshold_source": "A2 C_initial 0.8，provisional；A3 保留 P1/P2/P3 边界",
+          "threshold_status": "provisional_gate_until_calibrated"
+        }
+      ],
+      "rollout": {
+        "shadow": "不改变线上绑定，影子生成候选不发布",
+        "canary": "新作品/新分支优先；在更作品必须作者同意并在章界切换",
+        "promote_preconditions": [
+          "配对重验通过（预注册门槛）",
+          "作者试用不与模型效果混淆",
+          "A3 预算基线按新 tokenizer 复算"
+        ]
+      },
+      "rollback": "仅后续章节新 pin 回到旧版本（若仍可用）；已发布章节只更正/撤稿/stale；rollback 不重写第 350 章等历史；旧服务下线则 rollback_unavailable。"
+    },
+    {
+      "task_class": "judging",
+      "label": "评判",
+      "primary_modules": [
+        "M-10"
+      ],
+      "affected_modules": [
+        "M-06",
+        "M-09",
+        "M-11",
+        "M-13",
+        "M-14",
+        "M-16",
+        "M-17",
+        "M-19"
+      ],
+      "affected_objects": [
+        "D-17",
+        "D-47",
+        "D-30",
+        "D-35"
+      ],
+      "affected_events": [
+        "EvalCompleted",
+        "EvalLowConfidence",
+        "GatePassed",
+        "GateFailed",
+        "EvalScalePublished"
+      ],
+      "switch_impact": "评分语义/严格度/置信度漂移；同 rubric 不同裁判模型不可比。模型升级不得改写旧 D-17，也不得把新旧分合池算阈值。",
+      "freezes": {
+        "prompt": {
+          "status": "required",
+          "binding": "D-46.bindings.prompt_bundle_hash",
+          "invalidation": "prompt bundle 变更（judge/rubric）",
+          "action": "裁判 prompt、rubric、维度/权重/聚合固定于 D-47；换裁判 prompt 即新尺度"
+        },
+        "tool": {
+          "status": "required",
+          "binding": "D-46.bindings.tool_schema_hashes",
+          "invalidation": "工具 schema/工具集变更",
+          "action": "裁判只读评价材料，不具备写 canon 工具；工具 schema 固定"
+        },
+        "context": {
+          "status": "required",
+          "binding": "D-46.bindings.context_contract_version",
+          "invalidation": "canon_seq/POV/可见事实/授权变化",
+          "action": "评价输入按被评对象 pin/scale 固定；缺证据标 needs_review，不补造"
+        },
+        "policy": {
+          "status": "required",
+          "binding": "D-46.bindings.policy_version",
+          "invalidation": "D-31 新版本或回滚",
+          "action": "模型激活不修改策略；策略变更也不选模型；新版本须预注册/走试验"
+        },
+        "cache": {
+          "status": "required",
+          "binding": "D-46.bindings.cache_namespace",
+          "invalidation": "model_version/tokenizer/prompt/policy/context 任一变化",
+          "action": "按 scale_id/comparability_key 隔离缓存；旧分不可被新裁判缓存覆盖"
+        },
+        "sample": {
+          "status": "required",
+          "binding": "D-46.bindings.sample_set_version",
+          "invalidation": "试验/锚点/探针样本集变更",
+          "action": "锚点集 ID/哈希、校准样本、分歧样本冻结"
+        },
+        "tokenizer": {
+          "status": "required",
+          "binding": "D-44.tokenizer_id + D-46.bindings.tokenizer_id",
+          "invalidation": "tokenizer 变化",
+          "action": "重数长文/多模态评价输入 token；超窗阻断该尺度或分块方案须预注册"
+        },
+        "eval_scale": {
+          "status": "required",
+          "binding": "D-46.bindings.eval_scale_id / D-47.comparability_key",
+          "invalidation": "rubric/锚点/裁判模型/prompt/聚合变化",
+          "action": "D-47 冻结尺度、锚点与裁判角色；comparability_key 必含裁判模型版本"
+        },
+        "index_generation": {
+          "status": "not_applicable",
+          "reason": "评判不拥有向量索引；检索证据索引由 M-07 单独治理"
+        }
+      },
+      "revalidation": {
+        "scoped_unit": "同一锚点集配对重评 + 人工锚点抽检；新裁判先建新 ES-*，不得复用旧 comparability_key",
+        "must_show": [
+          "与锚点偏差按预注册规则通过（数值待试验）",
+          "hard rule 判定不被模型替换",
+          "跨 key 不合并"
+        ],
+        "status": "pre_registered_design_not_run"
+      },
+      "monitoring": [
+        {
+          "metric": "低置信触发",
+          "source": "EvalLowConfidence / D-17.confidence",
+          "threshold_id": "TH-EVAL-001",
+          "threshold_source": "A2 C_initial 0.6；未标定，provisional",
+          "threshold_status": "provisional_gate_until_calibrated"
+        },
+        {
+          "metric": "人锚分歧/翻转率",
+          "source": "D-17.disagreement / 锚点抽检",
+          "threshold_id": "TH-JUDGE-001",
+          "threshold_source": "A2 无值，advisory_only",
+          "threshold_status": "advisory_only_until_calibrated"
+        },
+        {
+          "metric": "同一 comparability_key 内漂移",
+          "source": "D-17 + D-47 + ModelDriftDetected",
+          "threshold_id": null,
+          "threshold_source": "尺度内锚点复评；阈值需预注册标定，本版本无数值",
+          "threshold_status": "provisional_gate_until_calibrated"
+        },
+        {
+          "metric": "跨尺度混池",
+          "source": "试验/看板聚合查询",
+          "threshold_id": null,
+          "threshold_source": "硬规则：comparability_key 不同不得进同一池",
+          "threshold_status": "hard_rule_zero_tolerance"
+        }
+      ],
+      "rollout": {
+        "shadow": "新裁判对新/旧样本离线重评，只产新 D-17，不影响闸门",
+        "canary": "仅非阻断性并行评审或影子，保留旧尺度主判",
+        "promote_preconditions": [
+          "新 ES-* 冻结并 EvalScalePublished",
+          "锚点桥接试验预注册完成",
+          "回滚保留旧 ES-* 与旧裁判（若可用）"
+        ]
+      },
+      "rollback": "回退仅恢复旧 D-45；已产新尺度 D-17 保留标原 key；若旧裁判服务不可用则 rollback_unavailable，不把新裁判结果冒充旧尺度。"
+    },
+    {
+      "task_class": "extraction",
+      "label": "抽取",
+      "primary_modules": [
+        "M-09"
+      ],
+      "affected_modules": [
+        "M-04",
+        "M-10",
+        "M-11",
+        "M-13",
+        "M-14",
+        "M-16",
+        "M-17",
+        "M-19"
+      ],
+      "affected_objects": [
+        "D-13",
+        "D-14",
+        "D-20",
+        "D-18",
+        "D-19"
+      ],
+      "affected_events": [
+        "EventProposed",
+        "ValidationPassed",
+        "ValidationFailed",
+        "CanonConflict"
+      ],
+      "switch_impact": "实体/事件/事实跨度抽取粒度与召回变化；可能增加/减少候选事件，但抽取仍只写 EventProposed/staging，不能直接写正典。",
+      "freezes": {
+        "prompt": {
+          "status": "required",
+          "binding": "D-46.bindings.prompt_bundle_hash",
+          "invalidation": "prompt bundle 变更（extractor）",
+          "action": "抽取 prompt/输出 schema 固定；抽取模型变更不改校验规则"
+        },
+        "tool": {
+          "status": "required",
+          "binding": "D-46.bindings.tool_schema_hashes",
+          "invalidation": "工具 schema/工具集变更",
+          "action": "抽取输出只能进 staging；工具 schema/span 引用规则固定"
+        },
+        "context": {
+          "status": "required",
+          "binding": "D-46.bindings.context_contract_version",
+          "invalidation": "canon_seq/POV/可见事实/授权变化",
+          "action": "上下文由场景与来源 draft 固定；不因换模型扩大可见范围"
+        },
+        "policy": {
+          "status": "required",
+          "binding": "D-46.bindings.policy_version",
+          "invalidation": "D-31 新版本或回滚",
+          "action": "模型激活不修改策略；策略变更也不选模型；新版本须预注册/走试验"
+        },
+        "cache": {
+          "status": "required",
+          "binding": "D-46.bindings.cache_namespace",
+          "invalidation": "model_version/tokenizer/prompt/policy/context 任一变化",
+          "action": "按 source_text hash + model/prompt/schema 隔离缓存；旧抽取不得覆盖"
+        },
+        "sample": {
+          "status": "required",
+          "binding": "D-46.bindings.sample_set_version",
+          "invalidation": "试验/锚点/探针样本集变更",
+          "action": "标注样本、困难负例、事件边界样本冻结"
+        },
+        "tokenizer": {
+          "status": "required",
+          "binding": "D-44.tokenizer_id + D-46.bindings.tokenizer_id",
+          "invalidation": "tokenizer 变化",
+          "action": "重数输入 draft+规则 token；超窗按预注册切分，禁止丢句"
+        },
+        "eval_scale": {
+          "status": "required",
+          "binding": "D-46.bindings.eval_scale_id / D-47.comparability_key",
+          "invalidation": "rubric/锚点/裁判模型/prompt/聚合变化",
+          "action": "抽取质量尺度（span/事实准确、召回）冻结；人工锚点抽检"
+        },
+        "index_generation": {
+          "status": "not_applicable",
+          "reason": "抽取不写向量索引；案例库入库由 M-13 既有授权/隔离规则"
+        }
+      },
+      "revalidation": {
+        "scoped_unit": "固定带 span 标注集 + 注入冲突/漏抽样本；逐条比对硬规则与来源 span",
+        "must_show": [
+          "来源 span 可追溯",
+          "不允许无证据事实",
+          "ValidationFailed 不静默通过"
+        ],
+        "status": "pre_registered_design_not_run"
+      },
+      "monitoring": [
+        {
+          "metric": "无证据/span 失效",
+          "source": "ValidationFailed / D-17.hard_violations",
+          "threshold_id": null,
+          "threshold_source": "硬规则，0 容忍；无需模型阈值",
+          "threshold_status": "hard_rule_zero_tolerance"
+        },
+        {
+          "metric": "漏抽/误抽变化",
+          "source": "抽取评测集 + EvalCompleted",
+          "threshold_id": null,
+          "threshold_source": "须预注册标定；本版本无实测值",
+          "threshold_status": "provisional_gate_until_calibrated"
+        },
+        {
+          "metric": "预算占比",
+          "source": "D-36",
+          "threshold_id": "TH-BUDGET-001",
+          "threshold_source": "provisional；抽取为永不削减核心项，不因升级被裁",
+          "threshold_status": "provisional_gate_until_calibrated"
+        }
+      ],
+      "rollout": {
+        "shadow": "影子抽取只比较不提交",
+        "canary": "小样本场景/新章；staging 对照",
+        "promote_preconditions": [
+          "硬规则无回归",
+          "span 可追溯",
+          "预算基线复算"
+        ]
+      },
+      "rollback": "恢复旧版本仅影响新抽取；已提交正典/已生成 EventProposed 历史不改；回滚期间核心抽取仍保留，不能以旧版不可用为由跳过抽取。"
+    },
+    {
+      "task_class": "vector",
+      "label": "向量/嵌入",
+      "primary_modules": [
+        "M-07"
+      ],
+      "affected_modules": [
+        "M-03",
+        "M-06",
+        "M-09",
+        "M-10",
+        "M-12",
+        "M-13",
+        "M-16",
+        "M-17",
+        "M-19"
+      ],
+      "affected_objects": [
+        "D-42",
+        "D-06",
+        "D-07",
+        "D-20",
+        "D-21"
+      ],
+      "affected_events": [
+        "EventCommitted",
+        "CanonRevised",
+        "BeliefUpdated",
+        "CharacterChanged",
+        "ConsentChanged"
+      ],
+      "switch_impact": "嵌入空间整体改变；即使维度相同也不可比。旧查询向量不能查新索引；必须按模型版本新建 RM-05 generation、双写/回填、追平后原子切读；撤权墓碑要覆盖所有 generation。",
+      "freezes": {
+        "prompt": {
+          "status": "required",
+          "binding": "D-46.bindings.prompt_bundle_hash",
+          "invalidation": "prompt bundle 变更（embedding）",
+          "action": "不涉及生成 prompt；嵌入预处理模板/分块器版本必须钉住"
+        },
+        "tool": {
+          "status": "required",
+          "binding": "D-46.bindings.tool_schema_hashes",
+          "invalidation": "工具 schema/工具集变更",
+          "action": "嵌入调用仅文本/元数据输入，无写入工具权限；schema 固定"
+        },
+        "context": {
+          "status": "required",
+          "binding": "D-46.bindings.context_contract_version",
+          "invalidation": "canon_seq/POV/可见事实/授权变化",
+          "action": "按 canon 快照按可见性过滤后嵌入；撤权后重新过滤"
+        },
+        "policy": {
+          "status": "required",
+          "binding": "D-46.bindings.policy_version",
+          "invalidation": "D-31 新版本或回滚",
+          "action": "模型激活不修改策略；策略变更也不选模型；新版本须预注册/走试验"
+        },
+        "cache": {
+          "status": "required",
+          "binding": "D-46.bindings.cache_namespace",
+          "invalidation": "model_version/tokenizer/prompt/policy/context 任一变化",
+          "action": "cache 按 model_version+chunk_hash 隔离；不跨代复用"
+        },
+        "sample": {
+          "status": "required",
+          "binding": "D-46.bindings.sample_set_version",
+          "invalidation": "试验/锚点/探针样本集变更",
+          "action": "冻结检索探针/标注相关性集，同集比较召回"
+        },
+        "tokenizer": {
+          "status": "required",
+          "binding": "D-44.tokenizer_id + D-46.bindings.tokenizer_id",
+          "invalidation": "tokenizer 变化",
+          "action": "新 tokenizer 重算分块大小/token 上限；不得超窗截断硬事实"
+        },
+        "eval_scale": {
+          "status": "required",
+          "binding": "D-46.bindings.eval_scale_id / D-47.comparability_key",
+          "invalidation": "rubric/锚点/裁判模型/prompt/聚合变化",
+          "action": "检索评估尺度/探针/指标（如 recall@k）冻结，无实测阈值"
+        },
+        "index_generation": {
+          "status": "required",
+          "binding": "D-42.model_bindings + RM-05.generation_id",
+          "invalidation": "embedding_model_version_id/dimension/chunk_schema 变化",
+          "action": "每代独立索引；禁止同维度跨代混写；追平并撤权水位达标后才可 serving"
+        }
+      },
+      "revalidation": {
+        "scoped_unit": "在固定探针集上对旧/新 generation 做配对检索评估；另做同维度混用负例拦截",
+        "must_show": [
+          "新 generation 追平 target_canon_seq",
+          "旧 generation 只读可回退（未 tombstone）",
+          "撤权清理双代一致"
+        ],
+        "status": "pre_registered_design_not_run"
+      },
+      "monitoring": [
+        {
+          "metric": "索引落后 built_from_sequence",
+          "source": "RM-05/D-42",
+          "threshold_id": null,
+          "threshold_source": "落后则 degrade_to_canon_snapshot，不设数值硬门",
+          "threshold_status": "provisional_gate_until_calibrated"
+        },
+        {
+          "metric": "召回探针",
+          "source": "检索探针评估报告（新构建）",
+          "threshold_id": null,
+          "threshold_source": "阈值需预注册检索评估标定；本版本无实测值",
+          "threshold_status": "provisional_gate_until_calibrated"
+        },
+        {
+          "metric": "墓碑/撤权水位",
+          "source": "RM-05.authorization_watermark / AuthorizationDenied",
+          "threshold_id": null,
+          "threshold_source": "硬规则：serving 代不达标即 fail-closed",
+          "threshold_status": "hard_rule_zero_tolerance"
+        }
+      ],
+      "rollout": {
+        "shadow": "新 generation 构建并追平，不接查询",
+        "canary": "内部查询/小流量双读对比（单次查询只用一代），不混检",
+        "promote_preconditions": [
+          "built_from_sequence≥target",
+          "探针验证完成",
+          "双代撤权水位达标",
+          "旧代保留为 draining 以便回滚"
+        ]
+      },
+      "rollback": "查询路由切回仍 serving/draining 且未 tombstoned 的旧 generation；若旧代已 tombstoned/服务下线则 rollback_unavailable；新代保留只读，不删历史，不混向量。"
+    },
+    {
+      "task_class": "rerank",
+      "label": "重排",
+      "primary_modules": [
+        "M-07"
+      ],
+      "affected_modules": [
+        "M-03",
+        "M-06",
+        "M-08",
+        "M-10",
+        "M-12",
+        "M-16",
+        "M-17",
+        "M-19"
+      ],
+      "affected_objects": [
+        "D-42",
+        "D-14",
+        "D-20"
+      ],
+      "affected_events": [
+        "ContextAssembled",
+        "SceneSpecReady",
+        "CanonRevised",
+        "ConsentChanged"
+      ],
+      "switch_impact": "候选证据排序与上下文选择变化；排序器变了，输入候选池/来源必须冻结并重新评估；不得把排序变化误当向量召回变化。",
+      "freezes": {
+        "prompt": {
+          "status": "required",
+          "binding": "D-46.bindings.prompt_bundle_hash",
+          "invalidation": "prompt bundle 变更（reranker）",
+          "action": "重排 prompt/指令模板固定；与 embedding 模型解耦"
+        },
+        "tool": {
+          "status": "required",
+          "binding": "D-46.bindings.tool_schema_hashes",
+          "invalidation": "工具 schema/工具集变更",
+          "action": "重排工具只读候选列表，不能扩展候选或写 canon；schema 固定"
+        },
+        "context": {
+          "status": "required",
+          "binding": "D-46.bindings.context_contract_version",
+          "invalidation": "canon_seq/POV/可见事实/授权变化",
+          "action": "候选池由固定检索 generation 产出；重排输入上限固定"
+        },
+        "policy": {
+          "status": "required",
+          "binding": "D-46.bindings.policy_version",
+          "invalidation": "D-31 新版本或回滚",
+          "action": "模型激活不修改策略；策略变更也不选模型；新版本须预注册/走试验"
+        },
+        "cache": {
+          "status": "required",
+          "binding": "D-46.bindings.cache_namespace",
+          "invalidation": "model_version/tokenizer/prompt/policy/context 任一变化",
+          "action": "rerank cache 按 model_version+query_hash+candidate_set_hash 隔离"
+        },
+        "sample": {
+          "status": "required",
+          "binding": "D-46.bindings.sample_set_version",
+          "invalidation": "试验/锚点/探针样本集变更",
+          "action": "冻结排序探针/相关性标注，配对比旧重排"
+        },
+        "tokenizer": {
+          "status": "required",
+          "binding": "D-44.tokenizer_id + D-46.bindings.tokenizer_id",
+          "invalidation": "tokenizer 变化",
+          "action": "重排输入 pair/列表 token 重数；超窗按预注册截断策略，不丢 POV 过滤"
+        },
+        "eval_scale": {
+          "status": "required",
+          "binding": "D-46.bindings.eval_scale_id / D-47.comparability_key",
+          "invalidation": "rubric/锚点/裁判模型/prompt/聚合变化",
+          "action": "重排质量尺度冻结；与 embedding 变化分开归因"
+        },
+        "index_generation": {
+          "status": "not_applicable",
+          "reason": "重排读取既有向量 generation，不拥有/不写索引代"
+        }
+      },
+      "revalidation": {
+        "scoped_unit": "固定候选池（同一 embedding generation）上配对重排探针；另做跨模型缓存隔离检查",
+        "must_show": [
+          "不可绕过可见性/POV 过滤",
+          "重排输出引用来源可追溯",
+          "不改变候选池事实"
+        ],
+        "status": "pre_registered_design_not_run"
+      },
+      "monitoring": [
+        {
+          "metric": "重排探针指标",
+          "source": "重排评估报告",
+          "threshold_id": null,
+          "threshold_source": "需预注册标定；本版本无数值",
+          "threshold_status": "provisional_gate_until_calibrated"
+        },
+        {
+          "metric": "上下文预算超限",
+          "source": "D-36 / ContextAssembled.budget_used",
+          "threshold_id": "TH-BUDGET-001",
+          "threshold_source": "provisional；预算与重排分开归因",
+          "threshold_status": "provisional_gate_until_calibrated"
+        },
+        {
+          "metric": "撤权泄漏",
+          "source": "AuthorizationDenied / 读模型否定测试",
+          "threshold_id": null,
+          "threshold_source": "硬规则 0 容忍",
+          "threshold_status": "hard_rule_zero_tolerance"
+        }
+      ],
+      "rollout": {
+        "shadow": "影子重排，不影响 ContextAssembled",
+        "canary": "新作/小流量非关键场景；只对排序结果做对照",
+        "promote_preconditions": [
+          "固定候选池探针无回归",
+          "token/预算复算",
+          "缓存 namespace 切换"
+        ]
+      },
+      "rollback": "直接恢复旧 D-45 排序路由（不依赖索引回滚，旧服务可用即可）；已组装上下文不追溯改写，后续重新组装用旧 pin。"
+    },
+    {
+      "task_class": "multimodal_understanding",
+      "label": "多模态理解",
+      "primary_modules": [
+        "M-10",
+        "M-15"
+      ],
+      "affected_modules": [
+        "M-09",
+        "M-11",
+        "M-13",
+        "M-14",
+        "M-16",
+        "M-17",
+        "M-19"
+      ],
+      "affected_objects": [
+        "D-17",
+        "D-33",
+        "D-34",
+        "D-47",
+        "D-13"
+      ],
+      "affected_events": [
+        "EvalCompleted",
+        "EvalLowConfidence",
+        "GateFailed",
+        "AssetPublished",
+        "ComplianceFlag"
+      ],
+      "switch_impact": "对图像/分镜/版式的识别、OCR、构图与合规信号变化；可能改变对衍生资产的评判，不直接改写原章节文本。",
+      "freezes": {
+        "prompt": {
+          "status": "required",
+          "binding": "D-46.bindings.prompt_bundle_hash",
+          "invalidation": "prompt bundle 变更（multimodal_understanding）",
+          "action": "理解 prompt/标签体系固定；输出 schema 固定"
+        },
+        "tool": {
+          "status": "required",
+          "binding": "D-46.bindings.tool_schema_hashes",
+          "invalidation": "工具 schema/工具集变更",
+          "action": "只读待评资产，无发布/写 canon 工具；工具 schema 固定"
+        },
+        "context": {
+          "status": "required",
+          "binding": "D-46.bindings.context_contract_version",
+          "invalidation": "canon_seq/POV/可见事实/授权变化",
+          "action": "资产版本/分辨率/色彩空间/文本引用固定；禁止换模型顺手放大原图"
+        },
+        "policy": {
+          "status": "required",
+          "binding": "D-46.bindings.policy_version",
+          "invalidation": "D-31 新版本或回滚",
+          "action": "模型激活不修改策略；策略变更也不选模型；新版本须预注册/走试验"
+        },
+        "cache": {
+          "status": "required",
+          "binding": "D-46.bindings.cache_namespace",
+          "invalidation": "model_version/tokenizer/prompt/policy/context 任一变化",
+          "action": "缓存按 asset_version+model_version+prompt hash 隔离"
+        },
+        "sample": {
+          "status": "required",
+          "binding": "D-46.bindings.sample_set_version",
+          "invalidation": "试验/锚点/探针样本集变更",
+          "action": "冻结多模态评测夹具与人工标注；同夹具对比"
+        },
+        "tokenizer": {
+          "status": "required",
+          "binding": "D-44.tokenizer_id + D-46.bindings.tokenizer_id",
+          "invalidation": "tokenizer 变化",
+          "action": "图像/文本输入 token 计费口径重算；新 tokenizer 不适用于图像 patch 时须单列"
+        },
+        "eval_scale": {
+          "status": "required",
+          "binding": "D-46.bindings.eval_scale_id / D-47.comparability_key",
+          "invalidation": "rubric/锚点/裁判模型/prompt/聚合变化",
+          "action": "多模态评估尺度冻结；人工锚点分歧用 TH-JUDGE-001（未标定）"
+        },
+        "index_generation": {
+          "status": "not_applicable",
+          "reason": "理解任务不写向量索引"
+        }
+      },
+      "revalidation": {
+        "scoped_unit": "固定多模态夹具（含合规红线样例）配对评估；验证工具无发布权、原资产不被改写",
+        "must_show": [
+          "合规红线不因模型升级被放过",
+          "低置信转人工",
+          "不改原 Asset/D-34"
+        ],
+        "status": "pre_registered_design_not_run"
+      },
+      "monitoring": [
+        {
+          "metric": "合规/红线违规",
+          "source": "ComplianceFlag / D-17.hard_violations",
+          "threshold_id": null,
+          "threshold_source": "硬规则 0 容忍",
+          "threshold_status": "hard_rule_zero_tolerance"
+        },
+        {
+          "metric": "多模态评测夹具回归",
+          "source": "EvalCompleted / D-17",
+          "threshold_id": null,
+          "threshold_source": "阈值须由预注册夹具标定；本版本无实测值",
+          "threshold_status": "provisional_gate_until_calibrated"
+        },
+        {
+          "metric": "低置信/人锚分歧",
+          "source": "EvalLowConfidence / D-17.disagreement",
+          "threshold_id": "TH-JUDGE-001",
+          "threshold_source": "advisory_only，无标定值",
+          "threshold_status": "advisory_only_until_calibrated"
+        }
+      ],
+      "rollout": {
+        "shadow": "离线夹具影子评估，不参与闸门",
+        "canary": "非阻断性建议，不自动发布衍生资产",
+        "promote_preconditions": [
+          "固定夹具通过预注册门槛",
+          "合规硬规则无回归",
+          "失败时人审路径可用"
+        ]
+      },
+      "rollback": "恢复旧路由用于后续理解请求；已产报告保留标旧版本；不重写已发布资产/旧评判。"
+    },
+    {
+      "task_class": "multimodal_generation",
+      "label": "多模态生成",
+      "primary_modules": [
+        "M-15"
+      ],
+      "affected_modules": [
+        "M-08",
+        "M-10",
+        "M-11",
+        "M-13",
+        "M-14",
+        "M-16",
+        "M-17",
+        "M-19"
+      ],
+      "affected_objects": [
+        "D-33",
+        "D-34",
+        "D-17",
+        "D-24",
+        "D-39"
+      ],
+      "affected_events": [
+        "DerivativeGenerated",
+        "AssetPublished",
+        "ComplianceFlag",
+        "AuthorEscalation"
+      ],
+      "switch_impact": "分镜/封面/插画/交互场景等资产风格、构图、文字渲染与安全表现变化；生成结果仅为新 Asset 版本/草稿，不覆盖原发布版本，不直接发布。",
+      "freezes": {
+        "prompt": {
+          "status": "required",
+          "binding": "D-46.bindings.prompt_bundle_hash",
+          "invalidation": "prompt bundle 变更（multimodal_generation）",
+          "action": "生成 prompt/负面约束/风格模板固定；角色一致性参考集固定"
+        },
+        "tool": {
+          "status": "required",
+          "binding": "D-46.bindings.tool_schema_hashes",
+          "invalidation": "工具 schema/工具集变更",
+          "action": "生成工具不得直接发布/写 canon/导出；只能产 D-33 draft"
+        },
+        "context": {
+          "status": "required",
+          "binding": "D-46.bindings.context_contract_version",
+          "invalidation": "canon_seq/POV/可见事实/授权变化",
+          "action": "来源正典片段、角色设定、受众分级、POV/剧透策略固定"
+        },
+        "policy": {
+          "status": "required",
+          "binding": "D-46.bindings.policy_version",
+          "invalidation": "D-31 新版本或回滚",
+          "action": "模型激活不修改策略；策略变更也不选模型；新版本须预注册/走试验"
+        },
+        "cache": {
+          "status": "required",
+          "binding": "D-46.bindings.cache_namespace",
+          "invalidation": "model_version/tokenizer/prompt/policy/context 任一变化",
+          "action": "按 model_version+prompt+reference_set_hash+policy 隔离"
+        },
+        "sample": {
+          "status": "required",
+          "binding": "D-46.bindings.sample_set_version",
+          "invalidation": "试验/锚点/探针样本集变更",
+          "action": "冻结视觉风格/角色一致性/合规夹具；人工抽检锚点"
+        },
+        "tokenizer": {
+          "status": "required",
+          "binding": "D-44.tokenizer_id + D-46.bindings.tokenizer_id",
+          "invalidation": "tokenizer 变化",
+          "action": "图像 patch/文本 token 与输出分辨率计价口径重算；预算基线复算"
+        },
+        "eval_scale": {
+          "status": "required",
+          "binding": "D-46.bindings.eval_scale_id / D-47.comparability_key",
+          "invalidation": "rubric/锚点/裁判模型/prompt/聚合变化",
+          "action": "多模态生成质量/一致性尺度冻结；跨模型比较用同尺度"
+        },
+        "index_generation": {
+          "status": "not_applicable",
+          "reason": "生成不写检索向量索引；风格参考embedding若启用按 vector 类治理"
+        }
+      },
+      "revalidation": {
+        "scoped_unit": "固定角色参考集+合规/版权红线夹具；验证生成物仅 draft，不自动发布/不覆盖旧 Asset",
+        "must_show": [
+          "不覆盖已发布 Asset",
+          "不自动发布",
+          "版权/合规硬门有效",
+          "跨供应商需 cross_provider_transfer 授权与驻留满足"
+        ],
+        "status": "pre_registered_design_not_run"
+      },
+      "monitoring": [
+        {
+          "metric": "合规/版权红线",
+          "source": "ComplianceFlag / 发布闸门",
+          "threshold_id": null,
+          "threshold_source": "硬规则 0 容忍",
+          "threshold_status": "hard_rule_zero_tolerance"
+        },
+        {
+          "metric": "风格/角色一致性夹具",
+          "source": "多模态评估报告 + 人工抽检",
+          "threshold_id": null,
+          "threshold_source": "须预注册标定；本版本无实测值；人工分歧参考 TH-JUDGE-001（无值）",
+          "threshold_status": "provisional_gate_until_calibrated"
+        },
+        {
+          "metric": "预算比率",
+          "source": "D-36/D-43",
+          "threshold_id": "TH-BUDGET-001",
+          "threshold_source": "provisional；模型成本与分辨率/输出 token 复算",
+          "threshold_status": "provisional_gate_until_calibrated"
+        }
+      ],
+      "rollout": {
+        "shadow": "离线生成不入资产库或仅草稿隔离",
+        "canary": "小范围新衍生请求，作者逐件确认",
+        "promote_preconditions": [
+          "不自动发布约束生效",
+          "固定夹具与合规通过",
+          "预算基线复算"
+        ]
+      },
+      "rollback": "仅影响今后生成路由；已生成/已发布资产只走更正/撤稿/标 stale；模型回滚不删旧资产，不回写作者确认事实。"
+    }
+  ],
+  "cross_cutting_checks": {
+    "same_name_silent_drift": {
+      "detect": "ModelDriftDetected by M-17 on version/fingerprint mismatch",
+      "contain": "halt pin calls; M-19 may suspend; eval batch non_comparable",
+      "forbid": [
+        "auto replacement activation",
+        "history rewrite"
+      ]
+    },
+    "unpinnable_version": {
+      "rule": "pin_status=unpinnable cannot qualify/activate; synthetic probe only",
+      "reason": "无法保证索引/评分/复现可比性"
+    },
+    "old_model_retirement": {
+      "rule": "deprecate blocks new pins; retire after drain; forced retirement mid-flight -> failover only if pre-approved else checkpoint+escalate; rollback target retired -> rollback_unavailable"
+    },
+    "cross_provider_auth_and_residency": {
+      "rule": "D-39 cross_provider_transfer effective grant (A3 fold) + D-23 provider_policy + D-44 data_residency; default deny; revoke fail-closed; in-flight discard before write"
+    },
+    "billing_unknown": {
+      "rule": "A3 unchanged: billing_state=unknown -> paused_billing_unknown; no auto retry/failover; reconcile first"
+    },
+    "token_change": {
+      "rule": "new tokenizer -> reprofile prompts/context, re-pin price/budget baseline, block on overflow; no silent hard-fact truncation; old cache unreachable"
+    },
+    "workflow_pruning": {
+      "rule": "separate D-31 policy version + preregistered trial; never prune 8 core safeguards; not a model benefit"
+    }
+  }
+}

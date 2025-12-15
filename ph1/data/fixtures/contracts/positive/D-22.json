@@ -1,0 +1,30 @@
+{
+  "reader_state_id": "RS-001",
+  "work_id": "W-001",
+  "up_to_chapter": 3,
+  "reader_known_facts": [
+    "F-0088",
+    "F-0091"
+  ],
+  "open_questions": [
+    "PRM-002"
+  ],
+  "suspicions": [
+    {
+      "promise_id": "PRM-001",
+      "level": 0.4
+    }
+  ],
+  "reader_emotion_curve": [
+    {
+      "chapter": 3,
+      "valence": 0.1,
+      "arousal": 0.6
+    }
+  ],
+  "source_text_refs": [
+    "SC-007",
+    "SC-008"
+  ],
+  "schema_version": "1.0"
+}

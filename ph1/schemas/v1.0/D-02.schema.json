@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://story-engine.local/schemas/v1.0/D-02.ReadingValueProfile.schema.json",
+  "title": "ReadingValueProfile",
+  "description": "PH1 core contract schema v1.0 for D-02.ReadingValueProfile ReadingValueProfile.",
+  "type": "object",
+  "required": [
+    "value_id",
+    "intent_id",
+    "audience_hypothesis",
+    "contract",
+    "expectation_gaps",
+    "confidence",
+    "evidence_refs",
+    "schema_version"
+  ],
+  "properties": {
+    "value_id": {
+      "type": "string"
+    },
+    "intent_id": {
+      "type": "string",
+      "pattern": "^INT-"
+    },
+    "audience_hypothesis": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "contract": {
+      "type": "object",
+      "properties": {
+        "core_experience": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "must_have": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "delight": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "taboo": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "core_experience",
+        "must_have",
+        "delight",
+        "taboo"
+      ],
+      "additionalProperties": false
+    },
+    "expectation_gaps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "gap": {
+            "type": "string"
+          },
+          "scope": {
+            "type": "string"
+          },
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "source": {
+            "enum": [
+              "author",
+              "licensed_market",
+              "prior"
+            ]
+          }
+        },
+        "required": [
+          "gap",
+          "scope",
+          "confidence",
+          "source"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "evidence_refs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "schema_version": {
+      "const": "1.0"
+    }
+  },
+  "additionalProperties": false
+}

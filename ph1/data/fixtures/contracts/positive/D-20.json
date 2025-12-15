@@ -1,0 +1,42 @@
+{
+  "event_id": "EV-0042",
+  "world_id": "W-1991",
+  "type": "credit_agreement",
+  "story_time": "1991-03-11T19:30",
+  "sequence": 42,
+  "actor": "CH-002",
+  "participants": [
+    "CH-001",
+    "CH-002"
+  ],
+  "witnesses": [
+    "CH-001",
+    "CH-002"
+  ],
+  "location": "PLC-002",
+  "causes": [
+    "G-002",
+    "DRV-001"
+  ],
+  "effects": [
+    {
+      "fact_id": "F-0091",
+      "op": "create_fact",
+      "payload": {
+        "statement": "赊销800元，账期30天，月息1.5%"
+      }
+    },
+    {
+      "op": "update_edge",
+      "payload": {
+        "from": "CH-001",
+        "to": "CH-002"
+      }
+    }
+  ],
+  "irreversible": false,
+  "visibility": "private",
+  "canonical": true,
+  "source_text_ref": "SC-007#p4",
+  "schema_version": "1.0"
+}

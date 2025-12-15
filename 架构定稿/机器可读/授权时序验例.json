@@ -1,0 +1,2042 @@
+{
+  "meta": {
+    "id": "consent-temporal-cases-v1",
+    "date": "2026-07-10",
+    "note": "输入与期望均人工写定；期望不是由被测算器生成。all timestamps are explicit fixture values, not runtime data.",
+    "groups": 6
+  },
+  "groups": [
+    {
+      "id": "G1",
+      "title": "跨用途不隐含（cross-purpose）",
+      "rule": "授权一个用途不隐含其他用途；只有 scope=all 才覆盖全部用途",
+      "steps": [
+        {
+          "op": "submit",
+          "command": {
+            "command_id": "CC-g1-1",
+            "author_id": "A-1",
+            "expected_version": 0,
+            "scope": "derivative_export",
+            "work_id": "W-1",
+            "value": true,
+            "recorded_at": "2026-07-10T01:00:01Z",
+            "effective_from": "2026-07-10T01:00:01Z",
+            "reason": null
+          },
+          "expect": {
+            "status": "accepted",
+            "version": 1
+          }
+        },
+        {
+          "op": "query",
+          "author_id": "A-1",
+          "purpose": "derivative_export",
+          "work_id": "W-1",
+          "service": "ok",
+          "expect": {
+            "allow": true,
+            "reason": "grant"
+          }
+        },
+        {
+          "op": "query",
+          "author_id": "A-1",
+          "purpose": "cross_work_retrieval",
+          "work_id": null,
+          "service": "ok",
+          "expect": {
+            "allow": false,
+            "reason": "no_applicable_grant"
+          }
+        },
+        {
+          "op": "query",
+          "author_id": "A-1",
+          "purpose": "platform_learning",
+          "work_id": null,
+          "service": "ok",
+          "expect": {
+            "allow": false,
+            "reason": "no_applicable_grant"
+          }
+        },
+        {
+          "op": "query",
+          "author_id": "A-1",
+          "purpose": "author_learning",
+          "work_id": null,
+          "service": "ok",
+          "expect": {
+            "allow": false,
+            "reason": "no_applicable_grant"
+          }
+        },
+        {
+          "op": "query",
+          "author_id": "A-1",
+          "purpose": "market_signal_ingest",
+          "work_id": null,
+          "service": "ok",
+          "expect": {
+            "allow": false,
+            "reason": "no_applicable_grant"
+          }
+        },
+        {
+          "op": "query",
+          "author_id": "A-1",
+          "purpose": "derivative_export",
+          "work_id": "W-2",
+          "service": "ok",
+          "expect": {
+            "allow": false,
+            "reason": "no_applicable_grant"
+          }
+        },
+        {
+          "op": "submit",
+          "command": {
+            "command_id": "CC-g1-2",
+            "author_id": "A-1",
+            "expected_version": 1,
+            "scope": "platform_learning",
+            "work_id": null,
+            "value": true,
+            "recorded_at": "2026-07-10T01:00:02Z",
+            "effective_from": "2026-07-10T01:00:02Z",
+            "reason": null
+          },
+          "expect": {
+            "status": "accepted",
+            "version": 2
+          }
+        },
+        {
+          "op": "query",
+          "author_id": "A-1",
+          "purpose": "platform_learning",
+          "work_id": null,
+          "service": "ok",
+          "expect": {
+            "allow": true,
+            "reason": "grant"
+          }
+        },
+        {
+          "op": "query",
+          "author_id": "A-1",
+          "purpose": "cross_work_retrieval",
+          "work_id": null,
+          "service": "ok",
+          "expect": {
+            "allow": false,
+            "reason": "no_applicable_grant"
+          }
+        },
+        {
+          "op": "query",
+          "author_id": "A-1",
+          "purpose": "author_learning",
+          "work_id": null,
+          "service": "ok",
+          "expect": {
+            "allow": false,
+            "reason": "no_applicable_grant"
+          }
+        },
+        {
+          "op": "query",
+          "author_id": "A-1",
+          "purpose": "derivative_export",
+          "work_id": "W-1",
+          "service": "ok",
+          "expect": {
+            "allow": true,
+            "reason": "grant"
+          }
+        }
+      ]
+    },
+    {
+      "id": "G2",
+      "title": "跨作品隔离（cross-work）",
+      "rule": "work_id 授权只作用于该作品；work_id=null 是作者默认，可被更高版本的作品级行覆盖，不反向污染其他作品",
+      "steps": [
+        {
+          "op": "submit",
+          "command": {
+            "command_id": "CC-g2-1",
+            "author_id": "A-2",
+            "expected_version": 0,
+            "scope": "derivative_export",
+            "work_id": "W-1",
+            "value": true,
+            "recorded_at": "2026-07-10T01:00:01Z",
+            "effective_from": "2026-07-10T01:00:01Z",
+            "reason": null
+          },
+          "expect": {
+            "status": "accepted",
+            "version": 1
+          }
+        },
+        {
+          "op": "submit",
+          "command": {
+            "command_id": "CC-g2-2",
+            "author_id": "A-2",
+            "expected_version": 1,
+            "scope": "derivative_export",
+            "work_id": "W-2",
+            "value": true,
+            "recorded_at": "2026-07-10T01:00:02Z",
+            "effective_from": "2026-07-10T01:00:02Z",
+            "reason": null
+          },
+          "expect": {
+            "status": "accepted",
+            "version": 2
+          }
+        },
+        {
+          "op": "submit",
+          "command": {
+            "command_id": "CC-g2-3",
+            "author_id": "A-2",
+            "expected_version": 2,
+            "scope": "derivative_export",
+            "work_id": "W-1",
+            "value": false,
+            "recorded_at": "2026-07-10T01:00:03Z",
+            "effective_from": "2026-07-10T01:00:03Z",
+            "reason": null
+          },
+          "expect": {
+            "status": "accepted",
+            "version": 3
+          }
+        },
+        {
+          "op": "query",
+          "author_id": "A-2",
+          "purpose": "derivative_export",
+          "work_id": "W-1",
+          "service": "ok",
+          "expect": {
+            "allow": false,
+            "reason": "revoked"
+          }
+        },
+        {
+          "op": "query",
+          "author_id": "A-2",
+          "purpose": "derivative_export",
+          "work_id": "W-2",
+          "service": "ok",
+          "expect": {
+            "allow": true,
+            "reason": "grant"
+          }
+        },
+        {
+          "op": "query",
+          "author_id": "A-2",
+          "purpose": "derivative_export",
+          "work_id": "W-3",
+          "service": "ok",
+          "expect": {
+            "allow": false,
+            "reason": "no_applicable_grant"
+          }
+        },
+        {
+          "op": "query",
+          "author_id": "A-2",
+          "purpose": "derivative_export",
+          "work_id": null,
+          "service": "ok",
+          "expect": {
+            "allow": false,
+            "reason": "no_applicable_grant"
+          }
+        },
+        {
+          "op": "submit",
+          "command": {
+            "command_id": "CC-g2b-1",
+            "author_id": "A-2B",
+            "expected_version": 0,
+            "scope": "derivative_export",
+            "work_id": null,
+            "value": true,
+            "recorded_at": "2026-07-10T01:00:10Z",
+            "effective_from": "2026-07-10T01:00:10Z",
+            "reason": null
+          },
+          "expect": {
+            "status": "accepted",
+            "version": 1
+          }
+        },
+        {
+          "op": "submit",
+          "command": {
+            "command_id": "CC-g2b-2",
+            "author_id": "A-2B",
+            "expected_version": 1,
+            "scope": "derivative_export",
+            "work_id": "W-2",
+            "value": false,
+            "recorded_at": "2026-07-10T01:00:11Z",
+            "effective_from": "2026-07-10T01:00:11Z",
+            "reason": null
+          },
+          "expect": {
+            "status": "accepted",
+            "version": 2
+          }
+        },
+        {
+          "op": "query",
+          "author_id": "A-2B",
+          "purpose": "derivative_export",
+          "work_id": "W-1",
+          "service": "ok",
+          "expect": {
+            "allow": true,
+            "reason": "grant"
+          }
+        },
+        {
+          "op": "query",
+          "author_id": "A-2B",
+          "purpose": "derivative_export",
+          "work_id": "W-2",
+          "service": "ok",
+          "expect": {
+            "allow": false,
+            "reason": "revoked"
+          }
+        },
+        {
+          "op": "query",
+          "author_id": "A-2B",
+          "purpose": "derivative_export",
+          "work_id": "W-3",
+          "service": "ok",
+          "expect": {
+            "allow": true,
+            "reason": "grant"
+          }
+        },
+        {
+          "op": "query",
+          "author_id": "A-2B",
+          "purpose": "derivative_export",
+          "work_id": null,
+          "service": "ok",
+          "expect": {
+            "allow": true,
+            "reason": "grant"
+          }
+        },
+        {
+          "op": "submit",
+          "command": {
+            "command_id": "CC-g2b-3",
+            "author_id": "A-2B",
+            "expected_version": 2,
+            "scope": "derivative_export",
+            "work_id": "W-2",
+            "value": true,
+            "recorded_at": "2026-07-10T01:00:12Z",
+            "effective_from": "2026-07-10T01:00:12Z",
+            "reason": null
+          },
+          "expect": {
+            "status": "accepted",
+            "version": 3
+          }
+        },
+        {
+          "op": "query",
+          "author_id": "A-2B",
+          "purpose": "derivative_export",
+          "work_id": "W-2",
+          "service": "ok",
+          "expect": {
+            "allow": true,
+            "reason": "grant"
+          }
+        },
+        {
+          "op": "query",
+          "author_id": "A-2B",
+          "purpose": "derivative_export",
+          "work_id": "W-1",
+          "service": "ok",
+          "expect": {
+            "allow": true,
+            "reason": "grant"
+          }
+        }
+      ]
+    },
+    {
+      "id": "G3",
+      "title": "全局撤销优先级与全撤后单项恢复（revoke-all / restore-one / re-grant-all）",
+      "rule": "all=false@v4 压过所有更早授权；v5/v6 只恢复显式点名的用途/作品；v7 显式 all=true 才整体恢复；旧版本恢复命令被 CAS 拒绝",
+      "steps": [
+        {
+          "op": "submit",
+          "command": {
+            "command_id": "CC-g3-1",
+            "author_id": "A-3",
+            "expected_version": 0,
+            "scope": "all",
+            "work_id": null,
+            "value": true,
+            "recorded_at": "2026-07-10T01:00:01Z",
+            "effective_from": "2026-07-10T01:00:01Z",
+            "reason": null
+          },
+          "expect": {
+            "status": "accepted",
+            "version": 1
+          }
+        },
+        {
+          "op": "query",
+          "author_id": "A-3",
+          "purpose": "cross_work_retrieval",
+          "work_id": null,
+          "service": "ok",
+          "expect": {
+            "allow": true,
+            "reason": "grant"
+          }
+        },
+        {
+          "op": "query",
+          "author_id": "A-3",
+          "purpose": "derivative_export",
+          "work_id": "W-9",
+          "service": "ok",
+          "expect": {
+            "allow": true,
+            "reason": "grant"
+          }
+        },
+        {
+          "op": "query",
+          "author_id": "A-3",
+          "purpose": "platform_learning",
+          "work_id": null,
+          "service": "ok",
+          "expect": {
+            "allow": true,
+            "reason": "grant"
+          }
+        },
+        {
+          "op": "query",
+          "author_id": "A-3",
+          "purpose": "author_learning",
+          "work_id": null,
+          "service": "ok",
+          "expect": {
+            "allow": true,
+            "reason": "grant"
+          }
+        },
+        {
+          "op": "query",
+          "author_id": "A-3",
+          "purpose": "market_signal_ingest",
+          "work_id": null,
+          "service": "ok",
+          "expect": {
+            "allow": true,
+            "reason": "grant"
+          }
+        },
+        {
+          "op": "submit",
+          "command": {
+            "command_id": "CC-g3-2",
+            "author_id": "A-3",
+            "expected_version": 1,
+            "scope": "derivative_export",
+            "work_id": "W-1",
+            "value": true,
+            "recorded_at": "2026-07-10T01:00:02Z",
+            "effective_from": "2026-07-10T01:00:02Z",
+            "reason": null
+          },
+          "expect": {
+            "status": "accepted",
+            "version": 2
+          }
+        },
+        {
+          "op": "submit",
+          "command": {
+            "command_id": "CC-g3-3",
+            "author_id": "A-3",
+            "expected_version": 2,
+            "scope": "author_learning",
+            "work_id": null,
+            "value": true,
+            "recorded_at": "2026-07-10T01:00:03Z",
+            "effective_from": "2026-07-10T01:00:03Z",
+            "reason": null
+          },
+          "expect": {
+            "status": "accepted",
+            "version": 3
+          }
+        },
+        {
+          "op": "submit",
+          "command": {
+            "command_id": "CC-g3-4",
+            "author_id": "A-3",
+            "expected_version": 3,
+            "scope": "all",
+            "work_id": null,
+            "value": false,
+            "recorded_at": "2026-07-10T01:00:04Z",
+            "effective_from": "2026-07-10T01:00:04Z",
+            "reason": "revoke_all"
+          },
+          "expect": {
+            "status": "accepted",
+            "version": 4
+          }
+        },
+        {
+          "op": "query",
+          "author_id": "A-3",
+          "purpose": "author_learning",
+          "work_id": null,
+          "service": "ok",
+          "expect": {
+            "allow": false,
+            "reason": "revoked"
+          }
+        },
+        {
+          "op": "query",
+          "author_id": "A-3",
+          "purpose": "platform_learning",
+          "work_id": null,
+          "service": "ok",
+          "expect": {
+            "allow": false,
+            "reason": "revoked"
+          }
+        },
+        {
+          "op": "query",
+          "author_id": "A-3",
+          "purpose": "cross_work_retrieval",
+          "work_id": null,
+          "service": "ok",
+          "expect": {
+            "allow": false,
+            "reason": "revoked"
+          }
+        },
+        {
+          "op": "query",
+          "author_id": "A-3",
+          "purpose": "market_signal_ingest",
+          "work_id": null,
+          "service": "ok",
+          "expect": {
+            "allow": false,
+            "reason": "revoked"
+          }
+        },
+        {
+          "op": "query",
+          "author_id": "A-3",
+          "purpose": "derivative_export",
+          "work_id": "W-1",
+          "service": "ok",
+          "expect": {
+            "allow": false,
+            "reason": "revoked"
+          }
+        },
+        {
+          "op": "query",
+          "author_id": "A-3",
+          "purpose": "derivative_export",
+          "work_id": "W-9",
+          "service": "ok",
+          "expect": {
+            "allow": false,
+            "reason": "revoked"
+          }
+        },
+        {
+          "op": "submit",
+          "command": {
+            "command_id": "CC-g3-5",
+            "author_id": "A-3",
+            "expected_version": 4,
+            "scope": "author_learning",
+            "work_id": null,
+            "value": true,
+            "recorded_at": "2026-07-10T01:00:05Z",
+            "effective_from": "2026-07-10T01:00:05Z",
+            "reason": null
+          },
+          "expect": {
+            "status": "accepted",
+            "version": 5
+          }
+        },
+        {
+          "op": "query",
+          "author_id": "A-3",
+          "purpose": "author_learning",
+          "work_id": null,
+          "service": "ok",
+          "expect": {
+            "allow": true,
+            "reason": "grant"
+          }
+        },
+        {
+          "op": "query",
+          "author_id": "A-3",
+          "purpose": "platform_learning",
+          "work_id": null,
+          "service": "ok",
+          "expect": {
+            "allow": false,
+            "reason": "revoked"
+          }
+        },
+        {
+          "op": "query",
+          "author_id": "A-3",
+          "purpose": "derivative_export",
+          "work_id": "W-1",
+          "service": "ok",
+          "expect": {
+            "allow": false,
+            "reason": "revoked"
+          }
+        },
+        {
+          "op": "query",
+          "author_id": "A-3",
+          "purpose": "cross_work_retrieval",
+          "work_id": null,
+          "service": "ok",
+          "expect": {
+            "allow": false,
+            "reason": "revoked"
+          }
+        },
+        {
+          "op": "query",
+          "author_id": "A-3",
+          "purpose": "market_signal_ingest",
+          "work_id": null,
+          "service": "ok",
+          "expect": {
+            "allow": false,
+            "reason": "revoked"
+          }
+        },
+        {
+          "op": "submit",
+          "command": {
+            "command_id": "CC-g3-6",
+            "author_id": "A-3",
+            "expected_version": 5,
+            "scope": "derivative_export",
+            "work_id": "W-1",
+            "value": true,
+            "recorded_at": "2026-07-10T01:00:06Z",
+            "effective_from": "2026-07-10T01:00:06Z",
+            "reason": null
+          },
+          "expect": {
+            "status": "accepted",
+            "version": 6
+          }
+        },
+        {
+          "op": "query",
+          "author_id": "A-3",
+          "purpose": "derivative_export",
+          "work_id": "W-1",
+          "service": "ok",
+          "expect": {
+            "allow": true,
+            "reason": "grant"
+          }
+        },
+        {
+          "op": "query",
+          "author_id": "A-3",
+          "purpose": "derivative_export",
+          "work_id": "W-2",
+          "service": "ok",
+          "expect": {
+            "allow": false,
+            "reason": "revoked"
+          }
+        },
+        {
+          "op": "query",
+          "author_id": "A-3",
+          "purpose": "author_learning",
+          "work_id": null,
+          "service": "ok",
+          "expect": {
+            "allow": true,
+            "reason": "grant"
+          }
+        },
+        {
+          "op": "submit",
+          "command": {
+            "command_id": "CC-g3-stale",
+            "author_id": "A-3",
+            "expected_version": 3,
+            "scope": "all",
+            "work_id": null,
+            "value": true,
+            "recorded_at": "2026-07-10T01:00:07Z",
+            "effective_from": "2026-07-10T01:00:07Z",
+            "reason": null
+          },
+          "expect": {
+            "status": "rejected",
+            "reason": "version_conflict"
+          }
+        },
+        {
+          "op": "query",
+          "author_id": "A-3",
+          "purpose": "derivative_export",
+          "work_id": "W-2",
+          "service": "ok",
+          "expect": {
+            "allow": false,
+            "reason": "revoked"
+          }
+        },
+        {
+          "op": "query",
+          "author_id": "A-3",
+          "purpose": "platform_learning",
+          "work_id": null,
+          "service": "ok",
+          "expect": {
+            "allow": false,
+            "reason": "revoked"
+          }
+        },
+        {
+          "op": "submit",
+          "command": {
+            "command_id": "CC-g3-7",
+            "author_id": "A-3",
+            "expected_version": 6,
+            "scope": "all",
+            "work_id": null,
+            "value": true,
+            "recorded_at": "2026-07-10T01:00:08Z",
+            "effective_from": "2026-07-10T01:00:08Z",
+            "reason": null
+          },
+          "expect": {
+            "status": "accepted",
+            "version": 7
+          }
+        },
+        {
+          "op": "query",
+          "author_id": "A-3",
+          "purpose": "platform_learning",
+          "work_id": null,
+          "service": "ok",
+          "expect": {
+            "allow": true,
+            "reason": "grant"
+          }
+        },
+        {
+          "op": "query",
+          "author_id": "A-3",
+          "purpose": "derivative_export",
+          "work_id": "W-1",
+          "service": "ok",
+          "expect": {
+            "allow": true,
+            "reason": "grant"
+          }
+        },
+        {
+          "op": "query",
+          "author_id": "A-3",
+          "purpose": "cross_work_retrieval",
+          "work_id": null,
+          "service": "ok",
+          "expect": {
+            "allow": true,
+            "reason": "grant"
+          }
+        },
+        {
+          "op": "rows_snapshot",
+          "author_id": "A-3",
+          "expect": {
+            "row_count": 7,
+            "head": 7,
+            "event_count": 7
+          }
+        }
+      ]
+    },
+    {
+      "id": "G4",
+      "title": "迟到旧版本与乱序事件（late old version / out-of-order）",
+      "rule": "旧写命令被 expected_version CAS 拒绝；消费端遇到版本缺口 fail-closed，缺口补齐后恢复；旧事件不回退投影",
+      "steps": [
+        {
+          "op": "submit",
+          "command": {
+            "command_id": "CC-g4-1",
+            "author_id": "A-4",
+            "expected_version": 0,
+            "scope": "derivative_export",
+            "work_id": "W-1",
+            "value": true,
+            "recorded_at": "2026-07-10T01:00:01Z",
+            "effective_from": "2026-07-10T01:00:01Z",
+            "reason": null
+          },
+          "expect": {
+            "status": "accepted",
+            "version": 1
+          }
+        },
+        {
+          "op": "submit",
+          "command": {
+            "command_id": "CC-g4-2",
+            "author_id": "A-4",
+            "expected_version": 1,
+            "scope": "derivative_export",
+            "work_id": "W-1",
+            "value": false,
+            "recorded_at": "2026-07-10T01:00:02Z",
+            "effective_from": "2026-07-10T01:00:02Z",
+            "reason": null
+          },
+          "expect": {
+            "status": "accepted",
+            "version": 2
+          }
+        },
+        {
+          "op": "submit",
+          "command": {
+            "command_id": "CC-g4-3",
+            "author_id": "A-4",
+            "expected_version": 2,
+            "scope": "author_learning",
+            "work_id": null,
+            "value": true,
+            "recorded_at": "2026-07-10T01:00:03Z",
+            "effective_from": "2026-07-10T01:00:03Z",
+            "reason": null
+          },
+          "expect": {
+            "status": "accepted",
+            "version": 3
+          }
+        },
+        {
+          "op": "query",
+          "author_id": "A-4",
+          "purpose": "derivative_export",
+          "work_id": "W-1",
+          "service": "ok",
+          "expect": {
+            "allow": false,
+            "reason": "revoked"
+          }
+        },
+        {
+          "op": "submit",
+          "command": {
+            "command_id": "CC-g4-late",
+            "author_id": "A-4",
+            "expected_version": 1,
+            "scope": "derivative_export",
+            "work_id": "W-1",
+            "value": true,
+            "recorded_at": "2026-07-10T01:00:04Z",
+            "effective_from": "2026-07-10T01:00:04Z",
+            "reason": null
+          },
+          "expect": {
+            "status": "rejected",
+            "reason": "version_conflict"
+          }
+        },
+        {
+          "op": "query",
+          "author_id": "A-4",
+          "purpose": "derivative_export",
+          "work_id": "W-1",
+          "service": "ok",
+          "expect": {
+            "allow": false,
+            "reason": "revoked"
+          }
+        },
+        {
+          "op": "rows_snapshot",
+          "author_id": "A-4",
+          "expect": {
+            "row_count": 3,
+            "head": 3,
+            "event_count": 3
+          }
+        },
+        {
+          "op": "consumer_event",
+          "group": "A-4",
+          "event_index": 0,
+          "expect": {
+            "status": "applied",
+            "applied_version": 1
+          }
+        },
+        {
+          "op": "consumer_event",
+          "group": "A-4",
+          "event_index": 2,
+          "expect": {
+            "status": "gap_detected",
+            "applied_version": 1
+          }
+        },
+        {
+          "op": "consumer_query",
+          "group": "A-4",
+          "author_id": "A-4",
+          "purpose": "author_learning",
+          "work_id": null,
+          "expect": {
+            "allow": false,
+            "reason": "fail_closed_projection_stale"
+          }
+        },
+        {
+          "op": "consumer_event",
+          "group": "A-4",
+          "event_index": 1,
+          "expect": {
+            "status": "applied",
+            "applied_version": 3
+          }
+        },
+        {
+          "op": "consumer_query",
+          "group": "A-4",
+          "author_id": "A-4",
+          "purpose": "derivative_export",
+          "work_id": "W-1",
+          "expect": {
+            "allow": false,
+            "reason": "revoked"
+          }
+        },
+        {
+          "op": "consumer_query",
+          "group": "A-4",
+          "author_id": "A-4",
+          "purpose": "author_learning",
+          "work_id": null,
+          "expect": {
+            "allow": true,
+            "reason": "grant"
+          }
+        },
+        {
+          "op": "consumer_event",
+          "group": "A-4",
+          "event_index": 0,
+          "expect": {
+            "status": "ignored_old",
+            "applied_version": 3
+          }
+        },
+        {
+          "op": "consumer_query",
+          "group": "A-4",
+          "author_id": "A-4",
+          "purpose": "author_learning",
+          "work_id": null,
+          "expect": {
+            "allow": true,
+            "reason": "grant"
+          }
+        }
+      ]
+    },
+    {
+      "id": "G5",
+      "title": "授权服务不可用/记录损坏时失败关闭（service unavailable / fail-closed）",
+      "rule": "受治理用途一律拒绝；单书本地创作不受影响；无记录拒绝；版本缺口/损坏拒绝",
+      "steps": [
+        {
+          "op": "submit",
+          "command": {
+            "command_id": "CC-g5-1",
+            "author_id": "A-5",
+            "expected_version": 0,
+            "scope": "all",
+            "work_id": null,
+            "value": true,
+            "recorded_at": "2026-07-10T01:00:01Z",
+            "effective_from": "2026-07-10T01:00:01Z",
+            "reason": null
+          },
+          "expect": {
+            "status": "accepted",
+            "version": 1
+          }
+        },
+        {
+          "op": "query",
+          "author_id": "A-5",
+          "purpose": "author_learning",
+          "work_id": null,
+          "service": "ok",
+          "expect": {
+            "allow": true,
+            "reason": "grant"
+          }
+        },
+        {
+          "op": "query",
+          "author_id": "A-5",
+          "purpose": "author_learning",
+          "work_id": null,
+          "service": "store_unavailable",
+          "expect": {
+            "allow": false,
+            "reason": "fail_closed_store_unavailable"
+          }
+        },
+        {
+          "op": "query",
+          "author_id": "A-5",
+          "purpose": "derivative_export",
+          "work_id": "W-1",
+          "service": "store_unavailable",
+          "expect": {
+            "allow": false,
+            "reason": "fail_closed_store_unavailable"
+          }
+        },
+        {
+          "op": "query",
+          "author_id": "A-5",
+          "purpose": "cross_work_retrieval",
+          "work_id": null,
+          "service": "store_timeout",
+          "expect": {
+            "allow": false,
+            "reason": "fail_closed_store_timeout"
+          }
+        },
+        {
+          "op": "query",
+          "author_id": "A-5",
+          "purpose": "platform_learning",
+          "work_id": null,
+          "service": "cache_unavailable",
+          "expect": {
+            "allow": false,
+            "reason": "fail_closed_cache_unavailable"
+          }
+        },
+        {
+          "op": "query",
+          "author_id": "A-5",
+          "purpose": "market_signal_ingest",
+          "work_id": null,
+          "service": "store_unavailable",
+          "expect": {
+            "allow": false,
+            "reason": "fail_closed_store_unavailable"
+          }
+        },
+        {
+          "op": "query",
+          "author_id": "A-5",
+          "purpose": "local_writing",
+          "work_id": "W-1",
+          "service": "store_unavailable",
+          "expect": {
+            "allow": true,
+            "reason": "not_governed_local_creation"
+          }
+        },
+        {
+          "op": "query",
+          "author_id": "A-NO-RECORD",
+          "purpose": "author_learning",
+          "work_id": null,
+          "service": "ok",
+          "expect": {
+            "allow": false,
+            "reason": "no_record"
+          }
+        },
+        {
+          "op": "query_corrupt",
+          "author_id": "A-5",
+          "purpose": "author_learning",
+          "work_id": null,
+          "rows": [
+            {
+              "id": "CNT-00000000000000000000000001",
+              "schema_version": "2.1",
+              "author_id": "A-5",
+              "work_id": null,
+              "scope": "all",
+              "value": true,
+              "authorization_version": 1,
+              "previous_version": null,
+              "effective_from": "2026-07-10T01:00:01Z",
+              "recorded_at": "2026-07-10T01:00:01Z",
+              "source_command_id": "CC-g5-1",
+              "created_by": "M-18",
+              "trace_id": "tr-1"
+            },
+            {
+              "id": "CNT-00000000000000000000000003",
+              "schema_version": "2.1",
+              "author_id": "A-5",
+              "work_id": null,
+              "scope": "author_learning",
+              "value": true,
+              "authorization_version": 3,
+              "previous_version": 2,
+              "effective_from": "2026-07-10T01:00:03Z",
+              "recorded_at": "2026-07-10T01:00:03Z",
+              "source_command_id": "CC-g5-3",
+              "created_by": "M-18",
+              "trace_id": "tr-3"
+            }
+          ],
+          "expect": {
+            "allow": false,
+            "reason": "fail_closed_store_integrity"
+          }
+        }
+      ]
+    },
+    {
+      "id": "G6",
+      "title": "重放幂等与并发 CAS（replay idempotency / concurrent command）",
+      "rule": "同 command_id 同 payload 重放只返原回执；不同 payload 拒绝；重复/旧事件不改变投影；并发同 expected_version 只有一个成功",
+      "steps": [
+        {
+          "op": "submit",
+          "command": {
+            "command_id": "CC-g6-1",
+            "author_id": "A-6",
+            "expected_version": 0,
+            "scope": "author_learning",
+            "work_id": null,
+            "value": true,
+            "recorded_at": "2026-07-10T01:00:01Z",
+            "effective_from": "2026-07-10T01:00:01Z",
+            "reason": null
+          },
+          "expect": {
+            "status": "accepted",
+            "version": 1
+          }
+        },
+        {
+          "op": "submit",
+          "command": {
+            "command_id": "CC-g6-1",
+            "author_id": "A-6",
+            "expected_version": 0,
+            "scope": "author_learning",
+            "work_id": null,
+            "value": true,
+            "recorded_at": "2026-07-10T01:00:01Z",
+            "effective_from": "2026-07-10T01:00:01Z",
+            "reason": null
+          },
+          "expect": {
+            "status": "idempotent_replay",
+            "version": 1
+          }
+        },
+        {
+          "op": "submit",
+          "command": {
+            "command_id": "CC-g6-1",
+            "author_id": "A-6",
+            "expected_version": 0,
+            "scope": "author_learning",
+            "work_id": null,
+            "value": false,
+            "recorded_at": "2026-07-10T01:00:01Z",
+            "effective_from": "2026-07-10T01:00:01Z",
+            "reason": null
+          },
+          "expect": {
+            "status": "rejected",
+            "reason": "idempotency_mismatch"
+          }
+        },
+        {
+          "op": "rows_snapshot",
+          "author_id": "A-6",
+          "expect": {
+            "row_count": 1,
+            "head": 1,
+            "event_count": 1
+          }
+        },
+        {
+          "op": "query",
+          "author_id": "A-6",
+          "purpose": "author_learning",
+          "work_id": null,
+          "service": "ok",
+          "expect": {
+            "allow": true,
+            "reason": "grant"
+          }
+        },
+        {
+          "op": "submit",
+          "command": {
+            "command_id": "CC-g6-2",
+            "author_id": "A-6",
+            "expected_version": 1,
+            "scope": "derivative_export",
+            "work_id": "W-1",
+            "value": true,
+            "recorded_at": "2026-07-10T01:00:02Z",
+            "effective_from": "2026-07-10T01:00:02Z",
+            "reason": null
+          },
+          "expect": {
+            "status": "accepted",
+            "version": 2
+          }
+        },
+        {
+          "op": "consumer_event",
+          "group": "A-6",
+          "event_index": 0,
+          "expect": {
+            "status": "applied",
+            "applied_version": 1
+          }
+        },
+        {
+          "op": "consumer_event",
+          "group": "A-6",
+          "event_index": 1,
+          "expect": {
+            "status": "applied",
+            "applied_version": 2
+          }
+        },
+        {
+          "op": "consumer_event",
+          "group": "A-6",
+          "event_index": 1,
+          "expect": {
+            "status": "ignored_duplicate",
+            "applied_version": 2
+          }
+        },
+        {
+          "op": "consumer_event",
+          "group": "A-6",
+          "event_index": 0,
+          "expect": {
+            "status": "ignored_old",
+            "applied_version": 2
+          }
+        },
+        {
+          "op": "consumer_query",
+          "group": "A-6",
+          "author_id": "A-6",
+          "purpose": "author_learning",
+          "work_id": null,
+          "expect": {
+            "allow": true,
+            "reason": "grant"
+          }
+        },
+        {
+          "op": "consumer_query",
+          "group": "A-6",
+          "author_id": "A-6",
+          "purpose": "derivative_export",
+          "work_id": "W-1",
+          "expect": {
+            "allow": true,
+            "reason": "grant"
+          }
+        },
+        {
+          "op": "concurrent_submit",
+          "commands": [
+            {
+              "command_id": "CC-g6-3a",
+              "author_id": "A-6",
+              "expected_version": 2,
+              "scope": "platform_learning",
+              "work_id": null,
+              "value": true,
+              "recorded_at": "2026-07-10T01:00:03Z",
+              "effective_from": "2026-07-10T01:00:03Z",
+              "reason": null
+            },
+            {
+              "command_id": "CC-g6-3b",
+              "author_id": "A-6",
+              "expected_version": 2,
+              "scope": "market_signal_ingest",
+              "work_id": null,
+              "value": true,
+              "recorded_at": "2026-07-10T01:00:03Z",
+              "effective_from": "2026-07-10T01:00:03Z",
+              "reason": null
+            }
+          ],
+          "expect": [
+            {
+              "command_id": "CC-g6-3a",
+              "status": "accepted",
+              "version": 3
+            },
+            {
+              "command_id": "CC-g6-3b",
+              "status": "rejected",
+              "reason": "version_conflict"
+            }
+          ]
+        },
+        {
+          "op": "query",
+          "author_id": "A-6",
+          "purpose": "platform_learning",
+          "work_id": null,
+          "service": "ok",
+          "expect": {
+            "allow": true,
+            "reason": "grant"
+          }
+        },
+        {
+          "op": "query",
+          "author_id": "A-6",
+          "purpose": "market_signal_ingest",
+          "work_id": null,
+          "service": "ok",
+          "expect": {
+            "allow": false,
+            "reason": "no_applicable_grant"
+          }
+        },
+        {
+          "op": "rows_snapshot",
+          "author_id": "A-6",
+          "expect": {
+            "row_count": 3,
+            "head": 3,
+            "event_count": 3
+          }
+        }
+      ]
+    }
+  ],
+  "schema_cases": [
+    {
+      "name": "正例：all=true, work_id=null, v1",
+      "row": {
+        "id": "CNT-01J8Z9K3M4N5P6Q7R8S9T0V1WX",
+        "schema_version": "2.1",
+        "author_id": "A-7",
+        "work_id": null,
+        "scope": "all",
+        "value": true,
+        "authorization_version": 1,
+        "previous_version": null,
+        "effective_from": "2026-07-10T01:00:01Z",
+        "recorded_at": "2026-07-10T01:00:01Z",
+        "source_command_id": "CC-s-1",
+        "created_by": "M-18",
+        "trace_id": "tr-s"
+      },
+      "expect": {
+        "schema_valid": true,
+        "error_contains": null
+      }
+    },
+    {
+      "name": "正例：derivative_export 作品级",
+      "row": {
+        "id": "CNT-01J8Z9K3M4N5P6Q7R8S9T0V1WX",
+        "schema_version": "2.1",
+        "author_id": "A-7",
+        "work_id": "W-1",
+        "scope": "derivative_export",
+        "value": true,
+        "authorization_version": 1,
+        "previous_version": null,
+        "effective_from": "2026-07-10T01:00:01Z",
+        "recorded_at": "2026-07-10T01:00:01Z",
+        "source_command_id": "CC-s-2",
+        "created_by": "M-18",
+        "trace_id": "tr-s"
+      },
+      "expect": {
+        "schema_valid": true,
+        "error_contains": null
+      }
+    },
+    {
+      "name": "正例：derivative_export 作者默认 null",
+      "row": {
+        "id": "CNT-01J8Z9K3M4N5P6Q7R8S9T0V1WX",
+        "schema_version": "2.1",
+        "author_id": "A-7",
+        "work_id": null,
+        "scope": "derivative_export",
+        "value": true,
+        "authorization_version": 1,
+        "previous_version": null,
+        "effective_from": "2026-07-10T01:00:01Z",
+        "recorded_at": "2026-07-10T01:00:01Z",
+        "source_command_id": "CC-s-1",
+        "created_by": "M-18",
+        "trace_id": "tr-s"
+      },
+      "expect": {
+        "schema_valid": true,
+        "error_contains": null
+      }
+    },
+    {
+      "name": "负例：scope=all 带 work_id",
+      "row": {
+        "id": "CNT-01J8Z9K3M4N5P6Q7R8S9T0V1WX",
+        "schema_version": "2.1",
+        "author_id": "A-7",
+        "work_id": "W-1",
+        "scope": "all",
+        "value": true,
+        "authorization_version": 1,
+        "previous_version": null,
+        "effective_from": "2026-07-10T01:00:01Z",
+        "recorded_at": "2026-07-10T01:00:01Z",
+        "source_command_id": "CC-s-1",
+        "created_by": "M-18",
+        "trace_id": "tr-s"
+      },
+      "expect": {
+        "schema_valid": false,
+        "error_contains": "work_id"
+      }
+    },
+    {
+      "name": "负例：作者级用途带 work_id（cross_work_retrieval）",
+      "row": {
+        "id": "CNT-01J8Z9K3M4N5P6Q7R8S9T0V1WX",
+        "schema_version": "2.1",
+        "author_id": "A-7",
+        "work_id": "W-1",
+        "scope": "cross_work_retrieval",
+        "value": true,
+        "authorization_version": 1,
+        "previous_version": null,
+        "effective_from": "2026-07-10T01:00:01Z",
+        "recorded_at": "2026-07-10T01:00:01Z",
+        "source_command_id": "CC-s-1",
+        "created_by": "M-18",
+        "trace_id": "tr-s"
+      },
+      "expect": {
+        "schema_valid": false,
+        "error_contains": "work_id"
+      }
+    },
+    {
+      "name": "负例：作者级用途带 work_id（platform_learning）",
+      "row": {
+        "id": "CNT-01J8Z9K3M4N5P6Q7R8S9T0V1WX",
+        "schema_version": "2.1",
+        "author_id": "A-7",
+        "work_id": "W-1",
+        "scope": "platform_learning",
+        "value": true,
+        "authorization_version": 1,
+        "previous_version": null,
+        "effective_from": "2026-07-10T01:00:01Z",
+        "recorded_at": "2026-07-10T01:00:01Z",
+        "source_command_id": "CC-s-1",
+        "created_by": "M-18",
+        "trace_id": "tr-s"
+      },
+      "expect": {
+        "schema_valid": false,
+        "error_contains": "work_id"
+      }
+    },
+    {
+      "name": "负例：derivative_export work_id 空串",
+      "row": {
+        "id": "CNT-01J8Z9K3M4N5P6Q7R8S9T0V1WX",
+        "schema_version": "2.1",
+        "author_id": "A-7",
+        "work_id": "",
+        "scope": "derivative_export",
+        "value": true,
+        "authorization_version": 1,
+        "previous_version": null,
+        "effective_from": "2026-07-10T01:00:01Z",
+        "recorded_at": "2026-07-10T01:00:01Z",
+        "source_command_id": "CC-s-1",
+        "created_by": "M-18",
+        "trace_id": "tr-s"
+      },
+      "expect": {
+        "schema_valid": false,
+        "error_contains": "work_id"
+      }
+    },
+    {
+      "name": "负例：缺 work_id（v2.1 必填显式 null）",
+      "row": {
+        "id": "CNT-01J8Z9K3M4N5P6Q7R8S9T0V1WX",
+        "schema_version": "2.1",
+        "author_id": "A-7",
+        "scope": "all",
+        "value": true,
+        "authorization_version": 1,
+        "previous_version": null,
+        "effective_from": "2026-07-10T01:00:01Z",
+        "recorded_at": "2026-07-10T01:00:01Z",
+        "source_command_id": "CC-s-1",
+        "created_by": "M-18",
+        "trace_id": "tr-s"
+      },
+      "expect": {
+        "schema_valid": false,
+        "error_contains": "work_id"
+      }
+    },
+    {
+      "name": "负例：缺 previous_version",
+      "row": {
+        "id": "CNT-01J8Z9K3M4N5P6Q7R8S9T0V1WX",
+        "schema_version": "2.1",
+        "author_id": "A-7",
+        "work_id": null,
+        "scope": "all",
+        "value": true,
+        "authorization_version": 1,
+        "effective_from": "2026-07-10T01:00:01Z",
+        "recorded_at": "2026-07-10T01:00:01Z",
+        "source_command_id": "CC-s-1",
+        "created_by": "M-18",
+        "trace_id": "tr-s"
+      },
+      "expect": {
+        "schema_valid": false,
+        "error_contains": "previous_version"
+      }
+    },
+    {
+      "name": "负例：created_by != M-18",
+      "row": {
+        "id": "CNT-01J8Z9K3M4N5P6Q7R8S9T0V1WX",
+        "schema_version": "2.1",
+        "author_id": "A-7",
+        "work_id": null,
+        "scope": "all",
+        "value": true,
+        "authorization_version": 1,
+        "previous_version": null,
+        "effective_from": "2026-07-10T01:00:01Z",
+        "recorded_at": "2026-07-10T01:00:01Z",
+        "source_command_id": "CC-s-1",
+        "created_by": "M-16",
+        "trace_id": "tr-s"
+      },
+      "expect": {
+        "schema_valid": false,
+        "error_contains": "created_by"
+      }
+    },
+    {
+      "name": "负例：多余字段 approved_by",
+      "row": {
+        "id": "CNT-01J8Z9K3M4N5P6Q7R8S9T0V1WX",
+        "schema_version": "2.1",
+        "author_id": "A-7",
+        "work_id": null,
+        "scope": "all",
+        "value": true,
+        "authorization_version": 1,
+        "previous_version": null,
+        "effective_from": "2026-07-10T01:00:01Z",
+        "recorded_at": "2026-07-10T01:00:01Z",
+        "source_command_id": "CC-s-1",
+        "created_by": "M-18",
+        "trace_id": "tr-s",
+        "approved_by": "author"
+      },
+      "expect": {
+        "schema_valid": false,
+        "error_contains": "approved_by"
+      }
+    },
+    {
+      "name": "负例：schema_version 非法",
+      "row": {
+        "id": "CNT-01J8Z9K3M4N5P6Q7R8S9T0V1WX",
+        "schema_version": "3.0",
+        "author_id": "A-7",
+        "work_id": null,
+        "scope": "all",
+        "value": true,
+        "authorization_version": 1,
+        "previous_version": null,
+        "effective_from": "2026-07-10T01:00:01Z",
+        "recorded_at": "2026-07-10T01:00:01Z",
+        "source_command_id": "CC-s-1",
+        "created_by": "M-18",
+        "trace_id": "tr-s"
+      },
+      "expect": {
+        "schema_valid": false,
+        "error_contains": "schema_version"
+      }
+    },
+    {
+      "name": "负例：id 格式错",
+      "row": {
+        "id": "CNT-123",
+        "schema_version": "2.1",
+        "author_id": "A-7",
+        "work_id": null,
+        "scope": "all",
+        "value": true,
+        "authorization_version": 1,
+        "previous_version": null,
+        "effective_from": "2026-07-10T01:00:01Z",
+        "recorded_at": "2026-07-10T01:00:01Z",
+        "source_command_id": "CC-s-1",
+        "created_by": "M-18",
+        "trace_id": "tr-s"
+      },
+      "expect": {
+        "schema_valid": false,
+        "error_contains": "id"
+      }
+    },
+    {
+      "name": "负例：value 为字符串",
+      "row": {
+        "id": "CNT-01J8Z9K3M4N5P6Q7R8S9T0V1WX",
+        "schema_version": "2.1",
+        "author_id": "A-7",
+        "work_id": null,
+        "scope": "all",
+        "value": "true",
+        "authorization_version": 1,
+        "previous_version": null,
+        "effective_from": "2026-07-10T01:00:01Z",
+        "recorded_at": "2026-07-10T01:00:01Z",
+        "source_command_id": "CC-s-1",
+        "created_by": "M-18",
+        "trace_id": "tr-s"
+      },
+      "expect": {
+        "schema_valid": false,
+        "error_contains": "value"
+      }
+    },
+    {
+      "name": "负例：authorization_version=0",
+      "row": {
+        "id": "CNT-01J8Z9K3M4N5P6Q7R8S9T0V1WX",
+        "schema_version": "2.1",
+        "author_id": "A-7",
+        "work_id": null,
+        "scope": "all",
+        "value": true,
+        "authorization_version": 0,
+        "previous_version": null,
+        "effective_from": "2026-07-10T01:00:01Z",
+        "recorded_at": "2026-07-10T01:00:01Z",
+        "source_command_id": "CC-s-1",
+        "created_by": "M-18",
+        "trace_id": "tr-s"
+      },
+      "expect": {
+        "schema_valid": false,
+        "error_contains": "authorization_version"
+      }
+    },
+    {
+      "name": "负例：scope 非法",
+      "row": {
+        "id": "CNT-01J8Z9K3M4N5P6Q7R8S9T0V1WX",
+        "schema_version": "2.1",
+        "author_id": "A-7",
+        "work_id": null,
+        "scope": "all_learning",
+        "value": true,
+        "authorization_version": 1,
+        "previous_version": null,
+        "effective_from": "2026-07-10T01:00:01Z",
+        "recorded_at": "2026-07-10T01:00:01Z",
+        "source_command_id": "CC-s-1",
+        "created_by": "M-18",
+        "trace_id": "tr-s"
+      },
+      "expect": {
+        "schema_valid": false,
+        "error_contains": "scope"
+      }
+    },
+    {
+      "name": "负例：version=2 但 previous_version=null（Schema 也应拒绝）",
+      "row": {
+        "id": "CNT-01J8Z9K3M4N5P6Q7R8S9T0V1WX",
+        "schema_version": "2.1",
+        "author_id": "A-7",
+        "work_id": null,
+        "scope": "all",
+        "value": true,
+        "authorization_version": 2,
+        "previous_version": null,
+        "effective_from": "2026-07-10T01:00:01Z",
+        "recorded_at": "2026-07-10T01:00:01Z",
+        "source_command_id": "CC-s-1",
+        "created_by": "M-18",
+        "trace_id": "tr-s"
+      },
+      "expect": {
+        "schema_valid": false,
+        "error_contains": "previous_version"
+      }
+    }
+  ],
+  "temporal_row_cases": [
+    {
+      "name": "正例：连续链 1..2",
+      "rows": [
+        {
+          "id": "CNT-00000000000000000000000001",
+          "schema_version": "2.1",
+          "author_id": "A-8",
+          "work_id": "W-1",
+          "scope": "derivative_export",
+          "value": true,
+          "authorization_version": 1,
+          "previous_version": null,
+          "effective_from": "2026-07-10T01:00:01Z",
+          "recorded_at": "2026-07-10T01:00:01Z",
+          "source_command_id": "CC-t-1",
+          "created_by": "M-18",
+          "trace_id": "tr-1"
+        },
+        {
+          "id": "CNT-00000000000000000000000002",
+          "schema_version": "2.1",
+          "author_id": "A-8",
+          "work_id": null,
+          "scope": "all",
+          "value": false,
+          "authorization_version": 2,
+          "previous_version": 1,
+          "effective_from": "2026-07-10T01:00:02Z",
+          "recorded_at": "2026-07-10T01:00:02Z",
+          "source_command_id": "CC-t-2",
+          "created_by": "M-18",
+          "trace_id": "tr-2"
+        }
+      ],
+      "expect": {
+        "valid": true
+      }
+    },
+    {
+      "name": "负例：版本缺口 1,3",
+      "rows": [
+        {
+          "id": "CNT-00000000000000000000000001",
+          "schema_version": "2.1",
+          "author_id": "A-8",
+          "work_id": "W-1",
+          "scope": "derivative_export",
+          "value": true,
+          "authorization_version": 1,
+          "previous_version": null,
+          "effective_from": "2026-07-10T01:00:01Z",
+          "recorded_at": "2026-07-10T01:00:01Z",
+          "source_command_id": "CC-t-1",
+          "created_by": "M-18",
+          "trace_id": "tr-1"
+        },
+        {
+          "id": "CNT-00000000000000000000000003",
+          "schema_version": "2.1",
+          "author_id": "A-8",
+          "work_id": null,
+          "scope": "author_learning",
+          "value": true,
+          "authorization_version": 3,
+          "previous_version": 2,
+          "effective_from": "2026-07-10T01:00:03Z",
+          "recorded_at": "2026-07-10T01:00:03Z",
+          "source_command_id": "CC-t-3",
+          "created_by": "M-18",
+          "trace_id": "tr-3"
+        }
+      ],
+      "expect": {
+        "valid": false,
+        "error_contains": "version_gap"
+      }
+    },
+    {
+      "name": "负例：重复版本 2",
+      "rows": [
+        {
+          "id": "CNT-00000000000000000000000001",
+          "schema_version": "2.1",
+          "author_id": "A-8",
+          "work_id": "W-1",
+          "scope": "derivative_export",
+          "value": true,
+          "authorization_version": 1,
+          "previous_version": null,
+          "effective_from": "2026-07-10T01:00:01Z",
+          "recorded_at": "2026-07-10T01:00:01Z",
+          "source_command_id": "CC-t-1",
+          "created_by": "M-18",
+          "trace_id": "tr-1"
+        },
+        {
+          "id": "CNT-00000000000000000000000002",
+          "schema_version": "2.1",
+          "author_id": "A-8",
+          "work_id": null,
+          "scope": "all",
+          "value": false,
+          "authorization_version": 2,
+          "previous_version": 1,
+          "effective_from": "2026-07-10T01:00:02Z",
+          "recorded_at": "2026-07-10T01:00:02Z",
+          "source_command_id": "CC-t-2",
+          "created_by": "M-18",
+          "trace_id": "tr-2"
+        },
+        {
+          "id": "CNT-00000000000000000000000002",
+          "schema_version": "2.1",
+          "author_id": "A-8",
+          "work_id": null,
+          "scope": "author_learning",
+          "value": true,
+          "authorization_version": 2,
+          "previous_version": 1,
+          "effective_from": "2026-07-10T01:00:03Z",
+          "recorded_at": "2026-07-10T01:00:03Z",
+          "source_command_id": "CC-t-2",
+          "created_by": "M-18",
+          "trace_id": "tr-2"
+        }
+      ],
+      "expect": {
+        "valid": false,
+        "error_contains": "duplicate_version"
+      }
+    },
+    {
+      "name": "负例：v2 previous_version=0",
+      "rows": [
+        {
+          "id": "CNT-00000000000000000000000001",
+          "schema_version": "2.1",
+          "author_id": "A-8",
+          "work_id": "W-1",
+          "scope": "derivative_export",
+          "value": true,
+          "authorization_version": 1,
+          "previous_version": null,
+          "effective_from": "2026-07-10T01:00:01Z",
+          "recorded_at": "2026-07-10T01:00:01Z",
+          "source_command_id": "CC-t-1",
+          "created_by": "M-18",
+          "trace_id": "tr-1"
+        },
+        {
+          "id": "CNT-00000000000000000000000002",
+          "schema_version": "2.1",
+          "author_id": "A-8",
+          "work_id": null,
+          "scope": "author_learning",
+          "value": true,
+          "authorization_version": 2,
+          "previous_version": 0,
+          "effective_from": "2026-07-10T01:00:02Z",
+          "recorded_at": "2026-07-10T01:00:02Z",
+          "source_command_id": "CC-t-2",
+          "created_by": "M-18",
+          "trace_id": "tr-2"
+        }
+      ],
+      "expect": {
+        "valid": false,
+        "error_contains": "previous_version_mismatch"
+      }
+    },
+    {
+      "name": "负例：v1 previous_version=1",
+      "rows": [
+        {
+          "id": "CNT-00000000000000000000000001",
+          "schema_version": "2.1",
+          "author_id": "A-8",
+          "work_id": null,
+          "scope": "all",
+          "value": true,
+          "authorization_version": 1,
+          "previous_version": 1,
+          "effective_from": "2026-07-10T01:00:01Z",
+          "recorded_at": "2026-07-10T01:00:01Z",
+          "source_command_id": "CC-t-1",
+          "created_by": "M-18",
+          "trace_id": "tr-1"
+        }
+      ],
+      "expect": {
+        "valid": false,
+        "error_contains": "previous_version_mismatch"
+      }
+    },
+    {
+      "name": "负例：effective_from 晚于 recorded_at",
+      "rows": [
+        {
+          "id": "CNT-00000000000000000000000001",
+          "schema_version": "2.1",
+          "author_id": "A-8",
+          "work_id": null,
+          "scope": "all",
+          "value": false,
+          "authorization_version": 1,
+          "previous_version": null,
+          "effective_from": "2026-07-10T01:00:05Z",
+          "recorded_at": "2026-07-10T01:00:01Z",
+          "source_command_id": "CC-t-1",
+          "created_by": "M-18",
+          "trace_id": "tr-1"
+        }
+      ],
+      "expect": {
+        "valid": false,
+        "error_contains": "effective_from_after_recorded_at"
+      }
+    },
+    {
+      "name": "负例：recorded_at 回退（v2 早于 v1）",
+      "rows": [
+        {
+          "id": "CNT-00000000000000000000000001",
+          "schema_version": "2.1",
+          "author_id": "A-8",
+          "work_id": null,
+          "scope": "author_learning",
+          "value": true,
+          "authorization_version": 1,
+          "previous_version": null,
+          "effective_from": "2026-07-10T01:00:05Z",
+          "recorded_at": "2026-07-10T01:00:05Z",
+          "source_command_id": "CC-t-1",
+          "created_by": "M-18",
+          "trace_id": "tr-1"
+        },
+        {
+          "id": "CNT-00000000000000000000000002",
+          "schema_version": "2.1",
+          "author_id": "A-8",
+          "work_id": null,
+          "scope": "platform_learning",
+          "value": true,
+          "authorization_version": 2,
+          "previous_version": 1,
+          "effective_from": "2026-07-10T01:00:04Z",
+          "recorded_at": "2026-07-10T01:00:04Z",
+          "source_command_id": "CC-t-2",
+          "created_by": "M-18",
+          "trace_id": "tr-2"
+        }
+      ],
+      "expect": {
+        "valid": false,
+        "error_contains": "recorded_at_regression"
+      }
+    },
+    {
+      "name": "负例：时序校验同时拦截 schema 非法的 all+work_id",
+      "rows": [
+        {
+          "id": "CNT-00000000000000000000000001",
+          "schema_version": "2.1",
+          "author_id": "A-8",
+          "work_id": "W-1",
+          "scope": "all",
+          "value": true,
+          "authorization_version": 1,
+          "previous_version": null,
+          "effective_from": "2026-07-10T01:00:01Z",
+          "recorded_at": "2026-07-10T01:00:01Z",
+          "source_command_id": "CC-t-1",
+          "created_by": "M-18",
+          "trace_id": "tr-1"
+        }
+      ],
+      "expect": {
+        "valid": false,
+        "error_contains": "schema:"
+      }
+    }
+  ]
+}

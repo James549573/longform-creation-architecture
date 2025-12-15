@@ -1,0 +1,2426 @@
+{
+  "meta": {
+    "registry": "story-engine-events-states-thresholds",
+    "version": "2.0.0",
+    "date": "2026-07-10",
+    "notes": "All thresholds are unvalidated design initial values unless marked rule/verified. Documents and code MUST cite TH ids rather than inline numbers.",
+    "revision": {
+      "date": "2026-07-10",
+      "from": "1.0.0",
+      "changes": [
+        "原始 44 个事件名全部保留；新增 4 个领域事件：CharacterChanged、ComplianceFlag、DriveRenewalProposed、GatePassed（共 48）",
+        "DriveRenewed 发布者 M-03 -> M-12；ConsentChanged 发布者 M-16 -> M-18",
+        "ValidationPassed 消费方 M-04 移除（不再直接触发正典化）；正典化仅由 CommitCanon 命令触发",
+        "补齐事件表漏列的主消费方：M-06<-RepairExhausted、M-14<-EvalCompleted、M-14<-CaseQuarantined、M-03<-ReplanRequested、M-06<-PromiseOverdue、M-16<-PolicyPromoted、M-16<-PolicyRolledBack",
+        "WorkbenchCommand / CommitCanon / ChangeConsent / ReplayJob 移入 commands（同步、单目标）",
+        "JobQueued/JobStarted/JobSucceeded/JobFailed/JobDeadLettered/AssetRejected/AuthorOverride 移入 internal_signals",
+        "新增 event_envelope、job_replay_policy；Task/Chapter 状态机补齐重放与作者重规划迁移"
+      ]
+    },
+    "event_count": 48,
+    "command_count": 4,
+    "internal_signal_count": 7,
+    "authority": "架构终审/00_统一架构终审稿.md + this file",
+    "supersedes": "1.1.0",
+    "note_v2": "事件 48→50（BranchMerged / BranchMergeFailed），命令 4→7；补齐 MergeRecord、BillingReservation 状态机；正式化正典化协议、撤权执行边界、预算基线与广播处理器。"
+  },
+  "naming": {
+    "phase": {
+      "PH0": "architecture/paper",
+      "PH1": "single-book collaborative completion",
+      "PH2": "author-level learning + second book + supervised automation pilot",
+      "PH3": "platform learning + cross-media expansion"
+    },
+    "automation": {
+      "AUT-L0": "manual",
+      "AUT-L1": "assisted/copilot",
+      "AUT-L2": "supervised auto",
+      "AUT-L3": "auto with exception handling",
+      "AUT-L4": "full auto"
+    },
+    "acceptance": {
+      "ACC-L1": "collaborative completion",
+      "ACC-L2": "quality non-collapse",
+      "ACC-L3": "assets reusable"
+    },
+    "experiment": [
+      "E1",
+      "E2",
+      "E3",
+      "E4",
+      "E5",
+      "E6",
+      "E7",
+      "E8"
+    ],
+    "legacy_policy": "Bare P1/L1 is forbidden. T-numbers are legacy aliases only.",
+    "character_tier": {
+      "CHAR-T0": "scripted",
+      "CHAR-T1": "state machine/trigger",
+      "CHAR-T2": "goal template + utility",
+      "CHAR-T3": "bounded LLM actor",
+      "CHAR-T4": "reflective (batch)"
+    }
+  },
+  "legacy_t_map": {
+    "T8": "D-22",
+    "T9": "D-10",
+    "T10": "D-17",
+    "T11": "D-25",
+    "T12": "D-26",
+    "T13": "D-27",
+    "T14": "D-28",
+    "T15": "D-29",
+    "T16": "D-30",
+    "T17": "D-31",
+    "T18": "D-32",
+    "ruling": "T10 is EvalReport, NOT part of the 8-object learning loop. 04 summary 'T10-T14 for 8 objects' is a typo. New refs use D-ids only."
+  },
+  "layers": [
+    {
+      "id": "L1",
+      "name": "Runtime & Orchestration",
+      "modules": [
+        "M-17"
+      ],
+      "suggested_8_layer": "1 Agent infra"
+    },
+    {
+      "id": "L2",
+      "name": "Knowledge, Memory & Assets",
+      "modules": [
+        "M-07",
+        "M-13"
+      ],
+      "suggested_8_layer": "2 Knowledge/memory/assets",
+      "note_v1_1": "M-15 仅归属 L8；v1.0 同时在 L2 与 L8 列出 M-15，已去重。"
+    },
+    {
+      "id": "L3",
+      "name": "Story World & Character State",
+      "modules": [
+        "M-04",
+        "M-05",
+        "M-12"
+      ],
+      "suggested_8_layer": "3 World/character state"
+    },
+    {
+      "id": "L4",
+      "name": "Narrative Planning & Ideation",
+      "modules": [
+        "M-01",
+        "M-02",
+        "M-03",
+        "M-06"
+      ],
+      "suggested_8_layer": "4 Planning/ideation"
+    },
+    {
+      "id": "L5",
+      "name": "Drafting & Expression (added)",
+      "modules": [
+        "M-08"
+      ],
+      "suggested_8_layer": "none — gap in the 8-layer proposal"
+    },
+    {
+      "id": "L6",
+      "name": "Evaluation, Validation & Repair",
+      "modules": [
+        "M-09",
+        "M-10",
+        "M-11"
+      ],
+      "suggested_8_layer": "5 Quality/repair"
+    },
+    {
+      "id": "L7",
+      "name": "Continuous Learning & Policy Evolution",
+      "modules": [
+        "M-14"
+      ],
+      "suggested_8_layer": "6 Learning"
+    },
+    {
+      "id": "L8",
+      "name": "Delivery & Cross-media",
+      "modules": [
+        "M-15"
+      ],
+      "suggested_8_layer": "7 Delivery"
+    },
+    {
+      "id": "L9",
+      "name": "Creator Workbench & Governance",
+      "modules": [
+        "M-16",
+        "M-18"
+      ],
+      "suggested_8_layer": "8 Workbench (+governance)"
+    }
+  ],
+  "events": [
+    {
+      "name": "IntentNormalized",
+      "producer": "M-01",
+      "consumers": [
+        "M-02"
+      ],
+      "payload": [
+        "intent_id",
+        "constraint_ref",
+        "assumptions_hash"
+      ],
+      "sync": true,
+      "delivery": "sync"
+    },
+    {
+      "name": "AuthorConstraintUpdated",
+      "producer": "M-01",
+      "consumers": [
+        "M-02",
+        "M-03",
+        "M-06",
+        "M-18"
+      ],
+      "payload": [
+        "constraint_ref",
+        "version",
+        "changed_fields"
+      ],
+      "sync": true,
+      "delivery": "broadcast"
+    },
+    {
+      "name": "ValueProfileReady",
+      "producer": "M-02",
+      "consumers": [
+        "M-03"
+      ],
+      "payload": [
+        "value_id",
+        "theme_id",
+        "confidence"
+      ],
+      "sync": true,
+      "delivery": "sync"
+    },
+    {
+      "name": "ValueConflict",
+      "producer": "M-02",
+      "consumers": [
+        "M-16"
+      ],
+      "payload": [
+        "conflict",
+        "options"
+      ],
+      "sync": true,
+      "delivery": "sync"
+    },
+    {
+      "name": "StoryPackageReady",
+      "producer": "M-03",
+      "consumers": [
+        "M-06",
+        "M-16"
+      ],
+      "payload": [
+        "concept_id",
+        "path_id",
+        "arc_id",
+        "volume_id",
+        "confidence"
+      ],
+      "sync": true,
+      "delivery": "sync"
+    },
+    {
+      "name": "AuthorChoiceRequired",
+      "producer": "M-03",
+      "consumers": [
+        "M-16"
+      ],
+      "payload": [
+        "reason",
+        "options",
+        "deadline_hint"
+      ],
+      "sync": true,
+      "delivery": "sync"
+    },
+    {
+      "name": "ChapterPlanned",
+      "producer": "M-06",
+      "consumers": [
+        "M-11",
+        "M-16"
+      ],
+      "payload": [
+        "chapter_plan_id",
+        "chapter_no",
+        "must_change",
+        "scene_specs"
+      ],
+      "sync": true,
+      "delivery": "sync"
+    },
+    {
+      "name": "SceneSpecReady",
+      "producer": "M-06",
+      "consumers": [
+        "M-07",
+        "M-08"
+      ],
+      "payload": [
+        "scene_id",
+        "chapter_no",
+        "pov",
+        "cast",
+        "visible_facts"
+      ],
+      "sync": true,
+      "delivery": "sync"
+    },
+    {
+      "name": "ChapterBlocked",
+      "producer": "M-06",
+      "consumers": [
+        "M-16",
+        "M-11"
+      ],
+      "payload": [
+        "chapter_no",
+        "reason",
+        "diagnosis"
+      ],
+      "sync": true,
+      "delivery": "sync"
+    },
+    {
+      "name": "ReplanRequested",
+      "producer": "M-06",
+      "consumers": [
+        "M-03"
+      ],
+      "payload": [
+        "work_id",
+        "from_chapter",
+        "reason"
+      ],
+      "sync": true,
+      "delivery": "sync"
+    },
+    {
+      "name": "ContextAssembled",
+      "producer": "M-07",
+      "consumers": [
+        "M-08",
+        "M-17"
+      ],
+      "payload": [
+        "scene_id",
+        "context_ref",
+        "forbidden_leaks",
+        "budget_used"
+      ],
+      "sync": true,
+      "delivery": "sync"
+    },
+    {
+      "name": "DraftProduced",
+      "producer": "M-08",
+      "consumers": [
+        "M-09",
+        "M-10"
+      ],
+      "payload": [
+        "scene_id",
+        "draft_ref",
+        "model_id",
+        "prompt_version"
+      ],
+      "sync": true,
+      "delivery": "sync"
+    },
+    {
+      "name": "ModelCallFailed",
+      "producer": "M-08",
+      "consumers": [
+        "M-11",
+        "M-17"
+      ],
+      "payload": [
+        "scene_id",
+        "error",
+        "retryable"
+      ],
+      "sync": true,
+      "delivery": "sync"
+    },
+    {
+      "name": "ValidationPassed",
+      "producer": "M-09",
+      "consumers": [
+        "M-10",
+        "M-11"
+      ],
+      "payload": [
+        "scene_id",
+        "extracted_events_ref"
+      ],
+      "sync": true,
+      "delivery": "sync"
+    },
+    {
+      "name": "ValidationFailed",
+      "producer": "M-09",
+      "consumers": [
+        "M-11"
+      ],
+      "payload": [
+        "scene_id",
+        "violations"
+      ],
+      "sync": true,
+      "delivery": "sync"
+    },
+    {
+      "name": "EventProposed",
+      "producer": "M-09",
+      "consumers": [
+        "M-04"
+      ],
+      "payload": [
+        "event_draft",
+        "source_span",
+        "confidence"
+      ],
+      "sync": true,
+      "delivery": "sync"
+    },
+    {
+      "name": "EventCommitted",
+      "producer": "M-04",
+      "consumers": [
+        "M-05",
+        "M-12",
+        "M-13",
+        "M-15",
+        "M-07"
+      ],
+      "payload": [
+        "event_id",
+        "sequence",
+        "effects",
+        "witnesses"
+      ],
+      "sync": true,
+      "delivery": "sync"
+    },
+    {
+      "name": "CanonConflict",
+      "producer": "M-04",
+      "consumers": [
+        "M-09",
+        "M-11",
+        "M-16"
+      ],
+      "payload": [
+        "proposed",
+        "conflicting",
+        "reason"
+      ],
+      "sync": true,
+      "delivery": "sync"
+    },
+    {
+      "name": "CanonRevised",
+      "producer": "M-04",
+      "consumers": [
+        "M-05",
+        "M-12",
+        "M-15",
+        "M-07"
+      ],
+      "payload": [
+        "revision_id",
+        "targets",
+        "affected_chapters"
+      ],
+      "sync": false,
+      "delivery": "async"
+    },
+    {
+      "name": "BeliefUpdated",
+      "producer": "M-05",
+      "consumers": [
+        "M-07",
+        "M-12"
+      ],
+      "payload": [
+        "char_id",
+        "belief_id",
+        "source_event"
+      ],
+      "sync": true,
+      "delivery": "sync"
+    },
+    {
+      "name": "OOCSignal",
+      "producer": "M-05",
+      "consumers": [
+        "M-10",
+        "M-11",
+        "M-16"
+      ],
+      "payload": [
+        "char_id",
+        "action",
+        "conflict_with"
+      ],
+      "sync": true,
+      "delivery": "sync"
+    },
+    {
+      "name": "EvalCompleted",
+      "producer": "M-10",
+      "consumers": [
+        "M-11",
+        "M-13",
+        "M-14",
+        "M-16"
+      ],
+      "payload": [
+        "eval_id",
+        "target",
+        "gate_result",
+        "confidence"
+      ],
+      "sync": false,
+      "delivery": "async"
+    },
+    {
+      "name": "EvalLowConfidence",
+      "producer": "M-10",
+      "consumers": [
+        "M-11",
+        "M-16"
+      ],
+      "payload": [
+        "eval_id",
+        "confidence",
+        "disagreement"
+      ],
+      "sync": true,
+      "delivery": "sync"
+    },
+    {
+      "name": "GateFailed",
+      "producer": "M-10",
+      "consumers": [
+        "M-11"
+      ],
+      "payload": [
+        "eval_id",
+        "hard_violations",
+        "scores"
+      ],
+      "sync": true,
+      "delivery": "sync"
+    },
+    {
+      "name": "RepairRequested",
+      "producer": "M-11",
+      "consumers": [
+        "M-08",
+        "M-06"
+      ],
+      "payload": [
+        "target",
+        "failure_signature",
+        "round",
+        "instructions"
+      ],
+      "sync": true,
+      "delivery": "sync"
+    },
+    {
+      "name": "RepairSucceeded",
+      "producer": "M-11",
+      "consumers": [
+        "M-10",
+        "M-16"
+      ],
+      "payload": [
+        "target",
+        "round",
+        "new_draft_ref"
+      ],
+      "sync": true,
+      "delivery": "sync"
+    },
+    {
+      "name": "RepairExhausted",
+      "producer": "M-11",
+      "consumers": [
+        "M-06",
+        "M-13",
+        "M-16"
+      ],
+      "payload": [
+        "target",
+        "rounds",
+        "best_draft_ref",
+        "unresolved"
+      ],
+      "sync": true,
+      "delivery": "sync"
+    },
+    {
+      "name": "AuthorEscalation",
+      "producer": "M-11",
+      "consumers": [
+        "M-16"
+      ],
+      "payload": [
+        "target",
+        "reason",
+        "options"
+      ],
+      "sync": true,
+      "delivery": "sync"
+    },
+    {
+      "name": "DriveDecayed",
+      "producer": "M-12",
+      "consumers": [
+        "M-03",
+        "M-06"
+      ],
+      "payload": [
+        "drive_id",
+        "signal",
+        "evidence"
+      ],
+      "sync": false,
+      "delivery": "async"
+    },
+    {
+      "name": "PromiseOverdue",
+      "producer": "M-12",
+      "consumers": [
+        "M-03",
+        "M-06",
+        "M-16"
+      ],
+      "payload": [
+        "promise_id",
+        "window",
+        "overdue_by"
+      ],
+      "sync": false,
+      "delivery": "async"
+    },
+    {
+      "name": "DriveRenewed",
+      "producer": "M-12",
+      "consumers": [
+        "M-03",
+        "M-06"
+      ],
+      "payload": [
+        "new_drive_id",
+        "from_drive_id",
+        "source_assets"
+      ],
+      "sync": true,
+      "delivery": "sync"
+    },
+    {
+      "name": "ReaderStateUpdated",
+      "producer": "M-12",
+      "consumers": [
+        "M-06",
+        "M-10"
+      ],
+      "payload": [
+        "work_id",
+        "chapter",
+        "known_facts"
+      ],
+      "sync": false,
+      "delivery": "broadcast"
+    },
+    {
+      "name": "AssetPublished",
+      "producer": "M-15",
+      "consumers": [
+        "M-12",
+        "M-13",
+        "M-10"
+      ],
+      "payload": [
+        "asset_id",
+        "chapter",
+        "source_refs"
+      ],
+      "sync": false,
+      "delivery": "async"
+    },
+    {
+      "name": "DerivativeGenerated",
+      "producer": "M-15",
+      "consumers": [
+        "M-16"
+      ],
+      "payload": [
+        "asset_id",
+        "type",
+        "source_ref"
+      ],
+      "sync": false,
+      "delivery": "async"
+    },
+    {
+      "name": "CaseRecorded",
+      "producer": "M-13",
+      "consumers": [
+        "M-14"
+      ],
+      "payload": [
+        "case_id",
+        "outcome",
+        "usage_rule"
+      ],
+      "sync": false,
+      "delivery": "async"
+    },
+    {
+      "name": "CaseQuarantined",
+      "producer": "M-13",
+      "consumers": [
+        "M-14",
+        "M-16"
+      ],
+      "payload": [
+        "case_id",
+        "reason"
+      ],
+      "sync": false,
+      "delivery": "async"
+    },
+    {
+      "name": "TrialCompleted",
+      "producer": "M-14",
+      "consumers": [
+        "M-16"
+      ],
+      "payload": [
+        "trial_id",
+        "verdict",
+        "stats"
+      ],
+      "sync": false,
+      "delivery": "async"
+    },
+    {
+      "name": "PolicyPromoted",
+      "producer": "M-14",
+      "consumers": [
+        "M-01",
+        "M-02",
+        "M-03",
+        "M-06",
+        "M-07",
+        "M-08",
+        "M-09",
+        "M-10",
+        "M-11",
+        "M-16",
+        "M-17"
+      ],
+      "payload": [
+        "policy_id",
+        "scope",
+        "changed_slots",
+        "rollback_to"
+      ],
+      "sync": false,
+      "delivery": "broadcast"
+    },
+    {
+      "name": "PolicyRolledBack",
+      "producer": "M-14",
+      "consumers": [
+        "M-01",
+        "M-02",
+        "M-03",
+        "M-06",
+        "M-07",
+        "M-08",
+        "M-09",
+        "M-10",
+        "M-11",
+        "M-15",
+        "M-16",
+        "M-17"
+      ],
+      "payload": [
+        "policy_id",
+        "rollback_to",
+        "reason"
+      ],
+      "sync": false,
+      "delivery": "broadcast"
+    },
+    {
+      "name": "HypothesisDeprecated",
+      "producer": "M-14",
+      "consumers": [
+        "M-03",
+        "M-07",
+        "M-16"
+      ],
+      "payload": [
+        "hyp_id",
+        "trigger",
+        "evidence"
+      ],
+      "sync": false,
+      "delivery": "broadcast"
+    },
+    {
+      "name": "ModelVersionChanged",
+      "producer": "M-17",
+      "consumers": [
+        "M-14",
+        "M-10"
+      ],
+      "payload": [
+        "model_id",
+        "old_version",
+        "new_version"
+      ],
+      "sync": true,
+      "delivery": "broadcast"
+    },
+    {
+      "name": "BudgetWarning",
+      "producer": "M-17",
+      "consumers": [
+        "M-06",
+        "M-08",
+        "M-11",
+        "M-16"
+      ],
+      "payload": [
+        "task_ref",
+        "used_ratio",
+        "action"
+      ],
+      "sync": true,
+      "delivery": "broadcast"
+    },
+    {
+      "name": "AuthorizationDenied",
+      "producer": "M-18",
+      "consumers": [
+        "M-16",
+        "M-15",
+        "M-17"
+      ],
+      "payload": [
+        "operation",
+        "reason",
+        "policy_ref"
+      ],
+      "sync": true,
+      "delivery": "broadcast"
+    },
+    {
+      "name": "ConsentChanged",
+      "producer": "M-18",
+      "consumers": [
+        "M-07",
+        "M-13",
+        "M-14",
+        "M-15",
+        "M-16",
+        "M-17"
+      ],
+      "payload": [
+        "author_id",
+        "field",
+        "value"
+      ],
+      "sync": true,
+      "delivery": "broadcast"
+    },
+    {
+      "name": "CharacterChanged",
+      "producer": "M-05",
+      "consumers": [
+        "M-03",
+        "M-06",
+        "M-07",
+        "M-10"
+      ],
+      "payload": [
+        "char_id",
+        "changed_fields",
+        "change_reason",
+        "version"
+      ],
+      "sync": false,
+      "delivery": "broadcast",
+      "notes": "v1.1 登记：角色档案/价值/关系显著变化；关系边变化可同事件携带。"
+    },
+    {
+      "name": "ComplianceFlag",
+      "producer": "M-18",
+      "consumers": [
+        "M-15",
+        "M-16"
+      ],
+      "payload": [
+        "target_ref",
+        "flag_type",
+        "severity",
+        "rule_ref"
+      ],
+      "sync": true,
+      "delivery": "event",
+      "notes": "v1.1 登记：合规风险标记；不阻断读取，阻断发布/导出需配 AuthorizationDenied。"
+    },
+    {
+      "name": "DriveRenewalProposed",
+      "producer": "M-03",
+      "consumers": [
+        "M-12"
+      ],
+      "payload": [
+        "proposal_id",
+        "from_drive_id",
+        "candidate_drive",
+        "source_assets",
+        "confidence"
+      ],
+      "sync": true,
+      "delivery": "command-like-event",
+      "notes": "v1.1 新增：M-03 只提案，不写 D-09；M-12 校验并持久化后发布 DriveRenewed。"
+    },
+    {
+      "name": "GatePassed",
+      "producer": "M-10",
+      "consumers": [
+        "M-11"
+      ],
+      "payload": [
+        "eval_id",
+        "target_ref",
+        "gate_result",
+        "hard_rule_report_ref"
+      ],
+      "sync": true,
+      "delivery": "event",
+      "notes": "v1.1 新增：评价闸门通过信号；M-11 据此发 CommitCanon 命令给 M-04。"
+    },
+    {
+      "name": "BranchMerged",
+      "producer": "M-04",
+      "consumers": [
+        "M-03",
+        "M-05",
+        "M-06",
+        "M-07",
+        "M-12",
+        "M-15",
+        "M-16"
+      ],
+      "payload": [
+        "merge_id",
+        "work_id",
+        "source_branch_id",
+        "target_branch_id",
+        "target_head_seq",
+        "applied_event_ids",
+        "source_head_seq",
+        "canon_seq",
+        "schema_version"
+      ],
+      "notes": "分支合并成功；目标分支原子追加合并事件并推进 canon_seq。分支局部 sequence 不直接复用。"
+    },
+    {
+      "name": "BranchMergeFailed",
+      "producer": "M-04",
+      "consumers": [
+        "M-06",
+        "M-11",
+        "M-16"
+      ],
+      "payload": [
+        "merge_id",
+        "work_id",
+        "source_branch_id",
+        "target_branch_id",
+        "target_head_seq",
+        "conflict_ids",
+        "blocking_count",
+        "reason",
+        "schema_version"
+      ],
+      "notes": "合并因冲突或校验失败原子失败；目标分支 canon_seq 不变。"
+    }
+  ],
+  "state_machines": {
+    "PolicyVersion": {
+      "states": [
+        "proposed",
+        "provisional",
+        "shadow",
+        "canary",
+        "active",
+        "deprecated",
+        "rolled_back",
+        "rejected"
+      ],
+      "transitions": [
+        {
+          "from": "proposed",
+          "to": "provisional",
+          "guard": "schema_valid AND evidence_present"
+        },
+        {
+          "from": "provisional",
+          "to": "shadow",
+          "guard": "trial_design_registered"
+        },
+        {
+          "from": "shadow",
+          "to": "canary",
+          "guard": "trial_support AND guardrails_passed AND scope_ok"
+        },
+        {
+          "from": "canary",
+          "to": "active",
+          "guard": "canary_window_passed AND no_guardrail_breach"
+        },
+        {
+          "from": "active",
+          "to": "rolled_back",
+          "guard": "safety_event OR guardrail_breach OR human_override OR human_anchor_divergence"
+        },
+        {
+          "from": "active",
+          "to": "deprecated",
+          "guard": "no_benefit OR negative_effect AFTER review"
+        },
+        {
+          "from": "shadow",
+          "to": "rejected",
+          "guard": "trial_reject OR prereq_missing"
+        }
+      ],
+      "no_skip": [
+        "proposed->active",
+        "provisional->active"
+      ]
+    },
+    "MechanismHypothesis": {
+      "states": [
+        "provisional",
+        "shadow",
+        "active",
+        "deprecated"
+      ],
+      "transitions": [
+        {
+          "from": "provisional",
+          "to": "shadow",
+          "guard": "trial_started"
+        },
+        {
+          "from": "shadow",
+          "to": "active",
+          "guard": "trial_support AND prereq_fields_satisfied AND scope_match"
+        },
+        {
+          "from": "active",
+          "to": "deprecated",
+          "guard": "failed_trial OR quality_regression OR similarity_breach OR contamination OR prereq_missing"
+        }
+      ]
+    },
+    "Promise": {
+      "states": [
+        "open",
+        "partially_paid",
+        "paid",
+        "expired",
+        "abandoned"
+      ],
+      "transitions": [
+        {
+          "from": "open",
+          "to": "partially_paid",
+          "guard": "payoff_event_partial"
+        },
+        {
+          "from": "open",
+          "to": "paid",
+          "guard": "payoff_condition_met AND fairness_checked"
+        },
+        {
+          "from": "partially_paid",
+          "to": "paid",
+          "guard": "remaining_payoff_met"
+        },
+        {
+          "from": "open",
+          "to": "expired",
+          "guard": "chapter > window_upper AND not paid"
+        },
+        {
+          "from": "open",
+          "to": "abandoned",
+          "guard": "explicit_decision_record"
+        }
+      ]
+    },
+    "Chapter": {
+      "states": [
+        "planned",
+        "drafting",
+        "needs_repair",
+        "blocked",
+        "done"
+      ],
+      "transitions": [
+        {
+          "from": "planned",
+          "to": "drafting",
+          "guard": "context_assembled"
+        },
+        {
+          "from": "drafting",
+          "to": "needs_repair",
+          "guard": "validation_failed OR gate_failed"
+        },
+        {
+          "from": "needs_repair",
+          "to": "drafting",
+          "guard": "repair_round <= TH-REPAIR-001"
+        },
+        {
+          "from": "needs_repair",
+          "to": "blocked",
+          "guard": "repair_exhausted OR same_signature_repeat >= TH-REPAIR-002"
+        },
+        {
+          "from": "blocked",
+          "to": "planned",
+          "guard": "author_replan_decision_recorded"
+        },
+        {
+          "from": "drafting",
+          "to": "done",
+          "guard": "validation_passed AND gate_passed AND canonized"
+        }
+      ],
+      "note_v1_1": "补齐 blocked->planned（作者决定重规划）；canonized 必须经 CommitCanon 命令。"
+    },
+    "Belief": {
+      "states": [
+        "active",
+        "doubted",
+        "replaced"
+      ],
+      "transitions": [
+        {
+          "from": "active",
+          "to": "doubted",
+          "guard": "counter_evidence_event"
+        },
+        {
+          "from": "doubted",
+          "to": "replaced",
+          "guard": "high_confidence_new_evidence OR witnessed_contradiction"
+        },
+        {
+          "from": "doubted",
+          "to": "active",
+          "guard": "new_supporting_evidence"
+        }
+      ]
+    },
+    "Task": {
+      "states": [
+        "queued",
+        "running",
+        "retrying",
+        "succeeded",
+        "failed",
+        "dead_letter",
+        "paused_billing_unknown",
+        "archived"
+      ],
+      "transitions": [
+        {
+          "from": "queued",
+          "to": "running",
+          "guard": "worker_claimed"
+        },
+        {
+          "from": "running",
+          "to": "retrying",
+          "guard": "retryable_error AND attempts < max_attempts AND billing_state != unknown"
+        },
+        {
+          "from": "running",
+          "to": "paused_billing_unknown",
+          "guard": "timeout_or_disconnect AND billing_state == unknown"
+        },
+        {
+          "from": "paused_billing_unknown",
+          "to": "queued",
+          "guard": "reconciliation_released AND ReplayJob_command_accepted"
+        },
+        {
+          "from": "paused_billing_unknown",
+          "to": "running",
+          "guard": "reconciliation_settled AND author_accepts_new_reservation AND worker_claimed"
+        },
+        {
+          "from": "paused_billing_unknown",
+          "to": "archived",
+          "guard": "author_or_operator_discard"
+        },
+        {
+          "from": "retrying",
+          "to": "running",
+          "guard": "backoff_elapsed AND worker_claimed"
+        },
+        {
+          "from": "retrying",
+          "to": "failed",
+          "guard": "attempts >= max_attempts OR non_retryable_error"
+        },
+        {
+          "from": "running",
+          "to": "succeeded",
+          "guard": "result_valid"
+        },
+        {
+          "from": "running",
+          "to": "failed",
+          "guard": "non_retryable_error OR attempts >= max_attempts"
+        },
+        {
+          "from": "failed",
+          "to": "dead_letter",
+          "guard": "no_manual_retry"
+        },
+        {
+          "from": "dead_letter",
+          "to": "queued",
+          "guard": "ReplayJob_command_accepted AND from_checkpoint_valid"
+        },
+        {
+          "from": "dead_letter",
+          "to": "archived",
+          "guard": "author_or_operator_discard"
+        },
+        {
+          "from": "failed",
+          "to": "queued",
+          "guard": "ReplayJob_command_accepted AND from_checkpoint_valid"
+        }
+      ],
+      "note_v1_1": "补齐 retrying->running/failed、failed/dead_letter->queued（授权重放）、dead_letter->archived、paused_billing_unknown（计费未知暂停与对账后处置）。"
+    },
+    "MergeRecord": {
+      "states": [
+        "attempted",
+        "conflict",
+        "resolved_pending_apply",
+        "merged",
+        "failed",
+        "abandoned"
+      ],
+      "transitions": [
+        {
+          "from": "attempted",
+          "to": "merged",
+          "guard": "no_blocking_conflict AND expected_sequences_match"
+        },
+        {
+          "from": "attempted",
+          "to": "conflict",
+          "guard": "blocking_conflicts_found"
+        },
+        {
+          "from": "attempted",
+          "to": "failed",
+          "guard": "base_or_schema_incompatible OR authorization_denied"
+        },
+        {
+          "from": "conflict",
+          "to": "resolved_pending_apply",
+          "guard": "all_blocking_conflicts_resolved"
+        },
+        {
+          "from": "resolved_pending_apply",
+          "to": "merged",
+          "guard": "apply_merge_command_committed_atomically"
+        },
+        {
+          "from": "resolved_pending_apply",
+          "to": "conflict",
+          "guard": "target_head_changed_since_attempt"
+        },
+        {
+          "from": "conflict",
+          "to": "abandoned",
+          "guard": "author_discard_decision_recorded"
+        },
+        {
+          "from": "attempted",
+          "to": "abandoned",
+          "guard": "author_cancel"
+        }
+      ],
+      "no_skip": [
+        "attempted->merged when blocking_conflicts_found",
+        "conflict->merged without resolved_pending_apply"
+      ],
+      "note": "BranchMergeFailed/ BranchMerged 与 D-41 状态同事务；失败原子性。"
+    },
+    "BillingReservation": {
+      "states": [
+        "reserved",
+        "settled",
+        "unknown",
+        "released"
+      ],
+      "transitions": [
+        {
+          "from": "reserved",
+          "to": "settled",
+          "guard": "provider_confirmed_charge AND settled_cost_rmb_recorded"
+        },
+        {
+          "from": "reserved",
+          "to": "released",
+          "guard": "request_not_sent OR provider_confirmed_no_charge"
+        },
+        {
+          "from": "reserved",
+          "to": "unknown",
+          "guard": "timeout_or_disconnect AND provider_confirmation_absent"
+        },
+        {
+          "from": "unknown",
+          "to": "settled",
+          "guard": "reconciliation_confirms_charge"
+        },
+        {
+          "from": "unknown",
+          "to": "released",
+          "guard": "reconciliation_confirms_no_charge"
+        }
+      ],
+      "forbidden_transitions": [
+        {
+          "from": "unknown",
+          "to": "reserved",
+          "reason": "同一 reservation_id 永不重新预留/自动重试"
+        },
+        {
+          "from": "settled",
+          "to": "unknown",
+          "reason": "已确认结算不得回退为未知"
+        },
+        {
+          "from": "released",
+          "to": "settled",
+          "reason": "已确认未计费不得再记账；如确认误释放需新建对账调整记录"
+        }
+      ],
+      "note": "unknown 期间任务 paused_billing_unknown，挂账金额=reserved_cost_rmb；只有 released 才可由 ReplayJob 重放，settled 需新建 reservation。"
+    }
+  },
+  "thresholds": [
+    {
+      "id": "TH-PLAN-001",
+      "meaning": "top1/top2 utility gap below which both paths are kept",
+      "value": 0.08,
+      "status": "C_initial",
+      "owner": "M-14",
+      "gate_effect": "provisional_gate_until_calibrated",
+      "calibration_experiment": "E4 报告/人工锚点抽检后复核"
+    },
+    {
+      "id": "TH-EVAL-001",
+      "meaning": "confidence below which no hard selection / more sampling",
+      "value": 0.6,
+      "status": "C_initial",
+      "owner": "M-14",
+      "gate_effect": "provisional_gate_until_calibrated",
+      "calibration_experiment": "E4 报告/人工锚点抽检后复核"
+    },
+    {
+      "id": "TH-REPAIR-001",
+      "meaning": "max automatic repair rounds per chapter",
+      "value": 2,
+      "status": "C_initial",
+      "owner": "M-14",
+      "gate_effect": "provisional_gate_until_calibrated",
+      "calibration_experiment": "E4 报告/人工锚点抽检后复核"
+    },
+    {
+      "id": "TH-REPAIR-002",
+      "meaning": "same failure signature repeats triggering escalation",
+      "value": 2,
+      "status": "C_initial",
+      "owner": "M-14",
+      "gate_effect": "provisional_gate_until_calibrated",
+      "calibration_experiment": "E4 报告/人工锚点抽检后复核"
+    },
+    {
+      "id": "TH-PROMISE-001",
+      "meaning": "promise overdue rule",
+      "value": "now > expected_payoff_window.upper",
+      "status": "rule",
+      "owner": "M-14",
+      "gate_effect": "hard_rule",
+      "calibration_experiment": "不适用（状态机规则）"
+    },
+    {
+      "id": "TH-LEARN-001",
+      "meaning": "min independent chapters for L1 mechanism evidence",
+      "value": 3,
+      "status": "C_initial",
+      "owner": "M-14",
+      "gate_effect": "provisional_gate_until_calibrated",
+      "calibration_experiment": "E4 报告/人工锚点抽检后复核"
+    },
+    {
+      "id": "TH-LEARN-002",
+      "meaning": "min independent books for L2 promotion",
+      "value": 2,
+      "status": "C_initial",
+      "owner": "M-14",
+      "gate_effect": "provisional_gate_until_calibrated",
+      "calibration_experiment": "E4 报告/人工锚点抽检后复核"
+    },
+    {
+      "id": "TH-LEARN-003",
+      "meaning": "min independent books/authors for L3 promotion",
+      "value": "5 books / 3 authors",
+      "status": "C_initial",
+      "owner": "M-14",
+      "gate_effect": "provisional_gate_until_calibrated",
+      "calibration_experiment": "E4 报告/人工锚点抽检后复核"
+    },
+    {
+      "id": "TH-LEARN-004",
+      "meaning": "min readers/items per arm for proportion metric (p0=.5, delta=.15, alpha=.05, power=.8)",
+      "value": 175,
+      "status": "C_estimate_power_analysis_required",
+      "owner": "M-14",
+      "gate_effect": "provisional_gate_until_calibrated",
+      "calibration_experiment": "功效分析所需样本量；上线前复核"
+    },
+    {
+      "id": "TH-LEARN-005",
+      "meaning": "independent replications before platform active",
+      "value": 2,
+      "status": "C_initial",
+      "owner": "M-14",
+      "gate_effect": "provisional_gate_until_calibrated",
+      "calibration_experiment": "E4 报告/人工锚点抽检后复核"
+    },
+    {
+      "id": "TH-LEARN-006",
+      "meaning": "max mechanism cards injected per chapter",
+      "value": 2,
+      "status": "C_initial",
+      "owner": "M-14",
+      "gate_effect": "provisional_gate_until_calibrated",
+      "calibration_experiment": "E4 报告/人工锚点抽检后复核"
+    },
+    {
+      "id": "TH-BUDGET-001",
+      "meaning": "chapter budget ratio triggering degradation",
+      "value": 0.8,
+      "status": "C_initial",
+      "owner": "M-17",
+      "gate_effect": "provisional_gate_until_calibrated",
+      "calibration_experiment": "E4 报告/人工锚点抽检后复核"
+    },
+    {
+      "id": "TH-BUDGET-002",
+      "meaning": "chapter cost ratio over budget forcing degradation and flag",
+      "value": 1.3,
+      "status": "C_initial",
+      "owner": "M-17",
+      "gate_effect": "provisional_gate_until_calibrated",
+      "calibration_experiment": "E4 报告/人工锚点抽检后复核"
+    },
+    {
+      "id": "TH-JUDGE-001",
+      "meaning": "human-anchor vs judge divergence alert threshold",
+      "value": null,
+      "status": "D_uncalibrated",
+      "owner": "M-14",
+      "gate_effect": "advisory_only_until_calibrated",
+      "calibration_experiment": "E2/E4 或人工锚点标定；未标定前不得作为正典化硬门"
+    },
+    {
+      "id": "TH-DIVERSITY-001",
+      "meaning": "homogeneity/diversity alert threshold",
+      "value": null,
+      "status": "D_uncalibrated",
+      "owner": "M-14",
+      "gate_effect": "advisory_only_until_calibrated",
+      "calibration_experiment": "E2/E4 或人工锚点标定；未标定前不得作为正典化硬门"
+    },
+    {
+      "id": "TH-CANON-001",
+      "meaning": "minimum state delta per scene/chapter",
+      "value": null,
+      "status": "D_uncalibrated",
+      "owner": "M-06",
+      "gate_effect": "advisory_only_until_calibrated",
+      "calibration_experiment": "E2/E4 或人工锚点标定；未标定前不得作为正典化硬门"
+    },
+    {
+      "id": "TH-DRIVE-001",
+      "meaning": "drive half-life placeholder per drive type; calibrate in E2",
+      "value": null,
+      "status": "D_uncalibrated",
+      "owner": "M-14",
+      "gate_effect": "advisory_only_until_calibrated",
+      "calibration_experiment": "E2/E4 或人工锚点标定；未标定前不得作为正典化硬门"
+    }
+  ],
+  "commands": [
+    {
+      "name": "WorkbenchCommand",
+      "issuer": "M-16",
+      "handlers": [
+        "M-01",
+        "M-03",
+        "M-04",
+        "M-06",
+        "M-11",
+        "M-12",
+        "M-14",
+        "M-15",
+        "M-17"
+      ],
+      "sync": true,
+      "single_target": true,
+      "payload": [
+        "command_id",
+        "command_type",
+        "target_module",
+        "work_id",
+        "branch_id",
+        "base_version",
+        "authorization_version",
+        "payload"
+      ],
+      "idempotency": "command_id；同一 command_id 重放返回首次结果",
+      "notes": "命令联合类型；每个实例只能绑定一个 target_module，由 M-16 路由。不是领域事件，不得广播。"
+    },
+    {
+      "name": "CommitCanon",
+      "issuer": "M-11",
+      "handlers": [
+        "M-04"
+      ],
+      "sync": true,
+      "single_target": true,
+      "payload": [
+        "command_id",
+        "draft_id",
+        "scene_id",
+        "gate_eval_id",
+        "event_proposals_ref",
+        "expected_sequence",
+        "idempotency_key"
+      ],
+      "idempotency": "command_id / draft_id；expected_sequence 不匹配则拒绝并返回 CanonConflict",
+      "notes": "正典化的唯一入口：必须同时具备 ValidationPassed + GatePassed + 人工/作者豁免（如适用）。"
+    },
+    {
+      "name": "ChangeConsent",
+      "issuer": "M-16",
+      "handlers": [
+        "M-18"
+      ],
+      "sync": true,
+      "single_target": true,
+      "payload": [
+        "command_id",
+        "author_id",
+        "work_id",
+        "scope",
+        "value",
+        "expected_version",
+        "reason"
+      ],
+      "idempotency": "command_id；author_id+authorization_version CAS，旧版本迟到写入拒绝",
+      "notes": "M-16 只发起变更；生效记录与 ConsentChanged 由 M-18 发布。"
+    },
+    {
+      "name": "ReplayJob",
+      "issuer": "M-16",
+      "handlers": [
+        "M-17"
+      ],
+      "sync": true,
+      "single_target": true,
+      "payload": [
+        "command_id",
+        "job_id",
+        "from_checkpoint",
+        "reason",
+        "authorization_version"
+      ],
+      "idempotency": "command_id + job_id + attempt；仅允许 failed/dead_letter 状态重放",
+      "notes": "作业重放命令；billing_state=unknown 的调用不得通过本命令盲重放。"
+    },
+    {
+      "name": "CreateBranch",
+      "issuer": "M-16",
+      "handlers": [
+        "M-04"
+      ],
+      "sync": true,
+      "single_target": true,
+      "payload": [
+        "command_id",
+        "work_id",
+        "name",
+        "from_branch_id",
+        "fork_canon_seq",
+        "authorization_version",
+        "idempotency_key"
+      ],
+      "idempotency": "command_id + (work_id, name)；同一 fork_canon_seq 重放返回既有 branch_id",
+      "notes": "创建分支，仅 M-04 写 D-40；fork_canon_seq 必须等于 from_branch 当前 head_canon_seq。"
+    },
+    {
+      "name": "MergeBranch",
+      "issuer": "M-16",
+      "handlers": [
+        "M-04"
+      ],
+      "sync": true,
+      "single_target": true,
+      "payload": [
+        "command_id",
+        "merge_id",
+        "source_branch_id",
+        "target_branch_id",
+        "expected_source_seq",
+        "expected_target_seq",
+        "resolution_ids",
+        "authorization_version"
+      ],
+      "idempotency": "command_id + merge_id + (expected_source_seq, expected_target_seq)；重复返回首次结果",
+      "notes": "原子合并：有 blocking 冲突则整单失败并写 D-41=conflict 发 BranchMergeFailed；全部裁决完成后再发一次携带 resolution_ids 的 MergeBranch 应用。"
+    },
+    {
+      "name": "ResolveMergeConflict",
+      "issuer": "M-16",
+      "handlers": [
+        "M-04"
+      ],
+      "sync": true,
+      "single_target": true,
+      "payload": [
+        "command_id",
+        "merge_id",
+        "conflict_id",
+        "action",
+        "author_edit_ref",
+        "expected_merge_version",
+        "authorization_version"
+      ],
+      "idempotency": "command_id + merge_id + conflict_id + expected_merge_version",
+      "notes": "只记录裁决与生成候选补丁；不改写历史事件，不直接推进目标分支。"
+    }
+  ],
+  "internal_signals": [
+    {
+      "name": "JobQueued",
+      "owner": "M-17",
+      "scope": "runtime",
+      "payload": [
+        "job_id",
+        "task_type",
+        "idempotency_key",
+        "priority"
+      ]
+    },
+    {
+      "name": "JobStarted",
+      "owner": "M-17",
+      "scope": "runtime",
+      "payload": [
+        "job_id",
+        "attempt",
+        "lease_expires_at"
+      ]
+    },
+    {
+      "name": "JobSucceeded",
+      "owner": "M-17",
+      "scope": "runtime",
+      "payload": [
+        "job_id",
+        "attempt",
+        "result_ref",
+        "cost_row_ids"
+      ]
+    },
+    {
+      "name": "JobFailed",
+      "owner": "M-17",
+      "scope": "runtime",
+      "payload": [
+        "job_id",
+        "attempt",
+        "error_class",
+        "retryable",
+        "checkpoint",
+        "billing_state"
+      ]
+    },
+    {
+      "name": "JobDeadLettered",
+      "owner": "M-17",
+      "scope": "runtime",
+      "payload": [
+        "job_id",
+        "attempt",
+        "reason",
+        "dead_letter_id"
+      ]
+    },
+    {
+      "name": "AssetRejected",
+      "owner": "M-15",
+      "scope": "module_audit",
+      "payload": [
+        "asset_id",
+        "source_ref",
+        "reason"
+      ]
+    },
+    {
+      "name": "AuthorOverride",
+      "owner": "M-16",
+      "scope": "module_audit",
+      "payload": [
+        "decision_record_id",
+        "author_id",
+        "target_ref",
+        "override_type"
+      ]
+    }
+  ],
+  "event_envelope": {
+    "required_fields": [
+      "event_id",
+      "event_type",
+      "schema_version",
+      "occurred_at",
+      "producer",
+      "work_id",
+      "branch_id",
+      "causation_id",
+      "correlation_id",
+      "actor",
+      "authorization_version",
+      "payload"
+    ],
+    "payload_optional_fields": [
+      "base_canon_seq",
+      "policy_version",
+      "idempotency_key"
+    ],
+    "idempotency": "event_id 全局唯一；消费者维护 processed_messages(message_id PRIMARY KEY, consumer, processed_at)",
+    "ordering": "同一 work_id+branch_id 内按 canon_seq 保序；跨分支不保证全序",
+    "versioning": "新增可选字段不升主版本；删除/改义字段升 schema_version 并提供迁移"
+  },
+  "consumer_failure_policy": {
+    "delivery": "at-least-once；重复投递由消费者按 event_id 去重；副作用与 processed_messages 同事务提交",
+    "retry": "消费者处理失败重试 3 次（指数退避），仍失败进入 dead_letter 并告警；不得静默丢弃",
+    "critical_path_events": [
+      "ValidationPassed",
+      "ValidationFailed",
+      "GatePassed",
+      "GateFailed",
+      "CommitCanon",
+      "EventCommitted",
+      "BeliefUpdated",
+      "ConsentChanged"
+    ],
+    "fail_closed": "关键路径事件处理失败必须阻断下游（不推进章节状态/不正典化/不发布），非关键通知可降级为工作台稍后刷新",
+    "poison_message": "同一 event_id 连续失败 3 次 → 隔离到 dead_letter，保留原始 payload 与审计，人工/作者决定重放或丢弃",
+    "ordering": "同一 work_id+branch_id 的关联事件通过 correlation_id 串联；乱序到达时若依赖版本未满足则暂存等待，超时告警"
+  },
+  "job_replay_policy": {
+    "delivery_semantics": "at-least-once；消费者按 message_id / idempotency_key 去重；副作用与已处理消息表同事务提交",
+    "idempotency_key": "{work_id}:{branch_id}:{scene_id}:{task_type}:{base_canon_seq}:{policy_version}:{attempt_group}",
+    "retry": {
+      "max_attempts_default": 3,
+      "backoff": "指数退避 2s/8s/30s + 抖动",
+      "retryable_error_classes": [
+        "timeout_before_send",
+        "rate_limited",
+        "5xx",
+        "lease_expired"
+      ],
+      "non_retryable_error_classes": [
+        "validation_error",
+        "authorization_denied",
+        "quota_exceeded",
+        "billing_state_unknown"
+      ]
+    },
+    "billing_unknown_rule": "调用已发出但超时/连接中断且供应商未确认未计费时，billing_state=unknown；禁止自动重试同一计费请求，转对账队列，由 reconciliation 结果决定 released 或 settled；该期间任务进入 paused_billing_unknown，不消耗额外重试次数。",
+    "replay_rules": [
+      "JobFailed 仅在 retryable=true 且 attempts<max_attempts 时由 M-17 自动转 retrying",
+      "failed / dead_letter 只能通过 ReplayJob 命令重放，必须指定 from_checkpoint",
+      "重放生成新的 attempt，但沿用同一 attempt_group 幂等键；已产生副作用的步骤不得重复生效",
+      "重放前若 billing_state=unknown，必须等待对账完成或经作者确认改用独立新请求",
+      "已成功（succeeded）的作业不得重放；需要重做时创建新的 job_id 与 attempt_group"
+    ],
+    "cost_accounting": "一个 reservation_id 对应一次逻辑调用意图；其下每次 attempt 各写一行 D-36（attempt_no 区分）。状态 reserved -> settled/unknown/released。汇总按 reservation_id 取有效计费：同一组内只累加 settled/unknown 的有效行（released 的失败尝试不重复计费；若先 unknown 后 settled，以对账后的最终行为准，绝不既计 unknown 又计 settled）。"
+  },
+  "canonization_protocol": {
+    "single_entry_command": "CommitCanon",
+    "issuer": "M-11",
+    "handler": "M-04",
+    "preconditions": [
+      "validation_id 对应 ValidationPassed 且绑定同一 draft_id 与 base_canon_seq",
+      "gate_eval_id 对应 GatePassed 且 gate_policy_version 与任务钉住版本一致",
+      "若触发 author_override，则 D-24 decision_record 存在且 actor=author",
+      "authorization_version 与任务创建时一致（或任务无需授权）",
+      "expected_sequence == 当前分支 head_canon_seq（CAS）"
+    ],
+    "staging": "M-09 的 EventProposed 只进入 M-04 的 staging 表（pending_event_bundle），不写正典；ValidationFailed/无 GatePassed 的 bundle 永不提交。",
+    "atomic_tx": [
+      "INSERT canonical events (EV-*) with sequence = expected_sequence+1..n",
+      "UPDATE branch head_canon_seq = expected_sequence + n (CAS)",
+      "INSERT snapshot pointer (D-21) when snapshot interval reached",
+      "INSERT revision record (D-38) when revision mode",
+      "INSERT outbox (EventCommitted / CanonRevised etc.)",
+      "INSERT processed_messages (command_id) for idempotency"
+    ],
+    "concurrent_edit_rule": "作者改稿走 WorkbenchCommand(M-16→M-04) 生成 D-38/新版本事件并推进 canon_seq；任何绑定旧 base_canon_seq 的在途任务在返回与提交时均判 stale_candidate/policy_stale，只能作为候选只读保留，需按新序列重新装配。",
+    "idempotency": "CommitCanon.command_id 唯一；重复返回首次提交回执，不追加事件；同 draft 新命令但旧 expected_sequence 被 CAS 拒绝为 CanonConflict。"
+  },
+  "consent_enforcement": {
+    "publisher": "M-18",
+    "record_object": "D-39",
+    "command": "ChangeConsent",
+    "subscribers": [
+      "M-07",
+      "M-13",
+      "M-14",
+      "M-15",
+      "M-16",
+      "M-17"
+    ],
+    "stages": [
+      {
+        "stage": "T0_change_accepted",
+        "target": "p95 <= 1s (设计目标，未测)",
+        "rule": "M-18 CAS 递增 authorization_version；写 D-39；同事务出箱 ConsentChanged；返回新版本后任何新跨范围请求即拒绝"
+      },
+      {
+        "stage": "new_operation",
+        "target": "立即（0 容忍）",
+        "rule": "所有跨作品检索、学习任务创建、导出、市场信号接入在受理时读取最新 D-39；缺失/不可用/false 一律 AuthorizationDenied"
+      },
+      {
+        "stage": "queued_task_before_call",
+        "target": "每次外部调用前复核",
+        "rule": "M-17 在执行前检查任务 authorization_version 与最新 D-39 版本；不匹配且撤销覆盖所需 scope → 标记 authorization_stale，不发出调用"
+      },
+      {
+        "stage": "inflight_result_before_commit",
+        "target": "提交前硬检查",
+        "rule": "已发出请求的结果不得写正典/案例库/导出；M-13/M-14/M-15/M-07 在写入前复核版本，不通过则丢弃并审计 discarded_by_auth"
+      },
+      {
+        "stage": "derived_cache_cleanup",
+        "target": "设计目标 p95 <= 15min，24h 内完成（未测）",
+        "rule": "RM-01/RM-02 跨作品条目失效；M-13 跨书案例隔离；清理任务优先 P0，可重试，失败告警"
+      },
+      {
+        "stage": "backup_and_audit/",
+        "target": "不可即时删除",
+        "rule": "备份/审计日志按最短保留期与访问控制；撤权后不再用于检索/学习/导出，到期随备份轮转清除"
+      }
+    ],
+    "fail_closed_matrix": [
+      {
+        "condition": "D-39 无记录",
+        "cross_work_or_learning_or_export": "deny",
+        "single_book_local_creation": "allow"
+      },
+      {
+        "condition": "M-18/授权表不可用",
+        "cross_work_or_learning_or_export": "deny",
+        "single_book_local_creation": "allow_if_local_tx_available"
+      },
+      {
+        "condition": "ConsentChanged 广播延迟",
+        "cross_work_or_learning_or_export": "deny_on_direct_D39_check",
+        "single_book_local_creation": "allow"
+      },
+      {
+        "condition": "旧授权命令迟到（expected_version 落后）",
+        "cross_work_or_learning_or_export": "deny_CAS_conflict",
+        "single_book_local_creation": "allow"
+      }
+    ],
+    "scope_rules": "撤销 author_learning/platform_learning/derivative_export/cross_work_retrieval/market_signal_ingest 或 all；单书正文创作与发布不因跨作品授权撤销而停止。"
+  },
+  "budget_policy": {
+    "object": "D-43",
+    "owner": "M-17",
+    "formula_ref": "架构终审/03_成本与容量复算.md",
+    "baseline_definition": "B = 固定参数预期机器成本（k=2,J=2,S=5,期望修复轮次=p1+p2,检索缓存命中q,提示缓存token占比h,期望重试1+r），按调用时价格快照钉住",
+    "reservation": "每次调用前按 max_cost_upper_bound = (input_tokens*p_in_nocache + max_output_tokens*p_out)*price_factor 预留；若 reserved + upper_bound > hard_cap_cost_rmb 则不发送并进入降级/升级",
+    "hard_cap_ratio": 1.3,
+    "warn_ratio": 0.8,
+    "degradation_order": [
+      "80%：候选数 k 2→1（仅作用于未开始起草的场景）",
+      "80%+：关闭可选上下文增强、重排、多路径风格试探等投机调用；保留检索缓存复用",
+      "80%+：仅当首评审置信度>=TH-EVAL-001 且无硬规则违规时跳过第二评审",
+      "90%：自动修复轮次上限由 2 降为 1；不跳过必需抽取/校验/闸门",
+      "100%：停止一切可选模型调用；仅完成已起草内容的必需抽取/校验/闸门，不足则停下升级作者",
+      "130%（TH-BUDGET-002）：阻断任何新付费调用，章标 budget_blocked，升级作者；不自动重试 unknown"
+    ],
+    "never_cut": [
+      "授权与撤权检查",
+      "可见性/POV 过滤",
+      "抽取",
+      "硬一致性校验",
+      "闸门判定",
+      "正典 CAS",
+      "预算预留与账本",
+      "审计"
+    ],
+    "hallucination_guard": "降级改变候选数/评审冗余，不改变正典事实；降级标记写入成本账与工作台，作者可见。"
+  },
+  "merge_contract": {
+    "objects": [
+      "D-40",
+      "D-41"
+    ],
+    "commands": [
+      "CreateBranch",
+      "MergeBranch",
+      "ResolveMergeConflict"
+    ],
+    "events": [
+      "BranchMerged",
+      "BranchMergeFailed"
+    ],
+    "conflict_types": [
+      "fact_value",
+      "character_knowledge",
+      "timeline_order",
+      "promise_state",
+      "resource_state",
+      "event_id_dup",
+      "policy_version",
+      "schema_version"
+    ],
+    "atomicity": "所有 blocking 冲突未解决或任一校验失败：目标分支 canon_seq 不变、无部分事件写入、仅写 D-41 与 BranchMergeFailed。",
+    "conflict_examples": {
+      "fact_value": "同一关系边自 base 后被双方改成不同值",
+      "character_knowledge": "分支使人物在已发布章节之前知情 → 会向前泄漏",
+      "timeline_order": "同一故事时间同一场景出现两种互斥走向",
+      "promise_state": "承诺状态机终态冲突（paid vs expired）",
+      "resource_state": "同一资源余额/归属不一致",
+      "event_id_dup": "合并引入重复 event_id",
+      "policy_version": "分支产出绑定的策略版本已回滚",
+      "schema_version": "分支 schema 版本不兼容且无迁移"
+    },
+    "author_resolution": "作者对每个 blocking 冲突选 accept_source/keep_target/author_edit；系统只记录裁决并在后续 MergeBranch 中把通过的变更写成目标分支新事件。"
+  },
+  "event_freeze_manifest": {
+    "frozen_for_ph1": [
+      "AssetPublished",
+      "AuthorChoiceRequired",
+      "AuthorConstraintUpdated",
+      "AuthorEscalation",
+      "AuthorizationDenied",
+      "BeliefUpdated",
+      "BranchMergeFailed",
+      "BranchMerged",
+      "BudgetWarning",
+      "CanonConflict",
+      "CanonRevised",
+      "CaseQuarantined",
+      "CaseRecorded",
+      "ChapterBlocked",
+      "ChapterPlanned",
+      "CharacterChanged",
+      "ComplianceFlag",
+      "ConsentChanged",
+      "ContextAssembled",
+      "DerivativeGenerated",
+      "DraftProduced",
+      "DriveDecayed",
+      "DriveRenewalProposed",
+      "DriveRenewed",
+      "EvalCompleted",
+      "EvalLowConfidence",
+      "EventCommitted",
+      "EventProposed",
+      "GateFailed",
+      "GatePassed",
+      "HypothesisDeprecated",
+      "IntentNormalized",
+      "ModelCallFailed",
+      "ModelVersionChanged",
+      "OOCSignal",
+      "PolicyPromoted",
+      "PolicyRolledBack",
+      "PromiseOverdue",
+      "ReaderStateUpdated",
+      "RepairExhausted",
+      "RepairRequested",
+      "RepairSucceeded",
+      "ReplanRequested",
+      "SceneSpecReady",
+      "StoryPackageReady",
+      "TrialCompleted",
+      "ValidationFailed",
+      "ValidationPassed",
+      "ValueConflict",
+      "ValueProfileReady"
+    ],
+    "count": 50,
+    "change_note": "v1.1 48 事件全部保留 + BranchMerged/BranchMergeFailed；09 §4 的 24 项核心清单由本清单取代，冻结前需 ADR 签收。"
+  },
+  "broadcast_handlers": {
+    "note": "每条广播边必须显式声明处理语义；不得静默 no-op。notify_workbench 仅用于 M-16 工作台通知。",
+    "allowed_modes": [
+      "invalidate_cache",
+      "invalidate_index",
+      "refresh_projection",
+      "recompute_policy",
+      "revalidate_policy_cache",
+      "notify_workbench",
+      "audit_guard",
+      "freeze_dependent_work"
+    ],
+    "critical_events": [
+      "ConsentChanged",
+      "PolicyPromoted",
+      "PolicyRolledBack",
+      "CharacterChanged",
+      "AuthorConstraintUpdated",
+      "ModelVersionChanged",
+      "CaseQuarantined",
+      "ComplianceFlag",
+      "AuthorizationDenied"
+    ],
+    "handlers": [
+      {
+        "event": "AssetPublished",
+        "subscriber": "M-10",
+        "handler_mode": "invalidate_cache"
+      },
+      {
+        "event": "AuthorConstraintUpdated",
+        "subscriber": "M-02",
+        "handler_mode": "invalidate_cache"
+      },
+      {
+        "event": "AuthorConstraintUpdated",
+        "subscriber": "M-03",
+        "handler_mode": "invalidate_cache"
+      },
+      {
+        "event": "AuthorConstraintUpdated",
+        "subscriber": "M-06",
+        "handler_mode": "invalidate_cache"
+      },
+      {
+        "event": "AuthorConstraintUpdated",
+        "subscriber": "M-18",
+        "handler_mode": "invalidate_cache"
+      },
+      {
+        "event": "AuthorizationDenied",
+        "subscriber": "M-15",
+        "handler_mode": "audit_guard"
+      },
+      {
+        "event": "AuthorizationDenied",
+        "subscriber": "M-16",
+        "handler_mode": "notify_workbench"
+      },
+      {
+        "event": "AuthorizationDenied",
+        "subscriber": "M-17",
+        "handler_mode": "audit_guard"
+      },
+      {
+        "event": "BeliefUpdated",
+        "subscriber": "M-12",
+        "handler_mode": "invalidate_cache"
+      },
+      {
+        "event": "BudgetWarning",
+        "subscriber": "M-06",
+        "handler_mode": "freeze_dependent_work"
+      },
+      {
+        "event": "BudgetWarning",
+        "subscriber": "M-08",
+        "handler_mode": "freeze_dependent_work"
+      },
+      {
+        "event": "BudgetWarning",
+        "subscriber": "M-11",
+        "handler_mode": "freeze_dependent_work"
+      },
+      {
+        "event": "BudgetWarning",
+        "subscriber": "M-16",
+        "handler_mode": "notify_workbench"
+      },
+      {
+        "event": "CanonConflict",
+        "subscriber": "M-09",
+        "handler_mode": "invalidate_cache"
+      },
+      {
+        "event": "CanonConflict",
+        "subscriber": "M-11",
+        "handler_mode": "invalidate_cache"
+      },
+      {
+        "event": "CanonConflict",
+        "subscriber": "M-16",
+        "handler_mode": "notify_workbench"
+      },
+      {
+        "event": "CaseQuarantined",
+        "subscriber": "M-16",
+        "handler_mode": "notify_workbench"
+      },
+      {
+        "event": "ChapterBlocked",
+        "subscriber": "M-11",
+        "handler_mode": "invalidate_cache"
+      },
+      {
+        "event": "ChapterBlocked",
+        "subscriber": "M-16",
+        "handler_mode": "notify_workbench"
+      },
+      {
+        "event": "ChapterPlanned",
+        "subscriber": "M-11",
+        "handler_mode": "invalidate_cache"
+      },
+      {
+        "event": "ChapterPlanned",
+        "subscriber": "M-16",
+        "handler_mode": "notify_workbench"
+      },
+      {
+        "event": "CharacterChanged",
+        "subscriber": "M-03",
+        "handler_mode": "invalidate_cache"
+      },
+      {
+        "event": "CharacterChanged",
+        "subscriber": "M-06",
+        "handler_mode": "invalidate_cache"
+      },
+      {
+        "event": "CharacterChanged",
+        "subscriber": "M-10",
+        "handler_mode": "invalidate_cache"
+      },
+      {
+        "event": "ComplianceFlag",
+        "subscriber": "M-15",
+        "handler_mode": "audit_guard"
+      },
+      {
+        "event": "ComplianceFlag",
+        "subscriber": "M-16",
+        "handler_mode": "notify_workbench"
+      },
+      {
+        "event": "ConsentChanged",
+        "subscriber": "M-16",
+        "handler_mode": "notify_workbench"
+      },
+      {
+        "event": "ConsentChanged",
+        "subscriber": "M-17",
+        "handler_mode": "audit_guard"
+      },
+      {
+        "event": "ContextAssembled",
+        "subscriber": "M-17",
+        "handler_mode": "invalidate_cache"
+      },
+      {
+        "event": "DerivativeGenerated",
+        "subscriber": "M-16",
+        "handler_mode": "notify_workbench"
+      },
+      {
+        "event": "DriveRenewed",
+        "subscriber": "M-03",
+        "handler_mode": "invalidate_cache"
+      },
+      {
+        "event": "EvalCompleted",
+        "subscriber": "M-11",
+        "handler_mode": "invalidate_cache"
+      },
+      {
+        "event": "EvalCompleted",
+        "subscriber": "M-16",
+        "handler_mode": "notify_workbench"
+      },
+      {
+        "event": "EvalLowConfidence",
+        "subscriber": "M-16",
+        "handler_mode": "notify_workbench"
+      },
+      {
+        "event": "EventCommitted",
+        "subscriber": "M-07",
+        "handler_mode": "invalidate_index"
+      },
+      {
+        "event": "EventCommitted",
+        "subscriber": "M-13",
+        "handler_mode": "invalidate_index"
+      },
+      {
+        "event": "HypothesisDeprecated",
+        "subscriber": "M-03",
+        "handler_mode": "revalidate_policy_cache"
+      },
+      {
+        "event": "HypothesisDeprecated",
+        "subscriber": "M-07",
+        "handler_mode": "revalidate_policy_cache"
+      },
+      {
+        "event": "HypothesisDeprecated",
+        "subscriber": "M-16",
+        "handler_mode": "notify_workbench"
+      },
+      {
+        "event": "ModelCallFailed",
+        "subscriber": "M-17",
+        "handler_mode": "invalidate_cache"
+      },
+      {
+        "event": "ModelVersionChanged",
+        "subscriber": "M-10",
+        "handler_mode": "revalidate_policy_cache"
+      },
+      {
+        "event": "OOCSignal",
+        "subscriber": "M-10",
+        "handler_mode": "invalidate_cache"
+      },
+      {
+        "event": "OOCSignal",
+        "subscriber": "M-11",
+        "handler_mode": "invalidate_cache"
+      },
+      {
+        "event": "OOCSignal",
+        "subscriber": "M-16",
+        "handler_mode": "notify_workbench"
+      },
+      {
+        "event": "PolicyPromoted",
+        "subscriber": "M-01",
+        "handler_mode": "revalidate_policy_cache"
+      },
+      {
+        "event": "PolicyPromoted",
+        "subscriber": "M-02",
+        "handler_mode": "revalidate_policy_cache"
+      },
+      {
+        "event": "PolicyPromoted",
+        "subscriber": "M-03",
+        "handler_mode": "revalidate_policy_cache"
+      },
+      {
+        "event": "PolicyPromoted",
+        "subscriber": "M-06",
+        "handler_mode": "revalidate_policy_cache"
+      },
+      {
+        "event": "PolicyPromoted",
+        "subscriber": "M-07",
+        "handler_mode": "revalidate_policy_cache"
+      },
+      {
+        "event": "PolicyPromoted",
+        "subscriber": "M-08",
+        "handler_mode": "revalidate_policy_cache"
+      },
+      {
+        "event": "PolicyPromoted",
+        "subscriber": "M-09",
+        "handler_mode": "revalidate_policy_cache"
+      },
+      {
+        "event": "PolicyPromoted",
+        "subscriber": "M-10",
+        "handler_mode": "revalidate_policy_cache"
+      },
+      {
+        "event": "PolicyPromoted",
+        "subscriber": "M-11",
+        "handler_mode": "revalidate_policy_cache"
+      },
+      {
+        "event": "PolicyPromoted",
+        "subscriber": "M-16",
+        "handler_mode": "notify_workbench"
+      },
+      {
+        "event": "PolicyPromoted",
+        "subscriber": "M-17",
+        "handler_mode": "revalidate_policy_cache"
+      },
+      {
+        "event": "PolicyRolledBack",
+        "subscriber": "M-01",
+        "handler_mode": "revalidate_policy_cache"
+      },
+      {
+        "event": "PolicyRolledBack",
+        "subscriber": "M-02",
+        "handler_mode": "revalidate_policy_cache"
+      },
+      {
+        "event": "PolicyRolledBack",
+        "subscriber": "M-03",
+        "handler_mode": "revalidate_policy_cache"
+      },
+      {
+        "event": "PolicyRolledBack",
+        "subscriber": "M-06",
+        "handler_mode": "revalidate_policy_cache"
+      },
+      {
+        "event": "PolicyRolledBack",
+        "subscriber": "M-07",
+        "handler_mode": "revalidate_policy_cache"
+      },
+      {
+        "event": "PolicyRolledBack",
+        "subscriber": "M-08",
+        "handler_mode": "revalidate_policy_cache"
+      },
+      {
+        "event": "PolicyRolledBack",
+        "subscriber": "M-09",
+        "handler_mode": "revalidate_policy_cache"
+      },
+      {
+        "event": "PolicyRolledBack",
+        "subscriber": "M-10",
+        "handler_mode": "revalidate_policy_cache"
+      },
+      {
+        "event": "PolicyRolledBack",
+        "subscriber": "M-11",
+        "handler_mode": "revalidate_policy_cache"
+      },
+      {
+        "event": "PolicyRolledBack",
+        "subscriber": "M-15",
+        "handler_mode": "revalidate_policy_cache"
+      },
+      {
+        "event": "PolicyRolledBack",
+        "subscriber": "M-16",
+        "handler_mode": "notify_workbench"
+      },
+      {
+        "event": "PolicyRolledBack",
+        "subscriber": "M-17",
+        "handler_mode": "revalidate_policy_cache"
+      },
+      {
+        "event": "PromiseOverdue",
+        "subscriber": "M-16",
+        "handler_mode": "notify_workbench"
+      },
+      {
+        "event": "ReaderStateUpdated",
+        "subscriber": "M-06",
+        "handler_mode": "invalidate_cache"
+      },
+      {
+        "event": "ReaderStateUpdated",
+        "subscriber": "M-10",
+        "handler_mode": "invalidate_cache"
+      },
+      {
+        "event": "RepairExhausted",
+        "subscriber": "M-16",
+        "handler_mode": "notify_workbench"
+      },
+      {
+        "event": "RepairRequested",
+        "subscriber": "M-06",
+        "handler_mode": "invalidate_cache"
+      },
+      {
+        "event": "RepairSucceeded",
+        "subscriber": "M-16",
+        "handler_mode": "notify_workbench"
+      },
+      {
+        "event": "StoryPackageReady",
+        "subscriber": "M-16",
+        "handler_mode": "notify_workbench"
+      },
+      {
+        "event": "TrialCompleted",
+        "subscriber": "M-16",
+        "handler_mode": "notify_workbench"
+      },
+      {
+        "event": "ValueConflict",
+        "subscriber": "M-16",
+        "handler_mode": "notify_workbench"
+      }
+    ]
+  }
+}

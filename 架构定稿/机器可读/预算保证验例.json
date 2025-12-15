@@ -1,0 +1,115 @@
+{
+  "meta": {
+    "id": "budget-examples-v1",
+    "note": "输入与期望由人工写定；actual 在 预算保证验算结果.json"
+  },
+  "examples": [
+    {
+      "id": "EX-1",
+      "title": "零缓存+最大输出下的预留超过 A2 的 1.3B 硬上限",
+      "inputs": {
+        "B_cny": 1.4016,
+        "hard_cap_cny": 1.822,
+        "retry_rate": 0.06,
+        "base_path_calls": 34.3,
+        "max_output_v1": "A2 表输出值",
+        "max_output_v2": "2×A2 表输出值"
+      },
+      "expected": {
+        "v1_reservation_cny": 2.0151,
+        "v1_exceeds_cap": true,
+        "v2_reservation_cny": 2.6668,
+        "v2_exceeds_cap": true
+      }
+    },
+    {
+      "id": "EX-2",
+      "title": "并发：剩余额度 0.02，两个并发 judge 调用各预留 0.01425",
+      "inputs": {
+        "cap_remaining_cny": 0.02,
+        "judge_input_tokens": 8000,
+        "judge_max_output_tokens": 500,
+        "judge_price": "cheap 1.5/4.5 元每百万",
+        "concurrent_calls": 2,
+        "per_call_reservation_formula": "8000*1.5/1e6 + 500*4.5/1e6",
+        "ledger_mode_atomic": true
+      },
+      "expected": {
+        "per_call_reservation_cny": 0.01425,
+        "atomic_accepted": 1,
+        "atomic_blocked": 1,
+        "atomic_reserved_cny": 0.01425,
+        "non_atomic_reserved_cny": 0.0285,
+        "non_atomic_overshoot_cny": 0.0085
+      }
+    },
+    {
+      "id": "EX-3",
+      "title": "提示缓存失效：按 h=60% 预留 0.0846，实际零缓存 0.117（一次起草）",
+      "inputs": {
+        "draft_input_tokens": 12000,
+        "draft_max_output_tokens": 2500,
+        "assumed_h": 0.6,
+        "actual_cache_hit": 0.0,
+        "strong_price": "6/1.5/18 元每百万",
+        "draft_calls_per_chapter": 10
+      },
+      "expected": {
+        "reserve_if_assume_cache_cny": 0.0846,
+        "reserve_zero_cache_cny": 0.117,
+        "shortfall_if_cached_assumption_cny": 0.0324,
+        "shortfall_10_drafts_cny": 0.324
+      }
+    },
+    {
+      "id": "EX-4",
+      "title": "超时 unknown：预留合计 1.80≤1.822，但两笔结算各超预留 0.018",
+      "inputs": {
+        "hard_cap_cny": 1.822,
+        "total_reservations_cny": 1.8,
+        "unknown_calls": 2,
+        "settle_excess_each_cny": 0.018,
+        "why_exceeds_reservation": "供应商实际计费输出/隐藏 reasoning token 超预留上限或价格变更（假设）"
+      },
+      "expected": {
+        "reserved_within_cap": true,
+        "settled_if_within_reservation_cny": 1.8,
+        "settled_if_exceeds_reservation_cny": 1.836,
+        "settlement_overhang_cny": 0.036,
+        "settled_exceeds_cap_cny": 0.014
+      }
+    },
+    {
+      "id": "EX-5",
+      "title": "超额对账：账本、发票与处置",
+      "inputs": {
+        "hard_cap_cny": 1.822,
+        "reserved_cny": 1.8,
+        "settled_cny": 1.836,
+        "period": "2026-12"
+      },
+      "expected": {
+        "settlement_overhang_cny": 0.036,
+        "invoice_over_cap_cny": 0.014,
+        "action": "book_settlement_overhang_and_ops_review_no_new_call"
+      }
+    },
+    {
+      "id": "EX-6",
+      "title": "若坚持“零缓存+最大输出预留且预计路径可完成”，硬上限需重定标",
+      "inputs": {
+        "B_cny": 1.4016,
+        "current_hard_cap_ratio": 1.3,
+        "current_hard_cap_cny": 1.822,
+        "v1_reservation_cny": 2.0151,
+        "v2_reservation_cny": 2.6668
+      },
+      "expected": {
+        "current_cap_covers_v1": false,
+        "min_ratio_for_v1": 1.438,
+        "current_cap_covers_v2": false,
+        "min_ratio_for_v2": 1.903
+      }
+    }
+  ]
+}

@@ -1,0 +1,120 @@
+{
+  "from_version": "1.1.0",
+  "to_version": "2.0.0",
+  "date": "2026-07-10",
+  "principles": [
+    "只做加法，不删除 v1.0/v1.1 任何对象、事件、模块、命令、内部信号",
+    "90 条基线裁定映射原样保留",
+    "所有新增都有风险条目或协议来源"
+  ],
+  "retained": {
+    "modules": 18,
+    "objects_v11": 39,
+    "events_v11": 48,
+    "commands_v11": 4,
+    "internal_signals_v11": 7,
+    "baseline_90_mapping": "前期架构裁定映射表（90/90，分类不变）"
+  },
+  "added_objects": [
+    {
+      "id": "D-40",
+      "name": "Branch",
+      "owner": "M-04",
+      "reason": "R-06 分支元数据"
+    },
+    {
+      "id": "D-41",
+      "name": "MergeRecord",
+      "owner": "M-04",
+      "reason": "R-06 合并冲突契约"
+    },
+    {
+      "id": "D-42",
+      "name": "ReadModelRegistration",
+      "owner": "M-07",
+      "reason": "R-07 读模型注册"
+    },
+    {
+      "id": "D-43",
+      "name": "BudgetBaseline",
+      "owner": "M-17",
+      "reason": "R-13 预算基线"
+    }
+  ],
+  "updated_objects": [
+    {
+      "id": "D-39",
+      "change": "required/fields 正式化；新增 schemas.D-39 JSON Schema 草案 2020-12；migration up/down/verification",
+      "reason": "R-01"
+    },
+    {
+      "id": "D-36",
+      "change": "billing_state/reservation_id/attempt_no/job_id/reserved_cost_rmb/settled_cost_rmb/reconcile_* 字段与不变量",
+      "reason": "R-05"
+    }
+  ],
+  "added_events": [
+    {
+      "name": "BranchMerged",
+      "producer": "M-04",
+      "reason": "R-06"
+    },
+    {
+      "name": "BranchMergeFailed",
+      "producer": "M-04",
+      "reason": "R-06"
+    }
+  ],
+  "added_commands": [
+    {
+      "name": "CreateBranch",
+      "issuer": "M-16",
+      "handler": "M-04",
+      "reason": "R-06"
+    },
+    {
+      "name": "MergeBranch",
+      "issuer": "M-16",
+      "handler": "M-04",
+      "reason": "R-06"
+    },
+    {
+      "name": "ResolveMergeConflict",
+      "issuer": "M-16",
+      "handler": "M-04",
+      "reason": "R-06"
+    }
+  ],
+  "added_state_machines": [
+    "MergeRecord",
+    "BillingReservation"
+  ],
+  "updated_protocols": [
+    "canonization_protocol",
+    "consent_enforcement",
+    "budget_policy",
+    "merge_contract",
+    "read_models(D-42 registry)",
+    "broadcast_handlers",
+    "event_freeze_manifest",
+    "deployment",
+    "interaction_permissions"
+  ],
+  "updated_thresholds": "17 项全部补 gate_effect 与 calibration_experiment；数值未改",
+  "module_contract_changes": [
+    "M-04 owns +D-40,D-41；commands_handled +CreateBranch/MergeBranch/ResolveMergeConflict",
+    "M-07 owns +D-42；broadcast_subscriptions +EventCommitted（读模型索引新鲜度）",
+    "M-17 owns +D-43",
+    "M-16 commands_issued +CreateBranch/MergeBranch/ResolveMergeConflict",
+    "BranchMerged 主消费：M-03/M-05/M-06/M-07/M-12/M-15/M-16；BranchMergeFailed 主消费：M-06/M-11/M-16"
+  ],
+  "final_counts": {
+    "modules": 18,
+    "objects": 43,
+    "events": 50,
+    "commands": 7,
+    "internal_signals": 7,
+    "read_models": 4,
+    "thresholds": 17
+  }
+}

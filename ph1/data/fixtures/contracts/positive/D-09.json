@@ -1,0 +1,29 @@
+{
+  "drive_id": "DRV-001",
+  "type": "resource_race",
+  "statement": "陈启明必须在三十天内卖掉八百元青鸟洗化货并还清本息",
+  "stakes": {
+    "win": "留下柜台并赚到第一笔本钱",
+    "lose": "押金没收，回仓库搬货抵债"
+  },
+  "clock": {
+    "kind": "deadline",
+    "due": "1991-04-10",
+    "visible_to_reader": true
+  },
+  "linked_characters": [
+    "CH-001",
+    "CH-002"
+  ],
+  "linked_promises": [
+    "PRM-001"
+  ],
+  "intensity": 0.82,
+  "credibility": 0.8,
+  "freshness": 0.9,
+  "last_escalated_chapter": 3,
+  "expiry_policy": "resolve_or_transform_before_deadline",
+  "status": "active",
+  "origin_event": "EV-0042",
+  "schema_version": "1.0"
+}

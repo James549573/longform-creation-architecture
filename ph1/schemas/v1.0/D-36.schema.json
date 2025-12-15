@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://story-engine.local/schemas/v1.0/D-36.CostLedger.schema.json",
+  "title": "CostLedger",
+  "description": "PH1 core contract schema v1.0 for D-36.CostLedger CostLedger.",
+  "type": "object",
+  "required": [
+    "ledger_id",
+    "trace_id",
+    "task_ref",
+    "module_id",
+    "model_id",
+    "tokens_in",
+    "tokens_out",
+    "cost_rmb",
+    "timestamp",
+    "schema_version"
+  ],
+  "properties": {
+    "ledger_id": {
+      "type": "string"
+    },
+    "trace_id": {
+      "type": "string"
+    },
+    "task_ref": {
+      "type": "string"
+    },
+    "module_id": {
+      "type": "string",
+      "pattern": "^M-\\d+$"
+    },
+    "model_id": {
+      "type": "string"
+    },
+    "model_version": {
+      "type": "string"
+    },
+    "prompt_version": {
+      "type": "string"
+    },
+    "policy_version": {
+      "type": "string"
+    },
+    "tokens_in": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "tokens_out": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "cached": {
+      "type": "boolean"
+    },
+    "cost_rmb": {
+      "type": "number",
+      "minimum": 0
+    },
+    "timestamp": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(Z|[+-]\\d{2}:\\d{2})?$"
+    },
+    "schema_version": {
+      "const": "1.0"
+    }
+  },
+  "additionalProperties": false
+}

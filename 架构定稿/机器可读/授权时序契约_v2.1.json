@@ -1,0 +1,196 @@
+{
+  "meta": {
+    "id": "consent-temporal-contract-v2.1",
+    "version": "2.1",
+    "date": "2026-07-10",
+    "object": "D-39 ConsentRecord",
+    "owner": "M-18",
+    "evidence_grade": "[设计]+[静态核查]",
+    "supersedes": [
+      "架构终审/机器可读/数据契约_v2.0.json -> objects.D-39.invariants[3]（只读最新版本的单一判定）",
+      "架构终审/机器可读/数据契约_v2.0.json -> schemas.D-39（缺少 scope/work_id 条件约束）",
+      "架构终审/机器可读/事件契约_v2.0.json -> events[ConsentChanged].payload（缺版本/scope/work_id/生效时间）"
+    ]
+  },
+  "governed_purposes": [
+    {
+      "purpose": "author_learning",
+      "work_addressable": false,
+      "default": "deny"
+    },
+    {
+      "purpose": "platform_learning",
+      "work_addressable": false,
+      "default": "deny"
+    },
+    {
+      "purpose": "cross_work_retrieval",
+      "work_addressable": false,
+      "default": "deny"
+    },
+    {
+      "purpose": "market_signal_ingest",
+      "work_addressable": false,
+      "default": "deny"
+    },
+    {
+      "purpose": "derivative_export",
+      "work_addressable": true,
+      "default": "deny"
+    }
+  ],
+  "not_governed": {
+    "purpose": "local_writing",
+    "rule": "单书本地正文创作/审阅不依赖跨作品用途授权；不因跨用途授权缺失或服务不可用而阻断（前提：本地事务可用）"
+  },
+  "scope_model": {
+    "all": {
+      "work_id": "must_be_null",
+      "covers": "全部 5 个受治理用途与全部作品"
+    },
+    "author_level_only": [
+      "author_learning",
+      "platform_learning",
+      "cross_work_retrieval",
+      "market_signal_ingest"
+    ],
+    "work_addressable": [
+      "derivative_export"
+    ],
+    "derivative_export_work_id_null": "作者级默认值，作用于该作者全部作品",
+    "derivative_export_work_id_value": "仅覆盖该 work_id 的作品级取值，不影响其他作品",
+    "default_when_no_applicable_row": "deny"
+  },
+  "sequence_model": {
+    "sequence_name": "authorization_version",
+    "scope": "per author_id, global across all purposes and works",
+    "first_version": 1,
+    "increment": "每个被接受的 ChangeConsent 恰好 +1；版本 1..n 连续、唯一、无分叉",
+    "tie_break": "不存在同版本并列；版本严格全序",
+    "ordering": "权限判定只按 authorization_version 顺序，不按 recorded_at 排序、不按事件到达顺序"
+  },
+  "write_protocol": {
+    "command": "ChangeConsent (issuer M-16, single handler M-18)",
+    "steps": [
+      "1. M-18 以 command_id 查幂等回执：同 command_id 同 payload 直接返回首次回执（idempotent_replay），不新增行/版本/事件；同 command_id 不同 payload 返回 idempotency_mismatch",
+      "2. 读取该作者当前 head（最大连续版本，初始 0）；校验 expected_version == head，否则 version_conflict，不写任何行",
+      "3. version=expected_version+1；previous_version=expected_version==0?null:expected_version；M-18 生成 id、trace_id；created_by=M-18",
+      "4. recorded_at 取 M-18 单写者时钟且不得早于上一版本 recorded_at；effective_from <= recorded_at；新记录 schema_version=2.1；撤销立即生效（effective_from=recorded_at）",
+      "5. 先做 JSON Schema 结构校验，再做时序规则校验（previous_version=version-1、连续、时间、scope/work 约束）；任一失败则整条命令拒绝，不产生 D-39 行、不产生 ConsentChanged",
+      "6. 单事务写入 D-39 行 + 幂等回执 + outbox(ConsentChanged) + processed_messages；唯一约束 (author_id, authorization_version) 兜底",
+      "7. 回执返回 {author_id, authorization_version, scope, work_id, value, effective_from, recorded_at, source_command_id}"
+    ],
+    "concurrency": "同一作者并发 ChangeConsent：单写者+唯一约束+expected_version CAS，至多一个成功；其余 version_conflict，须重新读取 head 后用新 command_id 重试，不得复用旧 command_id 改 payload"
+  },
+  "projection": {
+    "name": "ConsentProjection(author_id)",
+    "inputs": "按 authorization_version 升序的全部 D-39 行",
+    "integrity_check": "校验版本 1..n 连续、previous_version 链一致、无重复版本/分叉、每行 schema 合法、effective_from<=recorded_at、recorded_at 不回退；任一失败 => fail_closed_store_integrity",
+    "fold_rule": [
+      "对查询 (purpose, work_id) 收集适用行：r.scope == purpose 或 r.scope == 'all'；且 r.work_id 为 null 或 (purpose == 'derivative_export' 且 r.work_id == work_id)",
+      "在适用行中取 authorization_version 最大者的 value；不存在适用行 => deny(no_applicable_grant)；作者无任何行 => deny(no_record)",
+      "purpose == 'derivative_export' 且查询 work_id 为 null（作者级默认查询）时，仅 r.work_id 为 null 的行适用；作品级覆盖不反向污染默认值",
+      "all=true 对所有用途/作品给 true；all=false 对所有用途/作品给 false"
+    ],
+    "revoke_all_priority": [
+      "version=v 的 scope=all,value=false 行覆盖所有用途与所有作品，使任何 version<=v 的授权行失效",
+      "全局撤销只能被严格大于 v 的新版本显式覆盖；同版本或更旧版本不存在并列/翻盘",
+      "严格晚于 v 的单用途/单作品授权只恢复该用途（或该作品），其余用途继续拒绝；显式 scope=all,value=true（版本>v）才整体恢复"
+    ],
+    "regrant": [
+      "允许重新授权；必须由新的 ChangeConsent（新 command_id）携带 expected_version=当前 head 发起，生成 version=head+1 的追加行",
+      "不得 UPDATE/DELETE 旧行；不得通过重放旧授权命令恢复权限（旧 command_id 重放只返回原回执，不产生新版本）",
+      "全局撤销后的单项恢复必须显式写出 scope 与 value=true；未点名的用途保持撤销"
+    ],
+    "effective_time": [
+      "每条记录在 commit 时生效：effective_from <= recorded_at；撤销要求 effective_from = recorded_at（立即生效），历史回填或迟到授权不得设置未来/晚于 recorded_at 的 effective_from",
+      "判定只看版本顺序；单调时钟约束 recorded_at 不回退（否则 temporal:recorded_at_regression）"
+    ],
+    "fail_closed": [
+      "D-39 无记录 => 受治理用途 deny(no_record)",
+      "M-18/授权表不可用、超时、缓存不可用 => 受治理用途 deny(fail_closed_*)",
+      "投影检测到版本缺口/重复/损坏 => deny(fail_closed_store_integrity)",
+      "消费端投影缺口未追上 => deny(fail_closed_projection_stale)",
+      "单书本地创作 local_writing 不受上述拒绝影响（not_governed）"
+    ],
+    "integraded_checks": [
+      "新跨范围操作受理时按 (purpose, work_id) 计算有效权限",
+      "排队任务在每次外部调用前复核当前 head 与有效权限；不通过则 authorization_stale，不发送",
+      "在途结果在写入前复核；不通过则丢弃并审计 discarded_by_auth"
+    ]
+  },
+  "replay": {
+    "command_side": {
+      "idempotency_key": "command_id",
+      "same_payload": "返回首次回执，不新增行/版本/事件",
+      "different_payload": "拒绝 idempotency_mismatch"
+    },
+    "event_side": {
+      "event": "ConsentChanged",
+      "producer": "M-18",
+      "payload": [
+        "author_id",
+        "authorization_version",
+        "previous_version",
+        "scope",
+        "work_id",
+        "value",
+        "effective_from",
+        "recorded_at",
+        "source_command_id"
+      ],
+      "consumer_rule": [
+        "v <= applied_version：v==applied 视为 ignored_duplicate，v<applied 视为 ignored_old，均不改变投影",
+        "v == applied_version+1：应用该行并 applied_version=v；随后按序合并缓存的连续后续版本",
+        "v > applied_version+1：记为 pending，状态 stale_gap；受治理查询 fail_closed_projection_stale；不得跳过缺口推断权限",
+        "缺口可由事件补齐连续后自动恢复，或从 D-39 全量同步（consumer_sync）恢复；恢复后仍拒绝旧版本事件回退"
+      ]
+    },
+    "late_old_version": "旧版本授权命令迟到被 expected_version CAS 拒绝；旧版本行即使到达 DB 也被唯一键/连续链校验拒绝；旧版本事件到达消费端被忽略"
+  },
+  "schema_vs_temporal": {
+    "schema": "单行结构合法性（类型、必填、枚举、const、pattern、scope 与 work_id 条件、version=1 时 previous_version 必须 null）",
+    "temporal": "跨行/跨请求规则（previous_version 算术、版本连续唯一、CAS、幂等、时间先后、fold 投影、全局撤销、迟到/乱序/失败关闭）",
+    "warning": "JSON Schema 的 format=date-time 在多数校验器只是注解；时间顺序与版本链必须由时序层校验，Schema 通过不等于权限判定正确"
+  },
+  "d39_object_patch": {
+    "name": "ConsentRecord",
+    "owner": "M-18",
+    "schema_ref": "机器可读/D-39_schema_v2.1.json",
+    "required_v2_1": [
+      "id",
+      "schema_version",
+      "author_id",
+      "work_id",
+      "scope",
+      "value",
+      "authorization_version",
+      "previous_version",
+      "effective_from",
+      "recorded_at",
+      "source_command_id",
+      "created_by",
+      "trace_id"
+    ],
+    "invariants": [
+      "append-only；数据库唯一键 (author_id, authorization_version) 与触发器禁止 UPDATE/DELETE",
+      "authorization_version 为作者级全局单调序号，1..n 连续唯一；previous_version 必须为 null（v=1）或 v-1",
+      "写入唯一入口 M-18 处理 ChangeConsent；created_by 恒为 M-18",
+      "权限判定不再读取“该作者最后一行”，而是按版本 fold 出 (purpose, work_id) 的有效投影；无适用行/无记录/服务不可用/完整性失败一律拒绝",
+      "scope=all 仅 work_id=null；四个作者级用途仅 work_id=null；derivative_export 可为 null（作者默认）或具体 work_id（作品覆盖）",
+      "全局撤销（scope=all,value=false）覆盖所有更早版本；之后仅严格更高版本的显式 scope 授权可恢复对应范围",
+      "effective_from <= recorded_at（撤销立即生效）；判定按版本顺序，不按墙钟或到达顺序"
+    ]
+  },
+  "consent_changed_payload_v2_1": [
+    "author_id",
+    "authorization_version",
+    "previous_version",
+    "scope",
+    "work_id",
+    "value",
+    "effective_from",
+    "recorded_at",
+    "source_command_id"
+  ]
+}

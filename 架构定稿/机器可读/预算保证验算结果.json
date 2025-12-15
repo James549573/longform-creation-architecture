@@ -1,0 +1,457 @@
+{
+  "meta": {
+    "id": "budget-guarantee-audit-v1",
+    "date": "2026-07-10",
+    "evidence_grade": "[算术/显式假设]",
+    "note": "全部数字为显式价格/token/概率假设下的算术结果，不是实测、不是供应商报价、不是真实账单。",
+    "replaces": "架构终审/03_成本与容量复算.md §1/§2.3“实际账单≤1.8220/不穿透”等绝对表述"
+  },
+  "inputs": {
+    "prices_cny_per_million_tokens": {
+      "strong": {
+        "input": 6.0,
+        "cached_input": 1.5,
+        "output": 18.0
+      },
+      "cheap": {
+        "input": 1.5,
+        "cached_input": 0.375,
+        "output": 4.5
+      }
+    },
+    "tokens_per_call": {
+      "plan": [
+        8000,
+        1500,
+        "strong"
+      ],
+      "draft": [
+        12000,
+        2500,
+        "strong"
+      ],
+      "merge": [
+        10000,
+        800,
+        "strong"
+      ],
+      "repair_rewrite": [
+        13000,
+        2500,
+        "strong"
+      ],
+      "extract": [
+        6000,
+        800,
+        "cheap"
+      ],
+      "judge": [
+        8000,
+        500,
+        "cheap"
+      ],
+      "retrieval_miss": [
+        1500,
+        200,
+        "cheap"
+      ]
+    },
+    "base_params": {
+      "S": 5,
+      "k": 2,
+      "J": 2,
+      "p1": 0.35,
+      "p2": 0.1,
+      "q": 0.7,
+      "h": 0.6,
+      "r_retry": 0.06,
+      "max_attempts": 3,
+      "price_factor": 1.0,
+      "B_cny": 1.4016,
+      "warn_ratio": 0.8,
+      "hard_cap_ratio": 1.3,
+      "hard_cap_cny": 1.822
+    },
+    "max_output_assumptions": {
+      "v1": "A2 表输出值视作单次最大输出",
+      "v2": "2×A2 表输出值作为缓冲（未获供应商 max_tokens 实测）"
+    }
+  },
+  "reservation_table": [
+    {
+      "call_type": "plan",
+      "tier": "strong",
+      "input_tokens": 8000,
+      "typical_output_tokens": 1500,
+      "max_output_tokens_v1": 1500,
+      "max_output_tokens_v2": 3000,
+      "reserve_zero_cache_max_v1_cny": 0.075,
+      "reserve_zero_cache_max_v2_cny": 0.102,
+      "cost_zero_cache_typical_cny": 0.075,
+      "reserve_cached_h60_typical_cny": 0.0534
+    },
+    {
+      "call_type": "draft",
+      "tier": "strong",
+      "input_tokens": 12000,
+      "typical_output_tokens": 2500,
+      "max_output_tokens_v1": 2500,
+      "max_output_tokens_v2": 5000,
+      "reserve_zero_cache_max_v1_cny": 0.117,
+      "reserve_zero_cache_max_v2_cny": 0.162,
+      "cost_zero_cache_typical_cny": 0.117,
+      "reserve_cached_h60_typical_cny": 0.0846
+    },
+    {
+      "call_type": "merge",
+      "tier": "strong",
+      "input_tokens": 10000,
+      "typical_output_tokens": 800,
+      "max_output_tokens_v1": 800,
+      "max_output_tokens_v2": 1600,
+      "reserve_zero_cache_max_v1_cny": 0.0744,
+      "reserve_zero_cache_max_v2_cny": 0.0888,
+      "cost_zero_cache_typical_cny": 0.0744,
+      "reserve_cached_h60_typical_cny": 0.0474
+    },
+    {
+      "call_type": "repair_rewrite",
+      "tier": "strong",
+      "input_tokens": 13000,
+      "typical_output_tokens": 2500,
+      "max_output_tokens_v1": 2500,
+      "max_output_tokens_v2": 5000,
+      "reserve_zero_cache_max_v1_cny": 0.123,
+      "reserve_zero_cache_max_v2_cny": 0.168,
+      "cost_zero_cache_typical_cny": 0.123,
+      "reserve_cached_h60_typical_cny": 0.0879
+    },
+    {
+      "call_type": "extract",
+      "tier": "cheap",
+      "input_tokens": 6000,
+      "typical_output_tokens": 800,
+      "max_output_tokens_v1": 800,
+      "max_output_tokens_v2": 1600,
+      "reserve_zero_cache_max_v1_cny": 0.0126,
+      "reserve_zero_cache_max_v2_cny": 0.0162,
+      "cost_zero_cache_typical_cny": 0.0126,
+      "reserve_cached_h60_typical_cny": 0.00855
+    },
+    {
+      "call_type": "judge",
+      "tier": "cheap",
+      "input_tokens": 8000,
+      "typical_output_tokens": 500,
+      "max_output_tokens_v1": 500,
+      "max_output_tokens_v2": 1000,
+      "reserve_zero_cache_max_v1_cny": 0.01425,
+      "reserve_zero_cache_max_v2_cny": 0.0165,
+      "cost_zero_cache_typical_cny": 0.01425,
+      "reserve_cached_h60_typical_cny": 0.00885
+    },
+    {
+      "call_type": "retrieval_miss",
+      "tier": "cheap",
+      "input_tokens": 1500,
+      "typical_output_tokens": 200,
+      "max_output_tokens_v1": 200,
+      "max_output_tokens_v2": 400,
+      "reserve_zero_cache_max_v1_cny": 0.00315,
+      "reserve_zero_cache_max_v2_cny": 0.00405,
+      "cost_zero_cache_typical_cny": 0.00315,
+      "reserve_cached_h60_typical_cny": 0.002138
+    }
+  ],
+  "chapter_reservations": {
+    "base_expected": {
+      "call_counts": {
+        "plan": 1.0,
+        "draft": 10,
+        "merge": 5,
+        "repair_rewrite": 0.44999999999999996,
+        "extract": 5.45,
+        "judge": 10.9,
+        "retrieval_miss": 1.5000000000000002
+      },
+      "calls_before_retry": 34.3,
+      "cached_h60_typical_before_retry_cny": 1.3222,
+      "zero_cache_typical_before_retry_cny": 1.9011,
+      "zero_cache_max_v1_before_retry_cny": 1.9011,
+      "zero_cache_max_v1_expected_retry_cny": 2.0151,
+      "zero_cache_max_v2_before_retry_cny": 2.5158,
+      "zero_cache_max_v2_expected_retry_cny": 2.6668,
+      "zero_cache_max_v1_worst_attempts3_cny": 5.7032
+    },
+    "upper_44": {
+      "call_counts": {
+        "plan": 1.0,
+        "draft": 10,
+        "merge": 5,
+        "repair_rewrite": 2.0,
+        "extract": 7.0,
+        "judge": 14.0,
+        "retrieval_miss": 5.0
+      },
+      "calls_before_retry": 44.0,
+      "cached_h60_typical_before_retry_cny": 1.5066,
+      "zero_cache_typical_before_retry_cny": 2.1665,
+      "zero_cache_max_v1_before_retry_cny": 2.1665,
+      "zero_cache_max_v1_expected_retry_cny": 2.2964,
+      "zero_cache_max_v2_before_retry_cny": 2.8666,
+      "zero_cache_max_v2_expected_retry_cny": 3.0386,
+      "zero_cache_max_v1_worst_attempts3_cny": 6.4994
+    }
+  },
+  "guarantee_model": {
+    "tiers": [
+      {
+        "id": "P1_platform_send_stop",
+        "controlled_by_platform": true,
+        "statement": "在单账本原子预留、全量纳管、预算 scope 明确的前提下，平台不会发起使累计预留超过 hard_cap 的新模型调用；超限时降级或停止并升级作者。",
+        "preconditions": [
+          "M-17 为唯一预留写者",
+          "条件预留与插入在同一事务/CAS 原子执行（reserved+U<=cap 才发送）",
+          "所有计费模型调用都经该账本，无旁路调用",
+          "预算 scope（章/任务）与归属清晰"
+        ],
+        "not_guaranteed": "不保证供应商发票金额≤cap；不保证已发出调用不产生费用。"
+      },
+      {
+        "id": "P2_controlled_call_liability",
+        "controlled_by_platform": "conditional",
+        "statement": "若每笔受控调用在供应商侧最终结算 ≤ 其预留 U，且无账本外调用，则该预算的受控调用应计费用总额 ≤ 累计预留 ≤ hard_cap。",
+        "preconditions": [
+          "U 采用零缓存输入价 + 供应商可计费的最大输出（含 reasoning/thinking/工具 token 等，需核实）",
+          "价格快照在请求生命周期内锁定，无最低消费/取整超过 U",
+          "供应商不因内部重试/重复 request id 重复计费",
+          "无历史/账期外延迟费用计入本期预算",
+          "税费/汇率/发票口径另行声明，不混入 cap"
+        ],
+        "not_guaranteed": "任一前提不成立即可能结算超挂；平台不能单方面限制供应商账单。"
+      },
+      {
+        "id": "P3_provider_invoice",
+        "controlled_by_platform": false,
+        "statement": "供应商按账期出具的发票总额不承诺 ≤ hard_cap；它可能包含税费、延迟结算、账本外调用、结算超挂。",
+        "handling": "M-17 记录 reservation/settled/unknown 与 settlement_overhang；超限告警、暂停新调用、人工对账与供应商条款复核。"
+      }
+    ],
+    "preconditions_checked": [
+      {
+        "precondition": "零缓存预留（不使用 h 折扣）",
+        "status_in_contract": "是（budget_policy reservation 公式）",
+        "if_violated": "缓存失效时每次起草少预留约 0.0324 元（EX-3）"
+      },
+      {
+        "precondition": "最大输出包含所有可计费输出 token",
+        "status_in_contract": "未核实（需供应商合同/沙箱账单）",
+        "if_violated": "单笔结算可超预留，出现 settlement_overhang（EX-4）"
+      },
+      {
+        "precondition": "原子条件预留",
+        "status_in_contract": "设计要求，运行时未验",
+        "if_violated": "并发超发（EX-2）"
+      },
+      {
+        "precondition": "全量纳管无旁路",
+        "status_in_contract": "设计要求，运行时未验",
+        "if_violated": "cap 外支出"
+      },
+      {
+        "precondition": "价格锁定",
+        "status_in_contract": "D-43 价格快照，供应商是否锁定未核实",
+        "if_violated": "结算超预留"
+      },
+      {
+        "precondition": "无供应商重复计费",
+        "status_in_contract": "未核实",
+        "if_violated": "同请求双计"
+      },
+      {
+        "precondition": "税费/账期外费用另列",
+        "status_in_contract": "文字声明",
+        "if_violated": "发票总额>cap"
+      }
+    ]
+  },
+  "examples": [
+    {
+      "id": "EX-1",
+      "title": "零缓存+最大输出下的预留超过 A2 的 1.3B 硬上限",
+      "inputs": {
+        "B_cny": 1.4016,
+        "hard_cap_cny": 1.822,
+        "retry_rate": 0.06,
+        "base_path_calls": 34.3,
+        "max_output_v1": "A2 表输出值",
+        "max_output_v2": "2×A2 表输出值"
+      },
+      "expected": {
+        "v1_reservation_cny": 2.0151,
+        "v1_exceeds_cap": true,
+        "v2_reservation_cny": 2.6668,
+        "v2_exceeds_cap": true
+      },
+      "actual": {
+        "v1_reservation_cny": 2.0151,
+        "v1_exceeds_cap": true,
+        "v1_required_cap_ratio": 1.438,
+        "v1_gap_to_cap_cny": 0.1931,
+        "v2_reservation_cny": 2.6668,
+        "v2_exceeds_cap": true,
+        "v2_required_cap_ratio": 1.903,
+        "note": "严格按零缓存+最大输出预留时，1.3B 连基准期望路径都覆盖不了：系统会更早停止并升级作者，而不是账单穿透；1.3B 是未标定初值，不是可承诺的硬上限。"
+      },
+      "pass": true
+    },
+    {
+      "id": "EX-2",
+      "title": "并发：剩余额度 0.02，两个并发 judge 调用各预留 0.01425",
+      "inputs": {
+        "cap_remaining_cny": 0.02,
+        "judge_input_tokens": 8000,
+        "judge_max_output_tokens": 500,
+        "judge_price": "cheap 1.5/4.5 元每百万",
+        "concurrent_calls": 2,
+        "per_call_reservation_formula": "8000*1.5/1e6 + 500*4.5/1e6",
+        "ledger_mode_atomic": true
+      },
+      "expected": {
+        "per_call_reservation_cny": 0.01425,
+        "atomic_accepted": 1,
+        "atomic_blocked": 1,
+        "atomic_reserved_cny": 0.01425,
+        "non_atomic_reserved_cny": 0.0285,
+        "non_atomic_overshoot_cny": 0.0085
+      },
+      "actual": {
+        "per_call_reservation_cny": 0.01425,
+        "atomic_accepted": 1,
+        "atomic_blocked": 1,
+        "atomic_reserved_cny": 0.01425,
+        "atomic_within_remaining": true,
+        "non_atomic_reserved_cny": 0.0285,
+        "non_atomic_within_remaining": false,
+        "non_atomic_overshoot_cny": 0.0085,
+        "note": "只有 M-17 单写者账本在事务内原子条件预留，平台侧才能保证不超额发起；非原子检查会让两笔都发出。"
+      },
+      "pass": true
+    },
+    {
+      "id": "EX-3",
+      "title": "提示缓存失效：按 h=60% 预留 0.0846，实际零缓存 0.117（一次起草）",
+      "inputs": {
+        "draft_input_tokens": 12000,
+        "draft_max_output_tokens": 2500,
+        "assumed_h": 0.6,
+        "actual_cache_hit": 0.0,
+        "strong_price": "6/1.5/18 元每百万",
+        "draft_calls_per_chapter": 10
+      },
+      "expected": {
+        "reserve_if_assume_cache_cny": 0.0846,
+        "reserve_zero_cache_cny": 0.117,
+        "shortfall_if_cached_assumption_cny": 0.0324,
+        "shortfall_10_drafts_cny": 0.324
+      },
+      "actual": {
+        "reserve_if_assume_cache_cny": 0.0846,
+        "reserve_zero_cache_cny": 0.117,
+        "shortfall_if_cached_assumption_cny": 0.0324,
+        "shortfall_10_drafts_cny": 0.324,
+        "overhang_if_zero_cache_reserve": 0.0,
+        "note": "零缓存预留时缓存失效不产生缺口；按缓存价预留则每次起草少预留 0.0324，10 次起草少 0.324，已超过 1.3B 相对 1.5970 的余量 0.225。"
+      },
+      "pass": true
+    },
+    {
+      "id": "EX-4",
+      "title": "超时 unknown：预留合计 1.80≤1.822，但两笔结算各超预留 0.018",
+      "inputs": {
+        "hard_cap_cny": 1.822,
+        "total_reservations_cny": 1.8,
+        "unknown_calls": 2,
+        "settle_excess_each_cny": 0.018,
+        "why_exceeds_reservation": "供应商实际计费输出/隐藏 reasoning token 超预留上限或价格变更（假设）"
+      },
+      "expected": {
+        "reserved_within_cap": true,
+        "settled_if_within_reservation_cny": 1.8,
+        "settled_if_exceeds_reservation_cny": 1.836,
+        "settlement_overhang_cny": 0.036,
+        "settled_exceeds_cap_cny": 0.014
+      },
+      "actual": {
+        "reserved_within_cap": true,
+        "settled_if_within_reservation_cny": 1.8,
+        "settled_if_exceeds_reservation_cny": 1.836,
+        "settlement_overhang_cny": 0.036,
+        "settled_exceeds_cap": true,
+        "settled_exceeds_cap_cny": 0.014,
+        "note": "平台没有发出新的调用，仍可能因供应商侧单笔结算>预留而出现账单超上限；这是结算超挂，不是平台预扣可单独消除的。"
+      },
+      "pass": true
+    },
+    {
+      "id": "EX-5",
+      "title": "超额对账：账本、发票与处置",
+      "inputs": {
+        "hard_cap_cny": 1.822,
+        "reserved_cny": 1.8,
+        "settled_cny": 1.836,
+        "period": "2026-12"
+      },
+      "expected": {
+        "settlement_overhang_cny": 0.036,
+        "invoice_over_cap_cny": 0.014,
+        "action": "book_settlement_overhang_and_ops_review_no_new_call"
+      },
+      "actual": {
+        "settlement_overhang_cny": 0.036,
+        "invoice_over_cap_cny": 0.014,
+        "invoice_within_cap": false,
+        "action": "book_settlement_overhang_and_ops_review_no_new_call",
+        "author_charge_policy": "不向作者追缴；由平台承担并触发预算/供应商条款复核（待商业确认）",
+        "note": "供应商发票金额不能被平台事后调低；处置只能是记账、告警、暂停新调用、复盘预留上限与供应商条款。"
+      },
+      "pass": true
+    },
+    {
+      "id": "EX-6",
+      "title": "若坚持“零缓存+最大输出预留且预计路径可完成”，硬上限需重定标",
+      "inputs": {
+        "B_cny": 1.4016,
+        "current_hard_cap_ratio": 1.3,
+        "current_hard_cap_cny": 1.822,
+        "v1_reservation_cny": 2.0151,
+        "v2_reservation_cny": 2.6668
+      },
+      "expected": {
+        "current_cap_covers_v1": false,
+        "min_ratio_for_v1": 1.438,
+        "current_cap_covers_v2": false,
+        "min_ratio_for_v2": 1.903
+      },
+      "actual": {
+        "current_cap_covers_v1": false,
+        "min_ratio_for_v1": 1.438,
+        "current_cap_covers_v2": false,
+        "min_ratio_for_v2": 1.903,
+        "note": "1.3B 只在 A2 的缓存假设（h=0.6、典型输出）下覆盖期望路径。换用严格预留，必须把硬上限提高到至少 v1/v2 预留，或接受更早阻断升级作者；这属于阈值标定（R-09/R-13）而非文字承诺。"
+      },
+      "pass": true
+    }
+  ],
+  "summary": {
+    "examples_passed": 6,
+    "examples_total": 6,
+    "base_expected_path_zero_cache_max_v1_expected_retry_cny": 2.0151,
+    "base_expected_path_zero_cache_max_v2_expected_retry_cny": 2.6668,
+    "a2_hard_cap_cny": 1.822,
+    "a2_B_cny": 1.4016,
+    "strict_reservation_exceeds_a2_cap": true,
+    "key_correction": "A2 的“实际账单必≤硬预算”不成立为绝对承诺。可承诺的是平台侧原子预留后不再发起使预留超过 cap 的新调用；供应商结算是否≤cap取决于零缓存+最大可计费输出+价格锁定+无重复计费等前提；发票总额不被平台控制。",
+    "examples_sha256_16": "61ca1abca52c553b"
+  }
+}

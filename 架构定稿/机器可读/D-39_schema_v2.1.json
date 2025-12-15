@@ -1,0 +1,211 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://story-engine.local/schemas/consent-record-v2.1.json",
+  "title": "ConsentRecord (D-39) v2.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "schema_version",
+    "author_id",
+    "work_id",
+    "scope",
+    "value",
+    "authorization_version",
+    "previous_version",
+    "effective_from",
+    "recorded_at",
+    "source_command_id",
+    "created_by",
+    "trace_id"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^CNT-[A-Z0-9]{26}$"
+    },
+    "schema_version": {
+      "type": "string",
+      "enum": [
+        "1.1",
+        "2.0",
+        "2.1"
+      ]
+    },
+    "author_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "work_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1
+    },
+    "scope": {
+      "type": "string",
+      "enum": [
+        "author_learning",
+        "platform_learning",
+        "derivative_export",
+        "cross_work_retrieval",
+        "market_signal_ingest",
+        "all"
+      ]
+    },
+    "value": {
+      "type": "boolean"
+    },
+    "authorization_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "previous_version": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1
+    },
+    "effective_from": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "recorded_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "source_command_id": {
+      "type": "string",
+      "pattern": "^(CC-[A-Za-z0-9_-]+|MIGRATION-[A-Za-z0-9_-]+)$"
+    },
+    "created_by": {
+      "type": "string",
+      "const": "M-18"
+    },
+    "trace_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "reason": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 500
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "scope": {
+            "const": "all"
+          }
+        },
+        "required": [
+          "scope"
+        ]
+      },
+      "then": {
+        "properties": {
+          "work_id": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scope": {
+            "enum": [
+              "author_learning",
+              "platform_learning",
+              "cross_work_retrieval",
+              "market_signal_ingest"
+            ]
+          }
+        },
+        "required": [
+          "scope"
+        ]
+      },
+      "then": {
+        "properties": {
+          "work_id": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scope": {
+            "const": "derivative_export"
+          }
+        },
+        "required": [
+          "scope"
+        ]
+      },
+      "then": {
+        "properties": {
+          "work_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "authorization_version": {
+            "const": 1
+          }
+        },
+        "required": [
+          "authorization_version"
+        ]
+      },
+      "then": {
+        "properties": {
+          "previous_version": {
+            "type": "null"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "previous_version": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    }
+  ],
+  "x-schema-enforces": [
+    "字段类型/必填/additionalProperties=false",
+    "scope 枚举与 created_by const=M-18",
+    "id/source_command_id pattern",
+    "scope=all 或作者级用途时 work_id 必须为 null",
+    "derivative_export 的 work_id 只能是非空字符串或 null",
+    "authorization_version=1 时 previous_version 必须为 null；否则必须为 >=1 的整数"
+  ],
+  "x-temporal-not-expressible-in-json-schema": [
+    "previous_version == authorization_version - 1（算术）",
+    "同一 author 版本 1..n 连续、唯一、无分叉（跨行/跨请求）",
+    "ChangeConsent expected_version CAS 与 command_id 幂等（写协议）",
+    "effective_from <= recorded_at、recorded_at 不回退（跨字段时间比较）",
+    "按版本顺序 fold 的逐用途/逐作品权限投影、全局撤销优先级、迟到旧版本拒绝",
+    "服务不可用/无记录/版本缺口的 fail-closed 判定",
+    "事件至少一次/乱序投递时的幂等与缺口检测"
+  ]
+}

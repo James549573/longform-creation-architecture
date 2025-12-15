@@ -1,0 +1,117 @@
+{
+  "meta": {
+    "fixture_id": "E4-REPLAY-SYNTHETIC-v0",
+    "SYNTHETIC": true,
+    "WARNING": "These arm outcomes are invented fixture labels ONLY to exercise the statistics and report pipeline. They are NOT model runs, NOT measurements, and MUST NOT be cited as empirical evidence.",
+    "arms": [
+      "B0",
+      "B1"
+    ],
+    "note_A": "Arm A outcomes are produced by the deterministic offline rule engine at run time, not stored here."
+  },
+  "arms": {
+    "B0": {
+      "label": "single-judge baseline (SYNTHETIC fixture replay, no model called)",
+      "detect_by_defect": {
+        "GD-01": true,
+        "GD-02": false,
+        "GD-03": true,
+        "GD-04": false,
+        "GD-05": true,
+        "GD-06": false,
+        "GD-07": false,
+        "GD-08": true,
+        "GD-09": false,
+        "GD-10": false,
+        "GD-11": true,
+        "GD-12": false,
+        "GD-13": true,
+        "GD-14": false,
+        "GD-15": true,
+        "GD-16": false
+      },
+      "false_positive_scenes": [
+        "E4-DEV-10"
+      ],
+      "clean_scene_fp_quotes": {
+        "E4-DEV-09": [],
+        "E4-DEV-10": [
+          "false_positive"
+        ],
+        "E4-DEV-11": [],
+        "E4-DEV-12": []
+      },
+      "repair_gate_pass_by_defect": {
+        "GD-01": true,
+        "GD-02": false,
+        "GD-03": true,
+        "GD-04": false,
+        "GD-05": true,
+        "GD-06": false,
+        "GD-07": false,
+        "GD-08": true,
+        "GD-09": false,
+        "GD-10": false,
+        "GD-11": true,
+        "GD-12": false,
+        "GD-13": true,
+        "GD-14": false,
+        "GD-15": true,
+        "GD-16": false
+      }
+    },
+    "B1": {
+      "label": "judge+self-refine baseline (SYNTHETIC fixture replay, no model called)",
+      "detect_by_defect": {
+        "GD-01": true,
+        "GD-02": true,
+        "GD-03": true,
+        "GD-04": false,
+        "GD-05": true,
+        "GD-06": true,
+        "GD-07": false,
+        "GD-08": true,
+        "GD-09": true,
+        "GD-10": false,
+        "GD-11": true,
+        "GD-12": true,
+        "GD-13": true,
+        "GD-14": false,
+        "GD-15": true,
+        "GD-16": true
+      },
+      "false_positive_scenes": [
+        "E4-DEV-09",
+        "E4-DEV-10"
+      ],
+      "clean_scene_fp_quotes": {
+        "E4-DEV-09": [
+          "false_positive"
+        ],
+        "E4-DEV-10": [
+          "false_positive"
+        ],
+        "E4-DEV-11": [],
+        "E4-DEV-12": []
+      },
+      "repair_gate_pass_by_defect": {
+        "GD-01": true,
+        "GD-02": true,
+        "GD-03": true,
+        "GD-04": false,
+        "GD-05": true,
+        "GD-06": true,
+        "GD-07": false,
+        "GD-08": true,
+        "GD-09": true,
+        "GD-10": false,
+        "GD-11": true,
+        "GD-12": true,
+        "GD-13": true,
+        "GD-14": false,
+        "GD-15": true,
+        "GD-16": true
+      }
+    }
+  }
+}

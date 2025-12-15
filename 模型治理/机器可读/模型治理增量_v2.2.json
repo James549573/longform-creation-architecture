@@ -1,0 +1,1094 @@
+{
+  "meta": {
+    "contract_id": "model-governance-increment-v2.2",
+    "version": "2.2",
+    "date": "2026-07-10",
+    "status": "architecture_increment_only_static_checked_not_runtime_verified",
+    "bases": {
+      "data": "架构终审/机器可读/数据契约_v2.0.json",
+      "modules": "架构终审/机器可读/模块注册表_v2.0.json",
+      "events": "架构终审/机器可读/事件契约_v2.0.json",
+      "consent": "架构定稿/机器可读/授权时序契约_v2.1.json",
+      "budget": "架构定稿/02_预算硬上限保证边界修订.md"
+    },
+    "preserves": [
+      "A2 v2.0 全部 43 对象 / 50 事件 / 7 命令 / 7 内部信号 / 4 读模型（不删除；ModelVersionChanged 仅弃用保留）",
+      "A3 D-39 按 author_id 全局版本链 fold 的权限投影、全局撤销优先、重新授权、fail-closed、127/127 静态边界结论",
+      "A3 P1/P2/P3 预算保证边界：平台不承诺供应商发票/结算 ≤ 硬上限；unknown 不自动重试；1.3B 需重定标",
+      "A2 唯一正典化入口 CommitCanon、单写者、outbox+幂等、LLM 无写权限、已发布文本只更正/撤稿/stale"
+    ],
+    "evidence_grade": "[设计]+[静态核查]；无模型/API/系统开发/实测",
+    "no_deletions": true
+  },
+  "decision": {
+    "chosen": "新增独立模块 M-19 Model Registry & Release Control（L1），拥有 D-44/D-45；M-17 只拥有运行时账本与 D-46 执行 pin；唯一模型发布决策权归 M-19。",
+    "rejected": [
+      {
+        "option": "把模型注册与激活放在 M-17 内部作为子模块",
+        "why_rejected": "M-17 同时负责预算/预留/账单、重试和运行时；若还拥有激活权，运行故障/账单压力会诱发自动切模型；且与 A3 的 P1 平台控制边界混淆。代码可同进程，权威不可合并。"
+      },
+      {
+        "option": "把激活权给 M-14 PolicyVersion",
+        "why_rejected": "策略与模型是两类变化；D-31.model_versions 只是可选缓存，若具权威会把策略晋升变成隐式换模型，且 M-14 同时评估收益，形成自证。"
+      },
+      {
+        "option": "M-17 发 ModelVersionChanged 广播给所有 18 模块",
+        "why_rejected": "18 个消费者大多不需要该事件；广播导致无关模块被迫处理或静默忽略，且无法表达按任务类钉住、在途不变和单次故障转移。"
+      }
+    ],
+    "authority_matrix": {
+      "register_manifest": "M-19 only (D-44)",
+      "activate_canary_promote_rollback_suspend_retire": "M-19 only (D-45; via GovernModelDeployment issued by M-16)",
+      "freeze_eval_scale": "M-10 only (D-47, D-17)",
+      "bind_task_and_pin": "M-17 only (D-46; resolves active D-45 read-only; cannot activate)",
+      "single_call_failover": "M-17 executes only inside D-46 allowlist and protocol; cannot change D-44/D-45; emits ModelFailoverUsed",
+      "policy_and_mechanisms": "M-14 only (D-31); may state model requirements but cannot activate or select version at runtime",
+      "author_consent_and_revocation": "M-18 only (D-39, A3 rules unchanged)",
+      "canon_and_author_facts": "existing owners only; model governance has no write authority"
+    }
+  },
+  "objects_added": {
+    "D-44": {
+      "name": "ModelVersion",
+      "owner": "M-19",
+      "description": "不可变模型制品清单：供应商标识、可钉住版本/指纹、能力类、tokenizer、上下文/输出限制、模态、工具/结构化输出、价格快照、数据驻留与培训使用条款。登记不等于可被流量使用。",
+      "required": [
+        "model_version_id",
+        "capability_class",
+        "provider_id",
+        "model_alias",
+        "upstream_version",
+        "fingerprint",
+        "pin_status",
+        "pin_evidence",
+        "tokenizer_id",
+        "context_window_tokens",
+        "max_output_tokens",
+        "modalities_in",
+        "modalities_out",
+        "tool_call_mode",
+        "structured_output_modes",
+        "price_snapshot",
+        "data_residency",
+        "retention_policy",
+        "training_use",
+        "capability_contract_version",
+        "lifecycle_status",
+        "registered_at",
+        "registered_by"
+      ],
+      "fields": {
+        "model_version_id": "string (MV-*) — 内部不可变 ID，绝不以供应商同名 alias 作主键",
+        "capability_class": "enum(planning, drafting, judging, extraction, vector, rerank, multimodal_understanding, multimodal_generation)",
+        "provider_id": "string",
+        "model_alias": "string — 供应商展示名，仅元数据，不用于授权/钉住",
+        "upstream_version": "string|null — 供应商不可变版本/快照 ID；alias-only 时为 null",
+        "fingerprint": "string|null — 供应商 response version/fingerprint 或可复核制品摘要",
+        "pin_status": "enum(pinned_with_observation, pinned_by_contract, unpinnable)",
+        "pin_evidence": "object {source, observed_at, evidence_ref, contract_ref|null}",
+        "tokenizer_id": "string — token 计数/上下文截断与预算复算依据",
+        "context_window_tokens": "integer>=1",
+        "max_output_tokens": "integer>=1",
+        "modalities_in": "string[] — text|image|audio|video",
+        "modalities_out": "string[]",
+        "tool_call_mode": "enum(none, native_json_schema, constrained_decoding, provider_tools)",
+        "structured_output_modes": "string[]",
+        "price_snapshot": "object {version, currency, input_per_mtok, cached_input_per_mtok|null, output_per_mtok, reasoning_billing, effective_from}",
+        "data_residency": "string[] — 允许处理/写入区域代码；不得为空",
+        "retention_policy": "object {retention, training_opt_out, evidence_ref}",
+        "training_use": "enum(no_train, opt_out_confirmed, unknown_prohibited)",
+        "capability_contract_version": "string",
+        "lifecycle_status": "enum(registered, qualified, deprecated, retired)",
+        "registered_at": "ISO datetime",
+        "registered_by": "const M-19"
+      },
+      "versioning": "immutable manifest；lifecycle_status 仅由 M-19 CAS 迁移，审计见 D-45/事件；变更元数据必须新 model_version_id",
+      "invariants": [
+        "登记 (registered) 不产生任何路由、不改变 D-45、不使旧 D-17 可比性变化",
+        "pin_status=unpinnable 不得进入 qualified，不得处理作者/正典/生产数据；仅允许合成夹具 probe，且不进 canon/learning/导出",
+        "pin_status=pinned_by_contract 激活时必须附合同/审计证据；运行时无法观测指纹时必须有定期外部审计证据，否则只能 pinned_with_observation",
+        "同名 alias 变化不得覆盖既有 D-44；必须新建 model_version_id",
+        "data_residency 与 training_use 是激活硬前置，不由 M-17 在调用时协商"
+      ]
+    },
+    "D-45": {
+      "name": "ModelDeployment",
+      "owner": "M-19",
+      "description": "按 (task_class, scope) 的追加式部署迁移记录；当前绑定 = 同 deployment_key 下最大 deployment_seq。动作含 shadow/canary/activate/rollback/suspend/retire/migrate_work。它不创建 pin，也不回写在途任务。",
+      "required": [
+        "deployment_id",
+        "deployment_key",
+        "deployment_seq",
+        "action",
+        "state_after",
+        "task_class",
+        "scope",
+        "model_version_id",
+        "fallback_model_version_ids",
+        "from_deployment_id",
+        "readiness_ref",
+        "budget_baseline_version",
+        "effective_from",
+        "decided_by",
+        "decision_record_id",
+        "reason"
+      ],
+      "fields": {
+        "deployment_id": "string (MD-*)",
+        "deployment_key": "string = task_class|scope.level|scope.id — 同键内 seq 连续唯一",
+        "deployment_seq": "integer>=1",
+        "action": "enum(shadow, canary, activate, promote, rollback, suspend, retire, migrate_work)",
+        "state_after": "enum(shadow, canary, active, suspended, retired)",
+        "task_class": "enum(planning, drafting, judging, extraction, vector, rerank, multimodal_understanding, multimodal_generation)",
+        "scope": "object {level: platform|author|work, id, work_id|null}",
+        "model_version_id": "MV-* — 本次状态后的主模型；必须是 qualified 且非 retired",
+        "fallback_model_version_ids": "MV-*[] — 仅单次调用故障转移候选；顺序固定；空数组=不转移",
+        "from_deployment_id": "MD-*|null",
+        "rollback_to_deployment_id": "MD-*|null — 仅 rollback 使用；必须曾 active 且目标模型/区域/授权仍可用",
+        "readiness_ref": "string — 指向预注册场景重验、预算复算、索引/评估证据",
+        "eval_scale_id": "ES-*|null — judging 必须非空；其它类引用质量评估尺度",
+        "budget_baseline_version": "integer — D-43 基线版本；新 tokenizer/价格必须重算",
+        "index_generation_id": "string|null — vector 激活必须指向 ready 的 RM-05 生成",
+        "switch_at_chapter": "integer|null — 仅 work migrate_work；必须 > 已提交最大章号且不改变已在途章",
+        "author_decision_ref": "D-24|null — work 级中段迁移必须有作者确认",
+        "effective_from": "ISO datetime",
+        "decided_by": "const M-19",
+        "decision_record_id": "D-24",
+        "reason": "string"
+      },
+      "versioning": "append-only 发布决策；禁止 UPDATE 旧发布行。回滚 = 新 D-45 行，不删除失败发布行",
+      "invariants": [
+        "只有 M-19 写 D-44/D-45；M-16 只发起命令并写 D-24；M-17 只读当前 D-45",
+        "不存在“激活即影响所有在途任务”：D-45 只影响生效后新解析的 D-46 pin；在途 pin 不变",
+        "平台级激活不自动改已有作品绑定；中段作品迁移需 work 级 migrate_work + 作者 D-24 + switch_at_chapter 章界",
+        "rollback 目标不可用（retired/区域不许/旧索引已 tombstone）时命令必须拒绝或保持 suspended，状态返回 rollback_unavailable；不得调用已 retired 版本",
+        "fallback_model_version_ids 只能来自 qualified 且兼容契约版本相同者；judging 的跨版本 fallback 必须为空",
+        "同 deployment_key 只能有一行最大 seq 的有效状态；新行必须 from_deployment_id 指向旧最大行"
+      ]
+    },
+    "D-46": {
+      "name": "ModelExecutionPin",
+      "owner": "M-17",
+      "description": "任务/章/场景执行前由 M-17 解析并钉住的不可变执行束：模型、prompt/tool/context/policy/cache/sample/tokenizer/eval_scale/index 依赖，以及授权版本、驻留和预批准 fallback。每次调用只在该 pin 内执行。",
+      "required": [
+        "pin_id",
+        "task_id",
+        "work_id",
+        "branch_id",
+        "chapter_no",
+        "capability_class",
+        "deployment_id",
+        "model_version_id",
+        "fallback_model_version_ids",
+        "bindings",
+        "authorization_version",
+        "data_residency",
+        "status",
+        "resolved_at"
+      ],
+      "fields": {
+        "pin_id": "string (PIN-*)",
+        "task_id": "string",
+        "work_id": "string",
+        "branch_id": "string",
+        "chapter_no": "integer>=1",
+        "capability_class": "enum(planning, drafting, judging, extraction, vector, rerank, multimodal_understanding, multimodal_generation)",
+        "deployment_id": "MD-* — 解析时的精确 D-45 行，不跟随 head 浮动",
+        "model_version_id": "MV-*",
+        "fallback_model_version_ids": "MV-*[] — 从 D-45 复制；执行中不可追加",
+        "bindings": "object — 必填键：prompt_bundle_hash, tool_schema_hashes, context_contract_version, policy_version, cache_namespace, sample_set_version, tokenizer_id, price_snapshot_version, eval_scale_id|null, index_generation_id|null",
+        "authorization_version": "integer>=0 — 受治理用途解析时的 D-39 head；每次外部调用/写回前按 A3 规则复核",
+        "data_residency": "string[]",
+        "status": "enum(active, completed, superseded, invalidated)",
+        "resolved_at": "ISO datetime"
+      },
+      "versioning": "immutable；需要不同模型/prompt/policy/cache/sample/scale 时新建 pin，不改旧 pin",
+      "invariants": [
+        "pin 字段不可变；D-45 新激活、策略晋升、模型回滚都不得改写已创建 pin",
+        "pin 是 M-17 写的运行时对象；不含 D-44/D-45 的写权限，不拥有评价分数或正典",
+        "D-36 每行必须引用 pin_id、deployment_id、model_version_id、provider_id、billing_state",
+        "cache_namespace 至少哈希 (model_version_id, tokenizer_id, prompt_bundle_hash, policy_version, context_contract_version, work_id, branch_id)",
+        "judging pin 必须绑定 ES-*；fallback 仅允许同版本不同端点，跨版本一律空"
+      ]
+    },
+    "D-47": {
+      "name": "EvalScale",
+      "owner": "M-10",
+      "description": "冻结的评判尺度：维度、聚合、rubric、锚点集、各裁判角色模型版本/prompt/解码配置及其 comparability_key。评判模型或锚点任一变化即新尺度。",
+      "required": [
+        "scale_id",
+        "version",
+        "comparability_key",
+        "dimensions",
+        "aggregation_rule",
+        "rubric_hash",
+        "anchor_set_id",
+        "anchor_set_hash",
+        "judge_roles",
+        "status",
+        "frozen_at",
+        "frozen_by"
+      ],
+      "fields": {
+        "scale_id": "string (ES-*)",
+        "version": "integer>=1",
+        "comparability_key": "string — 对 dimensions+aggregation+rubric_hash+anchor_set_hash+judge_roles 全量哈希",
+        "dimensions": "object[] {id, definition, weight|null, range}",
+        "aggregation_rule": "string — 不允许默认压成单一总分；必须预注册",
+        "rubric_hash": "string",
+        "anchor_set_id": "string (ANCHOR-*)",
+        "anchor_set_hash": "string",
+        "judge_roles": "object[] {role, model_version_id, prompt_version, decoding_hash}",
+        "status": "enum(frozen, bridged, compromised, retired)",
+        "bridge_trial_id": "string|null — 仅 bridged 需要；只证明可桥接，不改写旧分",
+        "frozen_at": "ISO datetime",
+        "frozen_by": "const M-10"
+      },
+      "versioning": "frozen 后内容不可变；状态迁移（bridged/compromised/retired）由 M-10 CAS 记录，历史 D-17 不变",
+      "invariants": [
+        "comparability_key 覆盖裁判模型版本；只改 rubric_version 不够",
+        "同一 scale_id 不能出现两个 judge_roles 集合；同 rubric 换裁判模型必须新 scale_id/version 和新 comparability_key",
+        "跨 comparability_key 的 D-17 分数不得进入同一阈值统计/试验结果；要合并必须新增 bridge_trial 并列展示",
+        "裁判批次中途检测到版本/指纹漂移 → 该批 scale 标 compromised，受影响 D-17 标 non_comparable，原分数不改"
+      ]
+    }
+  },
+  "objects_patched": {
+    "D-17": {
+      "required_add": [
+        "eval_scale_id",
+        "comparability_key",
+        "subject_model_versions",
+        "judge_provenance"
+      ],
+      "fields_add": {
+        "eval_scale_id": "ES-* — 评价所属冻结尺度",
+        "comparability_key": "string — 从 D-47 复制；跨 key 不可直接合并",
+        "subject_model_versions": "MV-*[] — 被评对象实际生成/抽取/重排所用版本（含 failover 标记见 D-36/D-46）",
+        "judge_provenance": "object[] {role, model_version_id, prompt_version, decoding_hash, failover_used}"
+      },
+      "field_rules": [
+        "reviewers[type=llm].model_version_id 改为必填；禁止仅写供应商 alias/model_id",
+        "历史 v2.0 报告缺字段时只读标 legacy_unscaled，不回填 model_version，不进入新阈值池",
+        "任何模型升级/回滚/重评都不修改既有 D-17 行，只能新增报告"
+      ],
+      "versioning": "immutable; re-eval creates new report"
+    },
+    "D-31": {
+      "field_status": {
+        "model_versions": "deprecated_non_authoritative_in_v2.2 — 仅兼容保留；不得作为路由/激活依据"
+      },
+      "fields_add": {
+        "model_requirements": "object|null — 能力/驻留/预算约束声明，由 M-17 在绑定时解析为当前 D-45；不选择具体 MV-*"
+      },
+      "invariants_add": [
+        "PolicyVersion 不改变 D-44/D-45；策略晋升/回滚不隐式换模型",
+        "模型激活也不改 D-31 slots/mechanism_set；需要工作流删减必须另发策略版本并预注册试验"
+      ]
+    },
+    "D-36": {
+      "required_add": [
+        "model_version_id",
+        "provider_id",
+        "deployment_id",
+        "pin_id",
+        "billing_state"
+      ],
+      "fields_add": {
+        "model_version_id": "MV-* — 实际执行版本（frozen 时与 pin 不同则必须标 failover_from）",
+        "provider_id": "string",
+        "deployment_id": "MD-*",
+        "pin_id": "PIN-*",
+        "failover_from": "MV-*|null",
+        "drift_flag": "boolean",
+        "residency_region": "string"
+      },
+      "field_status": {
+        "model_version": "legacy_optional_aliases — v2.2 新调用必须写 model_version_id；旧行 null 不得补造"
+      },
+      "invariants_add": [
+        "billing_state=unknown 时不得写 failover 记录后续调用；必须进入 paused_billing_unknown",
+        "实际执行模型/端点/驻留与 pin/授权不一致时调用失败并审计，不记成功成本行"
+      ]
+    },
+    "D-42": {
+      "fields_add": {
+        "model_bindings": "object[] {capability_class, model_version_id, dimension|null, index_generation_id|null, built_from_sequence, status} — vector_index/rerank 等依赖模型版本的派生必须登记"
+      },
+      "field_rules": [
+        "projection_kind=vector_index 时 model_bindings 非空，且每代索引只允许一个 embedding_model_version_id",
+        "同维度不同 embedding 模型版本不得写入同一 index_generation；必须新 generation 并行追平"
+      ]
+    },
+    "D-23": {
+      "fields_add": {
+        "provider_policy": "object {allowed_provider_ids: string[], data_residency: string[], cross_provider_failover: boolean(default false)}"
+      },
+      "invariants_add": [
+        "跨供应商调用必须同时满足 provider_policy 与 A3 D-39 的 cross_provider_transfer 有效授权；缺一拒绝",
+        "provider_policy 是作者硬约束；模型激活/故障转移不得放宽"
+      ]
+    },
+    "D-39": {
+      "purpose_add": "cross_provider_transfer",
+      "governed_purposes_count": 6,
+      "work_id_rule": "cross_provider_transfer 为作者级用途，work_id 必须 null；scope=all 或全局撤销同样覆盖它",
+      "schema_patch": "在 A3 D-39_schema_v2.1.json 的 scope enum 增加 cross_provider_transfer，其余 13 必填、allOf 条件、created_by=M-18、版本链规则不变",
+      "invariants_add": [
+        "A3 五用途的 fold、全局撤销优先、重新授权、迟到旧版本拒绝、重放幂等、服务不可用 fail-closed 全部不变",
+        "跨供应商调用（含单次故障转移）在每次发送前按 A3 投影取 cross_provider_transfer 有效值；撤销/无记录/缺口/服务不可用一律拒绝",
+        "本地单模型供应商内调用不以 cross_provider_transfer 为前置；它仍受原 local_writing 与其它用途规则约束"
+      ]
+    }
+  },
+  "read_models_added": [
+    {
+      "read_model_id": "RM-05",
+      "name": "VectorIndexGeneration",
+      "owner_module": "M-07",
+      "projection_kind": "vector_index",
+      "source_objects": [
+        "D-20",
+        "D-21",
+        "D-07"
+      ],
+      "source_events": [
+        "EventCommitted",
+        "CanonRevised",
+        "BeliefUpdated",
+        "CharacterChanged",
+        "ConsentChanged"
+      ],
+      "invalidations": [
+        "EventCommitted",
+        "CanonRevised",
+        "BeliefUpdated",
+        "CharacterChanged",
+        "ConsentChanged"
+      ],
+      "built_from_sequence_field": "built_from_sequence",
+      "staleness_policy": "degrade_to_canon_snapshot",
+      "rebuild_via": "M-07 builds one generation per embedding_model_version_id from canon snapshot + events after built_from_sequence; no cross-generation vector reuse",
+      "authorization_scope": "work_scoped; cross_work uses A3 D-39; cross_provider_transfer gate at call time",
+      "status": "active",
+      "created_at": "2026-07-10T00:00:00Z",
+      "fields": {
+        "generation_id": "VIG-*",
+        "embedding_model_version_id": "MV-*",
+        "dimension": "integer>=1",
+        "distance_metric": "string",
+        "built_from_sequence": "integer",
+        "target_canon_seq": "integer",
+        "authorization_watermark": "integer — 已清理 tombstone 的授权版本下界",
+        "state": "enum(shadow, catching_up, ready, serving, draining, tombstoned)"
+      },
+      "invariants": [
+        "向量只在该 generation 的 embedding_model_version_id 空间内检索；维度相同也不得混用",
+        "撤权后所有相关 generation 都要 tombstone；任一 serving/shadow generation 的 authorization_watermark 落后时必须 fail-closed",
+        "只有 state=ready 且 built_from_sequence>=target_canon_seq 且撤权水位达标才允许 cutover 为 serving"
+      ]
+    }
+  ],
+  "events_added": [
+    {
+      "name": "ModelVersionRegistered",
+      "producer": "M-19",
+      "consumers": [
+        "M-16",
+        "M-14"
+      ],
+      "payload": [
+        "model_version_id",
+        "capability_class",
+        "pin_status",
+        "provider_id",
+        "upstream_version",
+        "fingerprint",
+        "registered_at"
+      ],
+      "sync": false,
+      "delivery": "targeted",
+      "effect": "metadata_only: catalog read model; no routing change, no pin change, no invalidation of eval scores, no traffic"
+    },
+    {
+      "name": "ModelDeploymentChanged",
+      "producer": "M-19",
+      "consumers": [
+        "M-14",
+        "M-10",
+        "M-17",
+        "M-16"
+      ],
+      "payload": [
+        "deployment_id",
+        "deployment_key",
+        "action",
+        "state_after",
+        "task_class",
+        "scope",
+        "model_version_id",
+        "previous_deployment_id",
+        "rollback_to_deployment_id",
+        "effective_from",
+        "switch_at_chapter",
+        "eval_scale_id",
+        "budget_baseline_version",
+        "index_generation_id"
+      ],
+      "sync": false,
+      "delivery": "targeted",
+      "effect": "M-17 invalidates route cache/read next binding; M-10 separates eval provenance; M-14 checks trial comparability; M-16 audit/alert. Does NOT mutate existing pins, D-17, D-31, canon, or published assets."
+    },
+    {
+      "name": "ModelFailoverUsed",
+      "producer": "M-17",
+      "consumers": [
+        "M-19",
+        "M-10",
+        "M-14",
+        "M-16"
+      ],
+      "payload": [
+        "pin_id",
+        "task_ref",
+        "from_model_version_id",
+        "to_model_version_id",
+        "reason_class",
+        "attempt_no",
+        "billing_state",
+        "authorization_version",
+        "residency_region"
+      ],
+      "sync": false,
+      "delivery": "targeted",
+      "effect": "provenance/audit only: not activation, no D-45 write, no fallback chain; M-10/M-14 exclude mixed-provenance data from comparable pools where protocol requires"
+    },
+    {
+      "name": "ModelDriftDetected",
+      "producer": "M-17",
+      "consumers": [
+        "M-19",
+        "M-10",
+        "M-16"
+      ],
+      "payload": [
+        "pin_id",
+        "deployment_id",
+        "expected_model_version_id",
+        "observed_version",
+        "observed_fingerprint",
+        "detection_source",
+        "task_ref",
+        "containment_action"
+      ],
+      "sync": false,
+      "delivery": "targeted",
+      "effect": "M-17 halts affected calls locally; M-10 marks affected eval batch non_comparable; M-16 alerts; only M-19 may suspend/retire deployment via GovernModelDeployment; never auto-activates a replacement"
+    },
+    {
+      "name": "EvalScalePublished",
+      "producer": "M-10",
+      "consumers": [
+        "M-14",
+        "M-16"
+      ],
+      "payload": [
+        "scale_id",
+        "version",
+        "comparability_key",
+        "judge_roles_hash",
+        "anchor_set_hash",
+        "frozen_at"
+      ],
+      "sync": false,
+      "delivery": "targeted",
+      "effect": "M-14 binds future trials to new comparability key; M-16 shows scale; historical D-17 unchanged; no pooled thresholds across keys"
+    }
+  ],
+  "events_patched": {
+    "ModelVersionChanged": {
+      "status": "deprecated",
+      "superseded_by": [
+        "ModelDeploymentChanged",
+        "ModelFailoverUsed"
+      ],
+      "producer_legacy": "M-17",
+      "consumers_legacy": [
+        "M-14",
+        "M-10"
+      ],
+      "emission": "stopped_in_v2.2",
+      "reason": "把登记、激活、单次故障转移混在一个广播里且仅覆盖 2 个消费者；保留定义与历史，不删除，不再由新流程发送/消费"
+    },
+    "TrialCompleted": {
+      "consumers_add": [
+        "M-19"
+      ],
+      "reason": "M-19 在激活前读取试验/护栏证据；仅定向消费，不是广播"
+    }
+  },
+  "commands_added": [
+    {
+      "name": "GovernModelDeployment",
+      "issuer": "M-16",
+      "handlers": [
+        "M-19"
+      ],
+      "sync": true,
+      "single_target": true,
+      "payload": [
+        "command_id",
+        "action",
+        "decision_record_id",
+        "operator_role",
+        "deployment_key",
+        "task_class",
+        "scope",
+        "model_version_id",
+        "fallback_model_version_ids",
+        "eval_scale_id",
+        "budget_baseline_version",
+        "readiness_ref",
+        "index_generation_id",
+        "switch_at_chapter",
+        "author_decision_ref",
+        "rollback_to_deployment_id",
+        "expected_deployment_seq",
+        "reason"
+      ],
+      "action_enum": [
+        "register_version",
+        "shadow",
+        "canary",
+        "activate",
+        "promote",
+        "rollback",
+        "suspend",
+        "retire",
+        "migrate_work"
+      ],
+      "idempotency": "command_id；同 command_id 同 payload 返回首次回执；deployment_key+expected_deployment_seq CAS，旧 seq 拒绝",
+      "notes": "M-16 只发起并记 D-24；M-19 唯一决定/写 D-44/D-45。M-17 不是 issuer 也不是 handler，不能激活或回滚模型。"
+    }
+  ],
+  "modules_added": [
+    {
+      "id": "M-19",
+      "name": "Model Registry & Release Control",
+      "layer": "L1",
+      "phase": "PH1",
+      "responsibility": "模型制品登记、能力契约、部署发布/灰度/暂停/回滚/退役与唯一激活决策；向定向消费者发布生命周期事件，不执行模型调用。",
+      "owns": [
+        "D-44",
+        "D-45"
+      ],
+      "reads": [
+        "D-24",
+        "D-31",
+        "D-47",
+        "D-42",
+        "D-39",
+        "D-43"
+      ],
+      "inputs": [
+        "GovernModelDeployment",
+        "TrialCompleted",
+        "EvalScalePublished",
+        "ModelDriftDetected"
+      ],
+      "outputs": [
+        "ModelVersion",
+        "ModelDeployment"
+      ],
+      "events_emitted": [
+        "ModelVersionRegistered",
+        "ModelDeploymentChanged"
+      ],
+      "events_consumed": [
+        "TrialCompleted",
+        "EvalScalePublished",
+        "ModelDriftDetected",
+        "ModelFailoverUsed"
+      ],
+      "broadcast_subscriptions": [],
+      "commands_issued": [],
+      "commands_handled": [
+        "GovernModelDeployment"
+      ],
+      "internal_signals_emitted": [],
+      "internal_signals_consumed": [],
+      "transaction_boundary": "单写事务：D-44/D-45 新行 + 幂等回执 + outbox(ModelVersionRegistered/ModelDeploymentChanged) + processed_messages",
+      "idempotency": "command_id + deployment_key/expected_deployment_seq",
+      "failure_recovery": "证据不全拒绝且不写路由；发布事件重投由消费者幂等；回滚目标不可用则回 rollback_unavailable 并保持原状态/挂起",
+      "acceptance": "没有 M-19 的 D-45 记录时 M-17 无法绑定新版本；登记不产生流量；激活不改旧 pin；回滚不调用 retired 版本",
+      "derived_read_models_owned": []
+    }
+  ],
+  "modules_patched": {
+    "M-17": {
+      "owns_add": [
+        "D-46"
+      ],
+      "events_emitted_remove": [
+        "ModelVersionChanged"
+      ],
+      "events_emitted_add": [
+        "ModelFailoverUsed",
+        "ModelDriftDetected"
+      ],
+      "events_consumed_add": [
+        "ModelDeploymentChanged"
+      ],
+      "responsibility_patch": "运行时解析 D-45 只读并创建不可变 D-46 pin；执行预批准单次故障转移、检测静默漂移、按 A3 预算/授权边界阻断；不写 D-44/D-45，不激活/回滚模型。",
+      "non_responsibility": "不能发布 ModelVersionRegistered/ModelDeploymentChanged；不能修改 D-45；不能因预算或超时自行切换激活版本"
+    },
+    "M-14": {
+      "events_consumed_remove": [
+        "ModelVersionChanged"
+      ],
+      "events_consumed_add": [
+        "ModelVersionRegistered",
+        "ModelDeploymentChanged",
+        "ModelFailoverUsed",
+        "EvalScalePublished"
+      ],
+      "responsibility_patch": "D-31 只保存策略/机制；model_versions 降级为兼容字段；跨 comparability_key 不走同一归因；激活证据由 M-14 提供但决定权在 M-19。"
+    },
+    "M-10": {
+      "events_consumed_add": [
+        "ModelDeploymentChanged",
+        "ModelFailoverUsed",
+        "ModelDriftDetected"
+      ],
+      "broadcast_subscriptions_remove": [
+        "ModelVersionChanged"
+      ],
+      "owns_add": [
+        "D-47"
+      ],
+      "events_emitted_add": [
+        "EvalScalePublished"
+      ],
+      "responsibility_patch": "拥有 D-47 EvalScale；D-17 强制携带 scale/comparability/judge provenance；裁判模型变化必须新尺度；旧报告不改写。"
+    },
+    "M-16": {
+      "events_consumed_add": [
+        "ModelVersionRegistered",
+        "ModelDeploymentChanged",
+        "ModelFailoverUsed",
+        "ModelDriftDetected",
+        "EvalScalePublished"
+      ],
+      "commands_issued_add": [
+        "GovernModelDeployment"
+      ],
+      "responsibility_patch": "仅作为模型发布命令入口与 D-24 决策记录者；记录 operator_role；work 级中段迁移必须附作者 D-24；不得自行改变 M-19 决策结果。"
+    },
+    "M-07": {
+      "responsible_note": "拥有 RM-05 VectorIndexGeneration 的写入；构建新生成/追平/tombstone，按 D-42 注册；不订阅模型广播，使用新绑定经任务命令创建新 generation。"
+    },
+    "M-18": {
+      "consent_patch_note": "D-39 增加第 6 个 scope cross_provider_transfer；A3 写协议/投影/全撤/重放/fail-closed 规则不变；M-18 仍是唯一写者与 ConsentChanged 发布者。"
+    }
+  },
+  "layers_patch": [
+    {
+      "layer": "L1",
+      "name": "Runtime & Orchestration",
+      "modules_add": [
+        "M-19"
+      ]
+    }
+  ],
+  "state_machines_added": {
+    "ModelVersion": {
+      "states": [
+        "registered",
+        "qualified",
+        "deprecated",
+        "retired"
+      ],
+      "transitions": [
+        {
+          "from": "registered",
+          "to": "qualified",
+          "guard": "manifest_complete AND pin_status_in(pinned_with_observation,pinned_by_contract) AND capability_contract_ok"
+        },
+        {
+          "from": "registered",
+          "to": "retired",
+          "guard": "rejected_or_never_activated AND no_active_deployment"
+        },
+        {
+          "from": "qualified",
+          "to": "deprecated",
+          "guard": "M-19_decision AND sunset_plan_recorded"
+        },
+        {
+          "from": "qualified",
+          "to": "retired",
+          "guard": "no_active_pin_OR_provider_force_retired_with_suspension"
+        },
+        {
+          "from": "deprecated",
+          "to": "retired",
+          "guard": "no_active_deployment_OR_provider_force_retired_with_suspension"
+        }
+      ],
+      "forbidden": [
+        "registered->qualified when pin_status=unpinnable",
+        "retired->qualified without new MV-* and revalidation"
+      ]
+    },
+    "ModelDeployment": {
+      "states": [
+        "shadow",
+        "canary",
+        "active",
+        "suspended",
+        "retired"
+      ],
+      "transitions": [
+        {
+          "from": null,
+          "to": "shadow",
+          "guard": "version_qualified AND readiness_ref_present AND eval_scale_if_judge AND index_generation_if_vector"
+        },
+        {
+          "from": "shadow",
+          "to": "canary",
+          "guard": "shadow_metrics_and_guardrails_registered AND scope_limited"
+        },
+        {
+          "from": "canary",
+          "to": "active",
+          "guard": "pre_registered_canary_gate_passed AND no_guardrail_breach"
+        },
+        {
+          "from": "active",
+          "to": "suspended",
+          "guard": "M-19_decision OR drift_event_requires_suspension"
+        },
+        {
+          "from": "active",
+          "to": "retired",
+          "guard": "replacement_verified AND no_new_pins_after_cutoff AND drain_complete"
+        },
+        {
+          "from": "suspended",
+          "to": "retired",
+          "guard": "rollback_unavailable OR sunset"
+        }
+      ],
+      "rollback_semantics": "rollback 不是状态机边上的原地回退；M-19 追加一条 action=rollback、state_after=active 的 D-45 新行，model_version_id 指向仍可用的旧目标。目标 retired/不可用/索引已 tombstone 则拒绝或保持 suspended，返回 rollback_unavailable。",
+      "forbidden": [
+        "shadow->active without canary",
+        "suspended->active without new canary/rollback target check",
+        "retired->active"
+      ]
+    },
+    "ModelExecutionPin": {
+      "states": [
+        "active",
+        "completed",
+        "superseded",
+        "invalidated"
+      ],
+      "transitions": [
+        {
+          "from": "active",
+          "to": "completed",
+          "guard": "task_terminal_and_no_further_calls"
+        },
+        {
+          "from": "active",
+          "to": "invalidated",
+          "guard": "drift_or_auth_or_scale_violation"
+        },
+        {
+          "from": "active",
+          "to": "superseded",
+          "guard": "new_pin_created_for_new_task_not_inflight"
+        }
+      ],
+      "forbidden": [
+        "any field mutation on existing pin",
+        "D-45 change mutating pin"
+      ]
+    },
+    "EvalScale": {
+      "states": [
+        "frozen",
+        "bridged",
+        "compromised",
+        "retired"
+      ],
+      "transitions": [
+        {
+          "from": "frozen",
+          "to": "bridged",
+          "guard": "bridge_trial_passed AND new scale retained separately"
+        },
+        {
+          "from": "frozen",
+          "to": "compromised",
+          "guard": "judge_drift_or_anchor_mismatch_in_batch"
+        },
+        {
+          "from": "frozen",
+          "to": "retired",
+          "guard": "replacement_scale_published AND no_active_aggregation"
+        }
+      ],
+      "forbidden": [
+        "frozen->frozen with modified judge_roles/prompt/anchor",
+        "compromised->frozen"
+      ]
+    },
+    "VectorIndexGeneration": {
+      "states": [
+        "shadow",
+        "catching_up",
+        "ready",
+        "serving",
+        "draining",
+        "tombstoned"
+      ],
+      "transitions": [
+        {
+          "from": "shadow",
+          "to": "catching_up",
+          "guard": "build_started"
+        },
+        {
+          "from": "catching_up",
+          "to": "ready",
+          "guard": "built_from_sequence>=target_canon_seq AND auth_watermark_current AND validation_probe_registered"
+        },
+        {
+          "from": "ready",
+          "to": "serving",
+          "guard": "cutover_decision AND no_mixed_generation"
+        },
+        {
+          "from": "serving",
+          "to": "draining",
+          "guard": "new_generation_serving AND rollback_window_open"
+        },
+        {
+          "from": "draining",
+          "to": "tombstoned",
+          "guard": "retention_elapsed OR consent_revoke_all"
+        }
+      ],
+      "forbidden": [
+        "catching_up->serving",
+        "tombstoned->serving"
+      ]
+    }
+  },
+  "protocols": {
+    "release": {
+      "register_no_traffic": true,
+      "unpinnable_can_qualify": false,
+      "unpinnable_activation_allowed": false,
+      "unpinnable_probe_scope": "synthetic_fixtures_only_no_canon_no_author_data",
+      "activation_does_not_mutate_pins": true,
+      "global_activation_rebinds_existing_works": false,
+      "work_rebind_requires_author_decision": true,
+      "mid_chapter_rebind_allowed": false,
+      "rollback_requires_target_available": true,
+      "rollback_calls_retired_version": false,
+      "fallback_changes_active_deployment": false,
+      "rollback_rewrites_published_or_canon": false,
+      "activation_preconditions": [
+        "manifest_qualified_and_pinned",
+        "class_revalidation_evidence_registered",
+        "budget_baseline_recomputed_with_new_tokenizer_price",
+        "judging_has_frozen_eval_scale",
+        "vector_has_ready_shadow_index_generation",
+        "data_residency_and_provider_policy_satisfied",
+        "cross_provider_grant_if_failover_cross_provider",
+        "work_migrate_has_author_decision_and_boundary_after_last_committed_chapter",
+        "no_active_drift_suspension"
+      ]
+    },
+    "failover": {
+      "allowed_before_send_errors": [
+        "connect_refused",
+        "tls_handshake_failed",
+        "http_429_before_accept",
+        "http_503_before_accept",
+        "provider_retired_before_send"
+      ],
+      "forbidden_errors": [
+        "timeout_after_send_unknown",
+        "billing_unknown",
+        "auth_denied",
+        "consent_denied",
+        "schema_invalid",
+        "quality_gate_failed",
+        "unknown_acceptance"
+      ],
+      "allowed_billing_states": [
+        "released",
+        "reserved"
+      ],
+      "max_reroutes_per_logical_call": 1,
+      "different_model_version_allowed": true,
+      "judge_cross_version_allowed": false,
+      "same_capability_class_required": true,
+      "same_or_stricter_residency_required": true,
+      "cross_provider_requires_consent_purpose": "cross_provider_transfer",
+      "cross_provider_requires_author_policy": true,
+      "must_be_in_pin_allowlist": true,
+      "must_be_qualified_and_not_retired": true,
+      "emits": "ModelFailoverUsed",
+      "unknown_billing_action": "paused_billing_unknown_no_retry_no_failover",
+      "no_fallback_action": "fail_task_keep_checkpoint_escalate"
+    },
+    "cross_provider": {
+      "consent_purpose": "cross_provider_transfer",
+      "projection_source": "A3 D-39 fold by (purpose, work) with author-global version order",
+      "default": "deny",
+      "requires_both": [
+        "D-39_effective_grant",
+        "D-23_provider_policy_allows_provider_and_residency"
+      ],
+      "revocation_action": "block_new_cross_provider_calls_and_failovers; discard in-flight results before write; same-provider fallback still requires active pin",
+      "service_unavailable": "fail_closed_for_cross_provider"
+    },
+    "drift": {
+      "detection_sources": [
+        "provider_version_header",
+        "provider_fingerprint",
+        "audited_manifest_hash"
+      ],
+      "on_mismatch": [
+        "halt_affected_pin_calls",
+        "emit_ModelDriftDetected",
+        "M-19_may_suspend_deployment",
+        "mark_affected_eval_batch_non_comparable"
+      ],
+      "auto_activate_replacement": false,
+      "auto_rewrite_history": false
+    },
+    "vector": {
+      "same_dimension_means_compatible": false,
+      "mix_generations_in_one_index": false,
+      "cutover_requires": [
+        "state_ready",
+        "built_from_sequence>=target_canon_seq",
+        "authorization_watermark_current",
+        "probe_validation_registered"
+      ],
+      "query_uses_single_generation": true,
+      "revocation_tombstones_all_generations": true,
+      "rollback_requires_old_generation_not_tombstoned": true
+    },
+    "eval_scale": {
+      "freeze_fields": [
+        "dimensions",
+        "aggregation_rule",
+        "rubric_hash",
+        "anchor_set_id",
+        "anchor_set_hash",
+        "judge_roles"
+      ],
+      "judge_model_change_requires_new_scale": true,
+      "cross_comparability_pool_allowed": false,
+      "historical_report_rewrite_allowed": false,
+      "drift_batch_action": "mark_compromised_non_comparable_preserve_raw_scores",
+      "threshold_source_required": true
+    },
+    "token_change": {
+      "tokenizer_id_in_pin": true,
+      "reprofile_prompts_and_context_required": true,
+      "budget_baseline_recompute_required": true,
+      "silent_truncation_of_hard_constraints_allowed": false,
+      "old_cache_reuse_when_tokenizer_changes": false
+    },
+    "workflow_pruning": {
+      "model_activation_changes_policy": false,
+      "pruning_requires_new_policy_version": true,
+      "pruning_requires_preregistered_trial": true,
+      "never_prunable": [
+        "authorization_consent_check",
+        "visibility_pov_filter",
+        "extraction",
+        "hard_consistency_validation",
+        "gate",
+        "commit_canon",
+        "budget_reservation_ledger",
+        "audit"
+      ],
+      "optional_only_examples": [
+        "extra_diversity_candidate",
+        "optional_rerank",
+        "second_judge_when_not_required",
+        "extra_style_trial"
+      ]
+    },
+    "attribution": {
+      "factors": [
+        "model_version",
+        "policy_version"
+      ],
+      "design": "2x2 factorial (old/new model × old/new policy) on same frozen eval scale/anchor set, paired by scene/work block with pre-registered order; if factorial infeasible, report model effect only under fixed policy and label policy/workflow effect separately",
+      "formula": "Delta_total = Delta_model + Delta_policy + Delta_interaction; workflow pruning and eval scale changes are never counted as model benefit",
+      "fixed": [
+        "eval_scale_id",
+        "comparability_key",
+        "anchor_set_hash",
+        "data split",
+        "metrics and exclusions"
+      ],
+      "exclusions": [
+        "cross-scale pooled scores",
+        "scale_compromised reports",
+        "mixed-provenance failover samples for model-effect estimate"
+      ],
+      "no_measurement_claim": true
+    },
+    "author_facts_protected": {
+      "never_auto_rewrite": [
+        "D-06 WorldModel rules/historical_facts",
+        "D-18 CanonFact",
+        "D-20 Event",
+        "D-23 AuthorConstraint",
+        "D-24 DecisionRecord",
+        "D-39 ConsentRecord",
+        "D-17 existing EvalReport rows",
+        "D-36 CostLedger rows",
+        "D-38 RevisionRecord",
+        "D-33 published Asset versions",
+        "D-34 DerivativeSpec",
+        "D-31 historical PolicyVersion rows",
+        "D-40 Branch/D-41 MergeRecord history",
+        "author-confirmed chapter text/assets"
+      ],
+      "rebuildable_derived_only": [
+        "RM-01/RM-05 vector/search index generations",
+        "RM-02 retrieval context cache",
+        "RM-03 ReaderStateView",
+        "RM-04 WorkbenchTodoView",
+        "assembled contexts, embeddings, rerank scores"
+      ],
+      "allowed_model_side_effects": [
+        "new D-47 scale/new D-17 reports with new ids",
+        "D-46 pins for new tasks",
+        "shadow index generation",
+        "new D-36 rows",
+        "suggestions/proposals for author review only"
+      ],
+      "canon_write_path": "only existing CommitCanon protocol; model governance has no write authority and no automatic canon revision"
+    }
+  },
+  "open_boundaries": [
+    "未在真实数据库/队列/模型沙箱验证任何状态机、CAS、幂等、事件乱序或供应商行为",
+    "价格、tokenizer token 数、上下文窗口、指纹可得性均为契约字段，真实值未核",
+    "跨供应商授权为用户新增第 6 用途的设计建议，需产品/法务确认；不改变 A3 既有五用途行为",
+    "D-17/D-36/D-42 的 v2.2 字段迁移未执行；旧行 legacy 字段不得补造",
+    "所有阈值/重验结论须来自预注册实验；本版本不产出任何模型质量实测"
+  ]
+}

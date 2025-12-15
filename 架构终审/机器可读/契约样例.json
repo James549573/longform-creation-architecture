@@ -1,0 +1,332 @@
+{
+  "meta": {
+    "purpose": "正例/负例静态契约样例（不连接真实数据库与模型）",
+    "note": "正例用于验证字段完整、取值合法；负例必须被检查器或 schema 校验器拒绝。"
+  },
+  "positive": {
+    "D-39": [
+      {
+        "id": "CNT-01J8Z9K3M4N5P6Q7R8S9T0V1WX",
+        "schema_version": "2.0",
+        "author_id": "A-001",
+        "work_id": null,
+        "scope": "author_learning",
+        "value": true,
+        "authorization_version": 1,
+        "previous_version": null,
+        "effective_from": "2026-07-10T00:00:00Z",
+        "recorded_at": "2026-07-10T00:00:01Z",
+        "source_command_id": "CC-54",
+        "created_by": "M-18",
+        "trace_id": "TR-0001",
+        "reason": "author grants author-level learning"
+      },
+      {
+        "id": "CNT-11J8Z9K3M4N5P6Q7R8S9T0V1WX",
+        "schema_version": "2.0",
+        "author_id": "A-001",
+        "work_id": null,
+        "scope": "all",
+        "value": false,
+        "authorization_version": 6,
+        "previous_version": 5,
+        "effective_from": "2026-07-10T07:00:00Z",
+        "recorded_at": "2026-07-10T07:00:00Z",
+        "source_command_id": "CC-55",
+        "created_by": "M-18",
+        "trace_id": "TR-0002",
+        "reason": "revoke cross-work learning and export"
+      }
+    ],
+    "D-40": {
+      "branch_id": "BR-0002",
+      "work_id": "W-001",
+      "name": "阿坤合作线",
+      "parent_branch_id": "MAIN",
+      "fork_canon_seq": 120,
+      "head_canon_seq": 138,
+      "status": "active",
+      "created_at": "2026-07-10T06:00:00Z",
+      "created_by": "A-001",
+      "trace_id": "TR-0003"
+    },
+    "D-41": {
+      "merge_id": "MG-0001",
+      "work_id": "W-001",
+      "source_branch_id": "BR-0002",
+      "target_branch_id": "MAIN",
+      "base_canon_seq": 120,
+      "source_head_seq": 138,
+      "target_head_seq": 216,
+      "status": "conflict",
+      "conflicts": [
+        {
+          "conflict_id": "CF-1",
+          "conflict_type": "fact_value",
+          "target_ref": "REL-001-003",
+          "source_ref": "E-B-012",
+          "base_ref": "REL-001-003@120",
+          "target_value": "trust=-2",
+          "source_value": "trust=+2",
+          "blocking": true
+        },
+        {
+          "conflict_id": "CF-2",
+          "conflict_type": "character_knowledge",
+          "target_ref": "CH-001",
+          "source_ref": "E-B-010",
+          "base_ref": "KNOW-CH001@120",
+          "target_value": "knows from seq 214 (ch41)",
+          "source_value": "knows from seq 131 (July)",
+          "blocking": true
+        }
+      ],
+      "resolution_ids": [],
+      "created_at": "2026-07-10T06:30:00Z",
+      "created_by": "A-001",
+      "trace_id": "TR-0004"
+    },
+    "D-42": {
+      "read_model_id": "RM-01",
+      "name": "SceneEvidenceIndex",
+      "owner_module": "M-07",
+      "projection_kind": "vector_index",
+      "source_objects": ["D-20", "D-21", "D-07"],
+      "source_events": ["EventCommitted", "CanonRevised", "BeliefUpdated", "CharacterChanged", "ConsentChanged"],
+      "invalidations": ["EventCommitted", "CanonRevised", "BeliefUpdated", "CharacterChanged", "ConsentChanged"],
+      "built_from_sequence_field": "built_from_sequence",
+      "staleness_policy": "degrade_to_canon_snapshot",
+      "rebuild_via": "M-07 incremental reindex",
+      "authorization_scope": "work_scoped",
+      "status": "active",
+      "created_at": "2026-07-10T00:00:00Z"
+    },
+    "D-43": {
+      "budget_id": "BGT-0001",
+      "scope": "chapter",
+      "work_id": "W-001",
+      "chapter_no": 41,
+      "baseline_calls": 36.358,
+      "baseline_cost_rmb": 1.4016,
+      "hard_cap_cost_rmb": 1.822,
+      "warn_ratio": 0.8,
+      "force_ratio": 1.3,
+      "parameters": {
+        "S": 5,
+        "k": 2,
+        "J": 2,
+        "q_retrieval": 0.7,
+        "h_prompt_token": 0.6,
+        "r_retry": 0.06,
+        "p_repair_1": 0.35,
+        "p_repair_2": 0.1,
+        "chars_per_chapter": 3000,
+        "price_snapshot": "2026-07-10-assumption-v1"
+      },
+      "version": 1,
+      "effective_from": "2026-07-10T00:00:00Z",
+      "created_by": "M-17"
+    }
+  },
+  "negative": [
+    {
+      "case": "D-39 missing required created_by",
+      "object": "D-39",
+      "instance": {
+        "id": "CNT-01J8Z9K3M4N5P6Q7R8S9T0V1WX",
+        "schema_version": "2.0",
+        "author_id": "A-001",
+        "scope": "author_learning",
+        "value": true,
+        "authorization_version": 1,
+        "effective_from": "2026-07-10T00:00:00Z",
+        "recorded_at": "2026-07-10T00:00:01Z",
+        "source_command_id": "CC-54",
+        "trace_id": "TR-0001"
+      }
+    },
+    {
+      "case": "D-39 wrong created_by (M-16 instead of M-18)",
+      "object": "D-39",
+      "instance": {
+        "id": "CNT-01J8Z9K3M4N5P6Q7R8S9T0V1WX",
+        "schema_version": "2.0",
+        "author_id": "A-001",
+        "scope": "author_learning",
+        "value": true,
+        "authorization_version": 1,
+        "effective_from": "2026-07-10T00:00:00Z",
+        "recorded_at": "2026-07-10T00:00:01Z",
+        "source_command_id": "CC-54",
+        "created_by": "M-16",
+        "trace_id": "TR-0001"
+      }
+    },
+    {
+      "case": "D-39 invalid scope",
+      "object": "D-39",
+      "instance": {
+        "id": "CNT-01J8Z9K3M4N5P6Q7R8S9T0V1WX",
+        "schema_version": "2.0",
+        "author_id": "A-001",
+        "scope": "everything",
+        "value": true,
+        "authorization_version": 1,
+        "effective_from": "2026-07-10T00:00:00Z",
+        "recorded_at": "2026-07-10T00:00:01Z",
+        "source_command_id": "CC-54",
+        "created_by": "M-18",
+        "trace_id": "TR-0001"
+      }
+    },
+    {
+      "case": "D-39 extra field approved_by",
+      "object": "D-39",
+      "instance": {
+        "id": "CNT-01J8Z9K3M4N5P6Q7R8S9T0V1WX",
+        "schema_version": "2.0",
+        "author_id": "A-001",
+        "scope": "author_learning",
+        "value": true,
+        "authorization_version": 1,
+        "effective_from": "2026-07-10T00:00:00Z",
+        "recorded_at": "2026-07-10T00:00:01Z",
+        "source_command_id": "CC-54",
+        "created_by": "M-18",
+        "trace_id": "TR-0001",
+        "approved_by": "M-16"
+      }
+    },
+    {
+      "case": "D-39 authorization_version zero",
+      "object": "D-39",
+      "instance": {
+        "id": "CNT-01J8Z9K3M4N5P6Q7R8S9T0V1WX",
+        "schema_version": "2.0",
+        "author_id": "A-001",
+        "scope": "author_learning",
+        "value": true,
+        "authorization_version": 0,
+        "effective_from": "2026-07-10T00:00:00Z",
+        "recorded_at": "2026-07-10T00:00:01Z",
+        "source_command_id": "CC-54",
+        "created_by": "M-18",
+        "trace_id": "TR-0001"
+      }
+    },
+    {
+      "case": "D-39 malformed id",
+      "object": "D-39",
+      "instance": {
+        "id": "CNT-123",
+        "schema_version": "2.0",
+        "author_id": "A-001",
+        "scope": "author_learning",
+        "value": true,
+        "authorization_version": 1,
+        "effective_from": "2026-07-10T00:00:00Z",
+        "recorded_at": "2026-07-10T00:00:01Z",
+        "source_command_id": "CC-54",
+        "created_by": "M-18",
+        "trace_id": "TR-0001"
+      }
+    },
+    {
+      "case": "D-39 value not boolean",
+      "object": "D-39",
+      "instance": {
+        "id": "CNT-01J8Z9K3M4N5P6Q7R8S9T0V1WX",
+        "schema_version": "2.0",
+        "author_id": "A-001",
+        "scope": "author_learning",
+        "value": "false",
+        "authorization_version": 1,
+        "effective_from": "2026-07-10T00:00:00Z",
+        "recorded_at": "2026-07-10T00:00:01Z",
+        "source_command_id": "CC-54",
+        "created_by": "M-18",
+        "trace_id": "TR-0001"
+      }
+    },
+    {
+      "case": "D-39 unsupported schema_version",
+      "object": "D-39",
+      "instance": {
+        "id": "CNT-01J8Z9K3M4N5P6Q7R8S9T0V1WX",
+        "schema_version": "3.0",
+        "author_id": "A-001",
+        "scope": "author_learning",
+        "value": true,
+        "authorization_version": 1,
+        "effective_from": "2026-07-10T00:00:00Z",
+        "recorded_at": "2026-07-10T00:00:01Z",
+        "source_command_id": "CC-54",
+        "created_by": "M-18",
+        "trace_id": "TR-0001"
+      }
+    },
+    {
+      "case": "D-39 malformed source_command_id",
+      "object": "D-39",
+      "instance": {
+        "id": "CNT-01J8Z9K3M4N5P6Q7R8S9T0V1WX",
+        "schema_version": "2.0",
+        "author_id": "A-001",
+        "scope": "author_learning",
+        "value": true,
+        "authorization_version": 1,
+        "effective_from": "2026-07-10T00:00:00Z",
+        "recorded_at": "2026-07-10T00:00:01Z",
+        "source_command_id": "BADCMD",
+        "created_by": "M-18",
+        "trace_id": "TR-0001"
+      }
+    },
+    {
+      "case": "D-41 conflict_type unknown",
+      "object": "D-41",
+      "instance": {
+        "merge_id": "MG-0001",
+        "work_id": "W-001",
+        "source_branch_id": "BR-0002",
+        "target_branch_id": "MAIN",
+        "base_canon_seq": 120,
+        "source_head_seq": 138,
+        "target_head_seq": 216,
+        "status": "conflict",
+        "conflicts": [
+          {
+            "conflict_id": "CF-9",
+            "conflict_type": "vibes",
+            "target_ref": "X",
+            "source_ref": "Y",
+            "target_value": 1,
+            "source_value": 2,
+            "blocking": true
+          }
+        ],
+        "resolution_ids": [],
+        "created_at": "2026-07-10T06:30:00Z",
+        "created_by": "A-001",
+        "trace_id": "TR-0004"
+      }
+    },
+    {
+      "case": "D-43 missing hard_cap_cost_rmb",
+      "object": "D-43",
+      "instance": {
+        "budget_id": "BGT-0001",
+        "scope": "chapter",
+        "work_id": "W-001",
+        "baseline_calls": 36.358,
+        "baseline_cost_rmb": 1.4016,
+        "warn_ratio": 0.8,
+        "force_ratio": 1.3,
+        "parameters": {},
+        "version": 1,
+        "effective_from": "2026-07-10T00:00:00Z",
+        "created_by": "M-17"
+      }
+    }
+  ]
+}

@@ -1,0 +1,1205 @@
+{
+ "meta": {
+  "contract_id": "production-governance-increment-v2.3",
+  "version": "2.3",
+  "date": "2026-07-10",
+  "status": "architecture_increment_only_static_checked_not_runtime_verified",
+  "bases": {
+   "data_modules_events": "架构终审/机器可读/*_v2.0.json",
+   "model_governance": "模型治理/机器可读/模型治理增量_v2.2.json",
+   "consent_budget": "架构定稿/机器可读/授权时序契约_v2.1.json; 架构定稿/02_预算硬上限保证边界修订.md"
+  },
+  "preserves": [
+   "A2 v2.0 的 18 模块/43 对象/50 事件/7 命令/4 读模型及全部 7 个风险台账对象",
+   "A4 + 2.2.1 的 M-19/D-44..D-47/5 定向事件/RM-05/GovernModelDeployment 与 D-39 第 6 用途",
+   "A3 D-39 全局版本链 fold/撤权优先/重授权/重放不恢复/fail-closed；预算 P1/P2/P3 边界与 unknown 不重试不转移",
+   "A2 唯一正典化入口 CommitCanon、单写者、outbox+幂等、LLM 无写权限、已发布文本只更正/撤稿/stale"
+  ],
+  "no_deletions": true,
+  "evidence_grade": "[设计]+[静态核查]+[纸面推演]；无模型性能实测，无运行时验证",
+  "review_revision": "2.3"
+ },
+ "decision": {
+  "chosen": "新增独立模块 M-20 Production Governance & Asset Admission（L9），独占 D-48 GateDecision / D-49 AssetAdmissionRecord / D-50 MetricSnapshot；D-33 内容与版本仍由 M-15 单写，任何非草稿使用以 D-49 为唯一准入/可用权威。",
+  "authority_matrix": {
+   "generate_candidates": "M-06/M-08（M-03 规划候选）；只写草稿/候选与既有草稿存储，不写 D-33 准入态、D-49、正典或采纳记录",
+   "evaluate": "M-09 硬规则校验；M-10 在冻结 D-47 尺度/盲锚上评价并写 D-17；不得写 D-49 准入、D-20 正典、D-24 作者决定；不得用自评结果证明自身或派生资产正确",
+   "commit_work_facts": "仅 M-04 通过 CommitCanon（前置 ValidationPassed + GatePassed + 作者适用的 D-24）；M-20 的 blocking GateDecision 可阻断提交但无正典写权",
+   "adopt": "仅作者：M-16 记录 D-24；高分/通过闸门不等于采纳；采纳后才由 M-15 生成新 D-33 版本",
+   "asset_admit_use": "M-20 独占 D-49 准入/可用状态决策（含隔离、暂停、撤销、污染级联）；M-15 仍独占 D-33 内容/版本；读者/检索/导出/交付使用前必须检查 D-49",
+   "cross_work_promotion": "机制/策略晋升仅 M-14，须 D-30 预注册试验、独立重复与 D-39 授权；可复用资产跨作品使用须 D-49 scope 覆盖 + D-39 对应用途有效授权；M-20 不发放授权",
+   "author_consent": "M-18 独占 D-39（A3 规则不变）；撤权触发 M-20 立即阻断相关资产",
+   "author_text_protection": "作者确认/已发布文本永不因治理、模型升级、污染清理或回滚而自动改写；只能作者通过 D-24/D-38 生成新版本，历史版本保留"
+  },
+  "rejected": [
+   {
+    "option": "把资产准入/撤销交给 D-33 所有者 M-15 自审",
+    "why_rejected": "生产者同时做准入与撤销会形成自证；且交付侧有发布激励，无法独立裁定污染与跨作品影响。"
+   },
+   {
+    "option": "把闸门与指标治理塞进 M-17 运行时",
+    "why_rejected": "M-17 负责预算/重试/pin；预算压力会导致把质量闸门当成本开关，且与 A4 M-19 发布权、A3 预算边界混淆。"
+   },
+   {
+    "option": "让 M-10 自己裁定评审器误报/漏报并直接改阈值",
+    "why_rejected": "评审器自证且可用低置信/偏好标签规避误报统计；必须独立盲锚数据 + M-20 记录 GateDecision，新阈值只在新 D-47 尺度/预注册试验后生效。"
+   },
+   {
+    "option": "用加权总分作为放行/采纳唯一依据",
+    "why_rejected": "总分可掩盖硬错误、低置信与单维崩塌；本稿禁止单一总分，逐维+硬规则+偏差类别分别判定。"
+   },
+   {
+    "option": "污染后直接删除/覆盖受影响文本与历史评分",
+    "why_rejected": "破坏审计与作者事实；必须先阻断、保留原始证据，再清理派生缓存/索引/用例并标记报告 compromised；作者文本仅由作者改。"
+   }
+  ]
+ },
+ "objects_added": {
+  "D-48": {
+   "name": "GateDecision",
+   "owner": "M-20",
+   "description": "一次生产/资产/优化闸门裁定：记录输入、偏差类别（硬错误/作者有意创新/偏好/低置信）、结果、阈值引用与作者复核；不可变，作者复核追加新行。",
+   "required": [
+    "gate_decision_id",
+    "gate_type",
+    "scope",
+    "target_ref",
+    "rule_version",
+    "inputs_digest",
+    "deviation_classes",
+    "outcome",
+    "blocking",
+    "threshold_refs",
+    "evidence_refs",
+    "decided_by",
+    "decided_at",
+    "trace_id"
+   ],
+   "fields": {
+    "gate_decision_id": "string (GD-*)",
+    "gate_type": "enum(goal_drift, unattended_budget, rewrite_loop, repair_plot_deletion, low_confidence, hard_rule, asset_admission, contamination, evaluator_calibration, optimization_release)",
+    "scope": "object {level: scene|chapter|volume|book|run|asset|incident, work_id|null, id}",
+    "target_ref": "string",
+    "rule_version": "string",
+    "inputs_digest": "string — 被审输入哈希/版本摘要，可复核",
+    "deviation_classes": "string[] subset of [hard_error, author_intended_innovation, preference, low_confidence]",
+    "outcome": "enum(allow, allow_with_author_confirmation, allow_with_preference_note, needs_author, needs_more_evidence, repair_required, blocked, stopped)",
+    "blocking": "boolean",
+    "threshold_refs": "string[] — TH-*",
+    "evidence_refs": "string[]",
+    "author_resolution": "object? {decision_record_id, outcome, resolved_at, overridden_class} — 只允许非硬错误",
+    "decided_by": "const M-20",
+    "decided_at": "ISO datetime",
+    "trace_id": "string"
+   },
+   "versioning": "immutable；作者复核/新证据产生新 D-48 行并引用原 gate_decision_id",
+   "invariants": [
+    "硬错误/修复删情节/明确硬约束违反不可被作者或总分覆盖；只能修改上游约束并重新产出",
+    "偏好偏差永不单独构成 hard block；低置信不等于失败，必须 needs_more_evidence 或 needs_author",
+    "blocking=true 时禁止 CommitCanon、D-33 新版本发布、D-49 晋级与优化放行",
+    "任何总分/加权分不得作为输入替代硬规则与逐维结果"
+   ],
+   "evidence": "design"
+  },
+  "D-49": {
+   "name": "AssetAdmissionRecord",
+   "owner": "M-20",
+   "description": "D-33 资产准入与可用状态的唯一权威追加账本：隔离、独立验证、影子准入、可用、暂停、撤销、拒绝、墓碑；记录来源版本、派生依赖、作用域、授权水位与清理状态。",
+   "required": [
+    "admission_id",
+    "asset_id",
+    "asset_version",
+    "asset_class",
+    "content_hash",
+    "source_version_refs",
+    "derivation_deps",
+    "producer_module",
+    "validator_refs",
+    "independence_attestation",
+    "scope_works",
+    "consent_purpose",
+    "consent_watermark",
+    "validation_evidence_refs",
+    "admission_state",
+    "availability_state",
+    "cleanup_state",
+    "decided_by",
+    "decided_at",
+    "trace_id"
+   ],
+   "fields": {
+    "admission_id": "string (ADM-*)",
+    "asset_id": "string — D-33.asset_id",
+    "asset_version": "integer>=1",
+    "asset_class": "enum(work_fact, hypothesis, negative_case, experience_case, retrieval_cache, eval_set, delivery_asset)",
+    "content_hash": "string — 绑定资产内容；变更即新版本/新 ADM",
+    "source_version_refs": "object[] {object_id, version, content_hash}",
+    "derivation_deps": "string[] — 直接父资产 (asset_id@version)；无环 DAG",
+    "producer_module": "string — M-*",
+    "validator_refs": "object[] {validator_id, module_or_panel, scale_id|null, independent:boolean}",
+    "independence_attestation": "object {validator_not_in_derivation_closure:boolean, evidence_not_from_candidate:boolean, same_run_as_producer:boolean, attested_by, attested_at}",
+    "scope_works": "string[]|null — null 仅限无作品绑定且已验证授权范围的通用经验/评测集",
+    "consent_purpose": "string|null — D-39 用途名",
+    "consent_watermark": "integer>=0 — 验证时 D-39 版本下界",
+    "validation_evidence_refs": "string[]",
+    "admission_state": "enum(quarantined, validated, admitted_shadow, active, suspended, revoked, rejected, tombstoned)",
+    "availability_state": "enum(blocked, shadow_only, usable, withdrawn, tombstoned)",
+    "cleanup_state": "object {blocked_at|null, cleaned_at|null, tombstoned_at|null, affected_works, review_required_refs}",
+    "reason_code": "string",
+    "decided_by": "const M-20",
+    "decided_at": "ISO datetime",
+    "seq": "integer>=1 — 同一 asset_id@version 追加序号",
+    "trace_id": "string"
+   },
+   "versioning": "append-only；当前状态=同一 asset_id@version 最大 seq；CAS expected_seq；幂等键 admission_id/command",
+   "invariants": [
+    "单写者 M-20；D-33 内容/版本单写者仍为 M-15；非草稿使用前必须以最新 D-49 为准同步检查，读缓存必须 fail-closed",
+    "quarantined/validated 也不可用于生产；仅 active+usable 可生产使用；admitted_shadow+shadow_only 仅限影子探针",
+    "验证器/证据不得来自候选自身派生闭包、同一生产运行或由候选生成的评分；自证一律拒绝",
+    "任一祖先被标记污染：同一事务步骤内先阻断其全部后代并禁止新读，再清理；不得用受污染后代证明祖先或后代正确",
+    "撤销/墓碑不可回到 active/validated；重新准入必须是新资产/新版本+新 ADM",
+    "作者确认文本 content_hash 在清理/回滚中永不改变，只标记 review_required"
+   ],
+   "evidence": "design"
+  },
+  "D-50": {
+   "name": "MetricSnapshot",
+   "owner": "M-20",
+   "description": "按指标字典计算的不可变快照：分子/分母、观察窗、缺失、来源、阈值引用与证据等级；不存跨维加权总分。",
+   "required": [
+    "snapshot_id",
+    "metric_id",
+    "metric_version",
+    "scope_level",
+    "subject_ref",
+    "numerator",
+    "denominator",
+    "unit",
+    "observation_window",
+    "missing",
+    "source_refs",
+    "threshold_ref",
+    "computed_by",
+    "computed_at",
+    "evidence_grade",
+    "trace_id"
+   ],
+   "fields": {
+    "snapshot_id": "string (MS-*)",
+    "metric_id": "string — 指标字典 id",
+    "metric_version": "string",
+    "scope_level": "enum(scene, chapter, volume, book, batch, incident, month)",
+    "subject_ref": "string",
+    "numerator": "number",
+    "denominator": "number",
+    "value": "number|null — 仅在分母>0且指标定义允许时计算；缺失不得补 0",
+    "unit": "string",
+    "observation_window": "object {from, to, rule}",
+    "missing": "object {missing_count, policy_applied}",
+    "source_refs": "string[]",
+    "threshold_ref": "string|null — TH-* 或 null(仅观测)",
+    "threshold_status": "enum(hard_zero, provisional, calibrated, observation_only)",
+    "computed_by": "M-20",
+    "computed_at": "ISO datetime",
+    "evidence_grade": "enum(design_uncalibrated, static_fixture, production_observed)",
+    "trace_id": "string"
+   },
+   "versioning": "immutable append-only",
+   "invariants": [
+    "任何跨维总分/综合分不得写入或替代逐指标快照",
+    "分母/观察窗/缺失必须在快照中显式；分母为 0 只能标 missing/not_applicable",
+    "evidence_grade=production_observed 才能进入实测阈值复标；静态/假设不得标实测"
+   ],
+   "evidence": "design"
+  }
+ },
+ "objects_patched": {
+  "D-33": {
+   "owner_unchanged": "M-15",
+   "description_patch": "资产内容、版本、发布仍归 M-15；新增资产类别、来源版本、派生依赖、作用域、作者确认标志与 D-49 准入引用；非草稿使用以 D-49 状态为唯一权威。",
+   "required_add": [
+    "asset_class",
+    "author_confirmed"
+   ],
+   "fields_add": {
+    "asset_class": "enum(work_fact, hypothesis, negative_case, experience_case, retrieval_cache, eval_set, delivery_asset)",
+    "provenance_refs": "object[] {object_id, version, content_hash} — 非草稿使用必填",
+    "derivation_deps": "string[] — 直接父资产 (asset_id@version)；无环",
+    "scope_works": "string[]|null — 允许使用的作品范围",
+    "consent_purpose": "string|null — 使用的 D-39 用途",
+    "author_confirmed": "boolean — true 表示作者确认/已发布文本，内容不可被系统自动改写",
+    "admission_id": "string|null — 指向最新 D-49；非草稿使用必填"
+   },
+   "field_rules": [
+    "旧资产无 admission_id 时只读标 legacy_unadmitted，不计为可用；迁移前 fail-closed",
+    "author_confirmed=true 的版本不可被清理/回滚/模型升级改写；修订只能作者决定生成新版本",
+    "D-33.status 保留交付生命周期（draft/reviewed/published/archived），可用性只看 D-49.availability_state"
+   ],
+   "invariants_add": [
+    "任何非草稿读取/检索/导出/发布前检查 D-49 最新状态；版本/授权水位不匹配即拒绝",
+    "派生资产必须记录直接来源版本，便于污染级联与作者文本保护",
+    "author_confirmed=true 的文本内容不可被治理清理/模型升级/回滚自动改写，只可追加作者确认的新版本"
+   ]
+  }
+ },
+ "read_models_added": [
+  {
+   "read_model_id": "RM-06",
+   "name": "ProductionGovernanceView",
+   "owner_module": "M-20",
+   "projection_kind": "view",
+   "source_objects": [
+    "D-48",
+    "D-49",
+    "D-50",
+    "D-33"
+   ],
+   "source_events": [
+    "GateDecided",
+    "AssetAdmissionDecided",
+    "ConsentChanged",
+    "EvalLowConfidence",
+    "BudgetWarning"
+   ],
+   "invalidations": [
+    "GateDecided",
+    "AssetAdmissionDecided",
+    "ConsentChanged"
+   ],
+   "built_from_sequence_field": "built_from_sequence",
+   "staleness_policy": "fail_closed_for_usage",
+   "rebuild_via": "project latest D-48/D-49 rows + metric snapshots; this view is display-only; authoritative block check reads D-49/D-48 directly",
+   "authorization_scope": "work_scoped + author-scoped aggregate",
+   "status": "active",
+   "created_at": "2026-07-10T00:00:00Z"
+  }
+ ],
+ "events_added": [
+  {
+   "name": "AssetAdmissionDecided",
+   "producer": "M-20",
+   "consumers": [
+    "M-15",
+    "M-07",
+    "M-13",
+    "M-14",
+    "M-16"
+   ],
+   "payload": [
+    "admission_id",
+    "asset_id",
+    "asset_version",
+    "asset_class",
+    "action",
+    "admission_state",
+    "availability_state",
+    "scope_works",
+    "taint_roots",
+    "affected_works",
+    "cleanup_required",
+    "trace_id"
+   ],
+   "sync": false,
+   "delivery": "targeted",
+   "effect": "M-15 blocks delivery/updates admission_ref; M-07 evicts index/cache entries; M-13 quarantines derived cases/mechanisms; M-14 invalidates trials/learning evidence; M-16 notifies author. Authoritative availability is D-49; all readers must check D-49 synchronously."
+  },
+  {
+   "name": "GateDecided",
+   "producer": "M-20",
+   "consumers": [
+    "M-11",
+    "M-16",
+    "M-17"
+   ],
+   "payload": [
+    "gate_decision_id",
+    "gate_type",
+    "scope",
+    "target_ref",
+    "deviation_classes",
+    "outcome",
+    "blocking",
+    "threshold_refs",
+    "trace_id"
+   ],
+   "sync": false,
+   "delivery": "targeted",
+   "effect": "M-11 stops repair/rewrite on stop/blocked; M-17 pauses unattended task on stopped; M-16 surfaces decision to author. Never rewrites canon or published text."
+  }
+ ],
+ "events_patched": {
+  "ConsentChanged": {
+   "consumers_add": [
+    "M-20"
+   ],
+   "reason": "撤权触发 D-49 立即阻断/暂停相关资产"
+  },
+  "EvalLowConfidence": {
+   "consumers_add": [
+    "M-20"
+   ],
+   "reason": "低置信只进 needs_more_evidence/needs_author，不得直接判失败"
+  },
+  "GateFailed": {
+   "consumers_add": [
+    "M-20"
+   ],
+   "reason": "区分硬错误、偏好、作者有意创新"
+  },
+  "RepairExhausted": {
+   "consumers_add": [
+    "M-20"
+   ],
+   "reason": "循环/轮次停止条件与作者升级"
+  },
+  "BudgetWarning": {
+   "consumers_add": [
+    "M-20"
+   ],
+   "reason": "无人值守预算门禁与停止条件"
+  }
+ },
+ "commands_added": [
+  {
+   "name": "ResolveGateByAuthor",
+   "issuer": "M-16",
+   "handlers": [
+    "M-20"
+   ],
+   "sync": true,
+   "single_target": true,
+   "payload": [
+    "command_id",
+    "gate_decision_id",
+    "author_decision_id",
+    "resolution",
+    "override_class",
+    "reason",
+    "expected_gate_seq"
+   ],
+   "resolution_enum": [
+    "accept",
+    "revise",
+    "request_more_evidence"
+   ],
+   "override_class_enum": [
+    "preference",
+    "author_intended_innovation"
+   ],
+   "idempotency": "command_id；同命令同 payload 返回首回执；expected_gate_seq CAS；硬错误 override 一律拒绝",
+   "notes": "M-16 只记作者 D-24 并发起；M-20 唯一处理并追加新 D-48；不得覆盖 blocking 的 hard_error/consent/预算硬停。"
+  }
+ ],
+ "modules_added": [
+  {
+   "id": "M-20",
+   "name": "Production Governance & Asset Admission",
+   "layer": "L9",
+   "phase": "PH1",
+   "responsibility": "独立于生成/评审/交付的生产治理：闸门裁定与偏差分类、资产隔离/准入/可用/撤销/污染级联账本、指标字典与评审器校准审计；不生成、不评价模型输出、不写正典/资产内容/授权。",
+   "owns": [
+    "D-48",
+    "D-49",
+    "D-50"
+   ],
+   "reads": [
+    "D-01",
+    "D-17",
+    "D-23",
+    "D-24",
+    "D-33",
+    "D-36",
+    "D-39",
+    "D-43",
+    "D-47",
+    "D-31"
+   ],
+   "inputs": [
+    "EvalLowConfidence",
+    "GateFailed",
+    "RepairExhausted",
+    "BudgetWarning",
+    "ConsentChanged",
+    "ResolveGateByAuthor"
+   ],
+   "outputs": [
+    "D-48",
+    "D-49",
+    "D-50"
+   ],
+   "events_emitted": [
+    "AssetAdmissionDecided",
+    "GateDecided"
+   ],
+   "events_consumed": [
+    "EvalLowConfidence",
+    "GateFailed",
+    "RepairExhausted",
+    "BudgetWarning",
+    "ConsentChanged"
+   ],
+   "broadcast_subscriptions": [],
+   "commands_issued": [],
+   "commands_handled": [
+    "ResolveGateByAuthor"
+   ],
+   "internal_signals_emitted": [],
+   "internal_signals_consumed": [],
+   "transaction_boundary": "单写事务：D-48/D-49/D-50 追加 + 幂等回执 + outbox(AssetAdmissionDecided/GateDecided) + processed_messages；污染阻断先在 D-49 提交 blocked 状态",
+   "idempotency": "gate_decision_id/admission_id/command_id；D-49 以 asset_id@version+expected_seq CAS；重复事件忽略",
+   "failure_recovery": "状态查询 fail-closed；清理任务可重放但保持幂等；未完成 cleanup 保持 suspended/revoked 阻断；事件重投不改变已定状态",
+   "acceptance": "无 D-49 active+usable 不得生产使用；自证验证被拒；污染告警同一步阻断全部后代；撤销不可回活；作者文本哈希不变；无单一总分闸门",
+   "derived_read_models_owned": [
+    "RM-06"
+   ]
+  }
+ ],
+ "modules_patched": {
+  "M-16": {
+   "events_consumed_add": [
+    "AssetAdmissionDecided",
+    "GateDecided"
+   ],
+   "commands_issued_add": [
+    "ResolveGateByAuthor"
+   ],
+   "responsibility_patch": "作者工作台展示阻塞/需复核/低置信/偏好提示；作者只可对 preference/author_intended_innovation 经 D-24+ResolveGateByAuthor 复核；硬错误/授权/预算硬停不可覆盖。"
+  },
+  "M-11": {
+   "events_consumed_add": [
+    "GateDecided"
+   ],
+   "responsibility_patch": "收到 stop/blocked 立即停止修复循环；修复 diff 删除关键情节/事实视为硬错误并回滚候选。"
+  },
+  "M-17": {
+   "events_consumed_add": [
+    "GateDecided"
+   ],
+   "responsibility_patch": "GateDecided=stopped 时暂停无人值守任务，不自动换模型/降级硬约束；预算 unknown 仍走 A3 paused_billing_unknown。"
+  },
+  "M-15": {
+   "events_consumed_add": [
+    "AssetAdmissionDecided"
+   ],
+   "responsibility_patch": "D-33 仍唯一写者；交付/发布前检查 D-49 availability=usable；收到撤销/暂停阻断交付并标记作者文本 review_required，不改写已确认文本。"
+  },
+  "M-07": {
+   "events_consumed_add": [
+    "AssetAdmissionDecided"
+   ],
+   "responsibility_patch": "从检索/向量/上下文缓存逐出 suspended/revoked/tombstoned 资产；读取前同步检查 D-49，fail-closed。"
+  },
+  "M-13": {
+   "events_consumed_add": [
+    "AssetAdmissionDecided"
+   ],
+   "responsibility_patch": "派生案例/机制随资产暂停/撤销而隔离或下线；不得将受污染案例作为正例或晋升证据。"
+  },
+  "M-14": {
+   "events_consumed_add": [
+    "AssetAdmissionDecided"
+   ],
+   "responsibility_patch": "受污染资产相关试验/归因标记 compromised 并从阈值统计剔除；跨作品晋升需 D-49 scope+D-39 授权+独立验证。"
+  }
+ },
+ "layers_patch": [
+  {
+   "layer": "L9",
+   "modules_add": [
+    "M-20"
+   ]
+  }
+ ],
+ "thresholds_added": [
+  {
+   "id": "TH-GOV-001",
+   "meaning": "soft goal drift ratio triggering author review (hard contradictions tolerate 0)",
+   "value": 0.1,
+   "status": "C_initial",
+   "owner": "M-20",
+   "gate_effect": "provisional review trigger; never auto-overrides explicit D-23",
+   "basis": "uncalibrated placeholder; calibrate on blind anchors before hard use"
+  },
+  {
+   "id": "TH-GOV-002",
+   "meaning": "max consecutive unattended chapters before mandatory author checkpoint",
+   "value": 3,
+   "status": "C_initial",
+   "owner": "M-20",
+   "gate_effect": "author checkpoint; no further unattended chapter",
+   "basis": "product safety placeholder; not measured"
+  },
+  {
+   "id": "TH-GOV-003",
+   "meaning": "max consecutive no-gain rewrite rounds",
+   "value": 2,
+   "status": "C_initial",
+   "owner": "M-20",
+   "gate_effect": "stop and escalate to author",
+   "basis": "aligned with TH-REPAIR-001/002; not measured"
+  },
+  {
+   "id": "TH-GOV-004",
+   "meaning": "allowed deletion/overwrite of required plot, key facts or promise evidence during repair",
+   "value": 0,
+   "status": "hard_rule",
+   "owner": "M-20",
+   "gate_effect": "hard block and reject repair candidate",
+   "basis": "structural invariant; deleting plot cannot count as repair success"
+  },
+  {
+   "id": "TH-GOV-005",
+   "meaning": "consecutive low-confidence outcomes before mandatory author escalation",
+   "value": 2,
+   "status": "C_initial",
+   "owner": "M-20",
+   "gate_effect": "needs_author (not fail)",
+   "basis": "provisional; calibrate with evaluator abstention study"
+  },
+  {
+   "id": "TH-ASSET-001",
+   "meaning": "independent validators required before admission validation",
+   "value": 1,
+   "status": "hard_rule",
+   "owner": "M-20",
+   "gate_effect": "reject self-certifying evidence",
+   "basis": "structural invariant"
+  },
+  {
+   "id": "TH-ASSET-002",
+   "meaning": "quarantine max age without validated evidence (days)",
+   "value": 7,
+   "status": "C_initial",
+   "owner": "M-20",
+   "gate_effect": "auto-reject stale quarantine",
+   "basis": "provisional; operationally configurable"
+  },
+  {
+   "id": "TH-ASSET-003",
+   "meaning": "max descendants allowed usable after taint alarm",
+   "value": 0,
+   "status": "hard_rule",
+   "owner": "M-20",
+   "gate_effect": "immediate recursive block",
+   "basis": "structural invariant"
+  },
+  {
+   "id": "TH-ASSET-004",
+   "meaning": "target cleanup tombstone deadline after block (hours)",
+   "value": 24,
+   "status": "C_initial",
+   "owner": "M-20",
+   "gate_effect": "alert if cleanup pending; block already effective",
+   "basis": "provisional target; not an SLA measured value"
+  },
+  {
+   "id": "TH-MET-001",
+   "meaning": "evaluator false-negative rate max (blind-anchor confirmed bad rated pass)",
+   "value": 0.05,
+   "status": "C_initial",
+   "owner": "M-20",
+   "gate_effect": "suspend auto-gate claims/recalibrate",
+   "basis": "provisional target; denominator = anchor-confirmed bad items"
+  },
+  {
+   "id": "TH-MET-002",
+   "meaning": "evaluator false-positive rate max (blind-anchor confirmed clean rated fail)",
+   "value": 0.05,
+   "status": "C_initial",
+   "owner": "M-20",
+   "gate_effect": "restrict auto-reject; recalibrate",
+   "basis": "provisional target; denominator = clean anchor items; see A2 E4 n=72 two-sided/59 one-sided"
+  },
+  {
+   "id": "TH-MET-003",
+   "meaning": "evaluator abstention rate max",
+   "value": 0.15,
+   "status": "C_initial",
+   "owner": "M-20",
+   "gate_effect": "increase sampling/author review",
+   "basis": "provisional target; abstention is not failure"
+  },
+  {
+   "id": "TH-MET-004",
+   "meaning": "blind anchor agreement floor",
+   "value": 0.8,
+   "status": "C_initial",
+   "owner": "M-20",
+   "gate_effect": "recalibrate evaluator",
+   "basis": "provisional; paired preference agreement excl. ties"
+  },
+  {
+   "id": "TH-MET-005",
+   "meaning": "anchor score drift delta alert; identity/tokenizer/scale mismatch tolerance=0",
+   "value": 0.1,
+   "status": "C_initial",
+   "owner": "M-20",
+   "gate_effect": "freeze gate use and revalidate",
+   "basis": "score delta provisional; identity mismatch always hard (A4)"
+  },
+  {
+   "id": "TH-MET-006",
+   "meaning": "eval/held-out leakage overlap tolerance",
+   "value": 0,
+   "status": "hard_rule",
+   "owner": "M-20",
+   "gate_effect": "quarantine dataset, invalidate affected scores",
+   "basis": "structural invariant"
+  },
+  {
+   "id": "TH-MET-007",
+   "meaning": "min clean anchor items per genre stratum for <=5% two-sided 95% upper bound",
+   "value": 72,
+   "status": "derived_from_A2_E4",
+   "owner": "M-20",
+   "gate_effect": "no stratum-level <=5% claim below n",
+   "basis": "A2 E4: 0/72 two-sided 95% upper <=5% (one-sided n=59); not measured"
+  },
+  {
+   "id": "TH-MET-008",
+   "meaning": "evaluator pass/fail flip rate max on blind repeat",
+   "value": 0.05,
+   "status": "C_initial",
+   "owner": "M-20",
+   "gate_effect": "freeze automated gate, re-score",
+   "basis": "provisional; audit sample"
+  },
+  {
+   "id": "TH-OPT-001",
+   "meaning": "primary quality dimension non-inferiority margin (paired)",
+   "value": 0.03,
+   "status": "C_initial",
+   "owner": "M-20",
+   "gate_effect": "pre-register before trial; CI rule",
+   "basis": "provisional; must be pre-registered per trial, not fitted post hoc"
+  },
+  {
+   "id": "TH-OPT-002",
+   "meaning": "candidate diversity floor for release",
+   "value": "pre_registered_per_trial",
+   "status": "must_preregister",
+   "owner": "M-20",
+   "gate_effect": "if unregistered evidence -> insufficient",
+   "basis": "structure-dependent; no universal measured value"
+  },
+  {
+   "id": "TH-REC-001",
+   "meaning": "duplicate side effects (canon commit/publish/charge) tolerance",
+   "value": 0,
+   "status": "hard_rule",
+   "owner": "M-20",
+   "gate_effect": "halt replay and audit",
+   "basis": "structural invariant"
+  }
+ ],
+ "state_machines_added": {
+  "AssetAdmission": {
+   "applies_to": "D-49 (authoritative admission/availability for D-33); D-33 content/version owner M-15 unchanged",
+   "states": [
+    "quarantined",
+    "validated",
+    "admitted_shadow",
+    "active",
+    "suspended",
+    "revoked",
+    "rejected",
+    "tombstoned"
+   ],
+   "availability_by_state": {
+    "quarantined": "blocked",
+    "validated": "blocked",
+    "admitted_shadow": "shadow_only",
+    "active": "usable",
+    "suspended": "blocked",
+    "revoked": "withdrawn",
+    "rejected": "blocked",
+    "tombstoned": "tombstoned"
+   },
+   "transitions": [
+    {
+     "from": null,
+     "to": "quarantined",
+     "guard": "submitted_with_idempotency_key AND source_version_refs_complete AND derivation_deps_acyclic"
+    },
+    {
+     "from": "quarantined",
+     "to": "validated",
+     "guard": "independent_validation_passed AND validator_not_in_closure AND sources_available AND consent_ok AND no_taint_flag"
+    },
+    {
+     "from": "quarantined",
+     "to": "rejected",
+     "guard": "validation_failed OR source_missing OR consent_denied OR quarantine_expired"
+    },
+    {
+     "from": "quarantined",
+     "to": "suspended",
+     "guard": "taint_flag_or_consent_revoked"
+    },
+    {
+     "from": "validated",
+     "to": "admitted_shadow",
+     "guard": "M-20_admission_decision AND scope_works_and_consent_valid"
+    },
+    {
+     "from": "validated",
+     "to": "rejected",
+     "guard": "admission_denied"
+    },
+    {
+     "from": "admitted_shadow",
+     "to": "active",
+     "guard": "shadow_probe_passed AND consent_still_valid AND scope_ok AND no_taint_alert"
+    },
+    {
+     "from": "admitted_shadow",
+     "to": "suspended",
+     "guard": "taint_alert OR consent_changed OR source_retracted OR drift"
+    },
+    {
+     "from": "active",
+     "to": "suspended",
+     "guard": "taint_alert OR consent_changed OR source_retracted OR drift"
+    },
+    {
+     "from": "active",
+     "to": "revoked",
+     "guard": "confirmed_poisoning OR confirmed_misjudgment OR author_withdrawal OR consent_revoked OR legal_hold"
+    },
+    {
+     "from": "admitted_shadow",
+     "to": "revoked",
+     "guard": "confirmed_poisoning OR confirmed_misjudgment OR consent_revoked"
+    },
+    {
+     "from": "validated",
+     "to": "revoked",
+     "guard": "confirmed_poisoning OR consent_revoked"
+    },
+    {
+     "from": "suspended",
+     "to": "revoked",
+     "guard": "cleanup_confirms_taint OR revalidation_failed"
+    },
+    {
+     "from": "suspended",
+     "to": "tombstoned",
+     "guard": "cascade_cleanup_complete"
+    },
+    {
+     "from": "revoked",
+     "to": "tombstoned",
+     "guard": "cascade_cleanup_complete AND retention_ok"
+    },
+    {
+     "from": "rejected",
+     "to": "tombstoned",
+     "guard": "retention_elapsed"
+    }
+   ],
+   "cascade_rules": [
+    "taint_alarm 在同一步递归把根及全部后代置为 suspended+blocked（后代若已 active/admitted_shadow/validated/quarantined）；后代不得保持 usable/shadow_only",
+    "confirmed revoke 递归把根及全部后代置为 revoked+withdrawn；未确认的独立分支经独立重验且证明不依赖污染源后才可保留（不得自动）",
+    "tombstoned 不可回到任何状态；重新准入必须新 asset_id 或新 asset_version + 新 ADM 记录",
+    "任何清理/回滚不得修改 author_confirmed=true 的文本 content_hash；只写 review_required 引用"
+   ],
+   "forbidden": [
+    "quarantined->active",
+    "validated->active without shadow",
+    "suspended->active without new admission",
+    "revoked->active",
+    "tombstoned->validated",
+    "any->active when validator_derived_from_candidate"
+   ]
+  }
+ },
+ "protocols": {
+  "authority_matrix": {
+   "generate_candidates": "M-06/M-08 only (draft/staging); no canon, no D-49, no adoption",
+   "evaluate": "M-09 hard validation, M-10 evaluation under frozen D-47; no admission/canon/adoption authority; no self-certification",
+   "commit_work_fact": "M-04 via CommitCanon only after ValidationPassed+GatePassed and applicable D-24; M-20 blocking decision stops commit",
+   "adopt": "author via M-16 D-24 only; scores/gates never auto-adopt; adoption of text creates new D-33 version via M-15",
+   "asset_admit": "M-20 D-49 only; M-15 D-33 content only; use requires D-49 active+usable checked synchronously",
+   "cross_work_promotion": "mechanism/policy M-14 D-30 trials+D-39; reusable asset D-49 scope+D-39 consent+independent validation; no authority bypass",
+   "consent": "M-18 D-39 only (A3 fold rules); revocation triggers immediate blocking",
+   "publish_delivery": "M-15 only after D-49 usable + author publish decision; no auto-publish"
+  },
+  "deviation_classes": {
+   "hard_error": {
+    "definition": "违反硬约束/正典事实/授权/硬规则（含修复删关键情节、POV 越界、时代硬错、同意被拒）",
+    "gate_action": "blocked, non_overridable",
+    "author_power": "只能修改上游约束/重新生成，不能覆盖本条"
+   },
+   "author_intended_innovation": {
+    "definition": "偏离套路/体裁预期但符合作者明确 D-23/D-24 意图，且无硬错误",
+    "gate_action": "allow_with_author_confirmation (needs_author until D-24)",
+    "author_power": "作者确认后放行并记录创新证据"
+   },
+   "preference": {
+    "definition": "风格/节奏/口味差异，无硬约束违反",
+    "gate_action": "allow_with_preference_note; never hard block",
+    "author_power": "作者可采纳或忽略"
+   },
+   "low_confidence": {
+    "definition": "评价置信不足/评审器弃权，不等于失败",
+    "gate_action": "needs_more_evidence or needs_author (add sampling); never auto-fail",
+    "author_power": "作者可要求更多证据或自行判断"
+   },
+   "separation_rule": "先判硬错误/同意/预算硬停；再判低置信；再区分偏好与作者有意创新；禁止把三者混为单一总分或单一标签"
+  },
+  "gate_rules": [
+   {
+    "gate_type": "hard_rule",
+    "condition": "any hard_error or explicit D-23/D-01 hard contradiction",
+    "outcome": "blocked",
+    "blocking": true
+   },
+   {
+    "gate_type": "repair_plot_deletion",
+    "condition": "repair diff deletes/overwrites required beat/fact/promise evidence (TH-GOV-004)",
+    "outcome": "blocked",
+    "blocking": true
+   },
+   {
+    "gate_type": "unattended_budget",
+    "condition": "billing_state=unknown -> stopped (paused_billing_unknown); budget ratio > TH-BUDGET-002 -> stopped; ratio >= TH-BUDGET-001 -> degrade optional only per A2/A3 order",
+    "outcome": "stopped",
+    "blocking": true
+   },
+   {
+    "gate_type": "rewrite_loop",
+    "condition": "repair_round > TH-REPAIR-001 OR no_gain_rounds >= TH-GOV-003 OR same_signature_repeat >= TH-REPAIR-002",
+    "outcome": "stopped",
+    "blocking": true
+   },
+   {
+    "gate_type": "goal_drift",
+    "condition": "hard contradiction -> blocked; soft drift ratio >= TH-GOV-001 without author intent -> needs_author; author-intended -> allow_with_author_confirmation",
+    "outcome": "needs_author",
+    "blocking": false
+   },
+   {
+    "gate_type": "low_confidence",
+    "condition": "confidence < TH-EVAL-001 OR consecutive_low_conf >= TH-GOV-005 -> needs_more_evidence/needs_author; never fail solely",
+    "outcome": "needs_author",
+    "blocking": false
+   },
+   {
+    "gate_type": "preference",
+    "condition": "only preference deviations and all hard checks pass -> allow_with_preference_note",
+    "outcome": "allow_with_preference_note",
+    "blocking": false
+   },
+   {
+    "gate_type": "innovation",
+    "condition": "author_intended_innovation and no hard error -> allow_with_author_confirmation after D-24; before D-24 needs_author",
+    "outcome": "allow_with_author_confirmation",
+    "blocking": false
+   },
+   {
+    "gate_type": "unattended_checkpoint",
+    "condition": "unattended consecutive chapters >= TH-GOV-002 -> author checkpoint before next chapter",
+    "outcome": "needs_author",
+    "blocking": true
+   }
+  ],
+  "unattended_stop_conditions": {
+   "requires_explicit_author_D24": true,
+   "max_consecutive_chapters_ref": "TH-GOV-002",
+   "budget_warn_ref": "TH-BUDGET-001",
+   "budget_hard_ref": "TH-BUDGET-002",
+   "billing_unknown_action": "pause_in_paused_billing_unknown_no_retry_no_failover_no_switch_model",
+   "rewrite_cap_ref": "TH-REPAIR-001",
+   "no_gain_cap_ref": "TH-GOV-003",
+   "low_conf_cap_ref": "TH-GOV-005",
+   "escalate_to": "M-16 author queue; keep checkpoint; never auto-adopt or auto-commit",
+   "stop_does_not_relax": [
+    "hard_rule",
+    "consent",
+    "visibility",
+    "budget_reservation",
+    "audit"
+   ]
+  },
+  "asset_admission": {
+   "authority": "D-49 M-20; D-33 M-15",
+   "classes": {
+    "work_fact": {
+     "source": "author-confirmed or canon-derived",
+     "isolation": "read-only reference; author_confirmed immutable",
+     "validation": "lineage + author decision + hard consistency"
+    },
+    "hypothesis": {
+     "source": "learning/planner speculation",
+     "isolation": "never promoted as fact or positive example without independent evidence",
+     "validation": "pre-registered trial or independent evidence; testable scope"
+    },
+    "negative_case": {
+     "source": "failure examples",
+     "isolation": "negative-only; never used as positive exemplar",
+     "validation": "source audit + independent label; scope-limited"
+    },
+    "experience_case": {
+     "source": "derived from high-scored work",
+     "isolation": "quarantine; cross-work requires scope+consent+independent validation",
+     "validation": "validator not in derivation closure; must not rely on same eval run that scored source"
+    },
+    "retrieval_cache": {
+     "source": "index/cache derivation",
+     "isolation": "derived shadow; always evictable; never authoritative",
+     "validation": "built_from_sequence + source availability + consent watermark"
+    },
+    "eval_set": {
+     "source": "anchors/held-out test sets",
+     "isolation": "sealed; never in generation context/retrieval; leakage overlap=0",
+     "validation": "provenance, blinding, leakage scan; independent curator"
+    },
+    "delivery_asset": {
+     "source": "chapter/derivative publication artifacts",
+     "isolation": "new version only; published versions immutable",
+     "validation": "author publish decision + D-49 usable + source version refs"
+    }
+   },
+   "independence_rule": "validator not producer, not in candidate's derivation closure (ancestors/descendants), not consuming candidate outputs as evidence, not the same evaluation run whose score motivated the candidate; attestation recorded in D-49",
+   "idempotent_commit": "D-49 keyed by admission_id + asset_id@version + seq; resubmission with same key/payload returns first record; conflict rejected",
+   "read_gate": "all non-draft use synchronously checks latest D-49 availability (active+usable; shadow_only only for shadow probe); D-49 unavailable or lagging -> fail-closed",
+   "quarantine_default": "new/unknown/legacy-unadmitted asset is blocked; no implicit admission from score or publication"
+  },
+  "taint_cascade": {
+   "first_block_then_clean": true,
+   "order": [
+    "detect_or_report",
+    "mark_root_and_all_descendants_suspended_blocked_in_one_step",
+    "block_new_reads_and_pause_dependent_tasks",
+    "notify_author_and_owners",
+    "collect_cleanup_evidence",
+    "revoke_or_revalidate_independently",
+    "tombstone_derived_cache_index",
+    "mark_affected_author_text_review_required"
+   ],
+   "descendant_definition": "transitive closure of D-33.derivation_deps and D-49.derivation_deps; also index/cache entries and cases built from asset",
+   "contaminated_evidence_inadmissible": true,
+   "affected_published_text_action": "mark review_required; never auto rewrite; author decides D-38/new version; historical versions immutable",
+   "cross_work_rollback": "all works in scope_works/affected_works flagged; unpublished drafts quarantined/regenerated from clean canon; published versions preserved and flagged; derived indexes/caches tombstoned; eval reports compromised excluded from thresholds",
+   "no_self_certification": "descendant of flagged asset cannot be validator or evidence for root or any descendant; attempts rejected and logged"
+  },
+  "author_text_protection": {
+   "author_confirmed_immutable": true,
+   "never_auto_rewrite": [
+    "D-33 author_confirmed versions",
+    "published versions",
+    "D-18/D-20 canon facts",
+    "D-24 decisions",
+    "D-39 consent"
+   ],
+   "allowed_actions": [
+    "flag review_required",
+    "block further distribution when legal/consent requires",
+    "create new version only on author decision",
+    "append RevisionRecord D-38"
+   ],
+   "auto_modified_counter_must_equal": 0
+  },
+  "metric_principles": {
+   "single_total_score_allowed": false,
+   "no_total_score_in_gate": true,
+   "required_dimensions_in_gate": [
+    "hard_rules",
+    "dimension_scores_vector",
+    "confidence",
+    "deviation_classes"
+   ],
+   "denominator_explicit": true,
+   "missing_never_zero_filled": true,
+   "thresholds_unless_hard_rule_are_provisional": true,
+   "evidence_grades": [
+    "design_uncalibrated",
+    "static_fixture",
+    "production_observed"
+   ],
+   "no_model_performance_measured_this_round": true
+  },
+  "evaluator_calibration": {
+   "blind_anchor_required": true,
+   "anchor_labels_independent_of_evaluator": true,
+   "anchor_set": "curated by independent blind reviewers (author/reader panel or external raters) without seeing system scores; labels+hashes frozen in D-47; M-20 audits independence/leakage",
+   "stratified_by": [
+    "genre",
+    "length_band",
+    "pov",
+    "scene_function"
+   ],
+   "min_clean_anchors_per_genre_stratum_ref": "TH-MET-007",
+   "required_metrics": [
+    "M-EVAL-01 false_negative",
+    "M-EVAL-02 false_positive",
+    "M-EVAL-03 abstention",
+    "M-EVAL-04 preference_agreement",
+    "M-EVAL-05 long_term_calibration",
+    "M-EVAL-06 anchor_drift",
+    "M-EVAL-07 leakage",
+    "M-EVAL-08 stratum_coverage",
+    "M-EVAL-09 flip_rate",
+    "M-EVAL-10 shortcut_bias"
+   ],
+   "on_threshold_breach": "M-20 records evaluator_calibration GateDecision; suspend automated hard rejections/auto-gate for affected stratum; recalibrate or publish new D-47 scale; old D-17 unchanged",
+   "gaming_controls": [
+    "hidden anchors refreshed per round",
+    "anchor score clustering check",
+    "matched length/format probes",
+    "score-vs-length correlation audit",
+    "duplicate/near-duplicate split scan",
+    "cross-stratum reporting; no pooled-only claim"
+   ]
+  },
+  "optimization_equity": {
+   "comparison": "equal-resource paired comparison: same total settled model budget per chapter, wall-clock window, author minutes cap, concurrency and frozen D-47 scale/anchors",
+   "arms": {
+    "baseline": "uniform path under fixed policy/model",
+    "layered": "pre-registered strata routing + incremental validation + cache reuse + stratified spot-checks + drift escalation"
+   },
+   "strata": [
+    "scene_risk",
+    "genre",
+    "pov",
+    "arc_position",
+    "length_band"
+   ],
+   "layered_controls": [
+    "pre-registered routing table",
+    "same hard guards on all arms",
+    "incremental validation only when upstream hash/version unchanged",
+    "cache keyed and invalidated per cache_invalidation",
+    "per-stratum canary sampling",
+    "drift escalation to full evaluation"
+   ],
+   "hard_constraints_preserved": true,
+   "skippable_constraints": [],
+   "protected_hard_constraints": [
+    "authorization_consent_check",
+    "visibility_pov_filter",
+    "extraction",
+    "hard_consistency_validation",
+    "gate",
+    "commit_canon",
+    "budget_reservation_ledger",
+    "audit"
+   ],
+   "primary_quality_rule": "no single total; pre-register primary dimension(s) from frozen scale; non-inferiority per dimension with paired block CI",
+   "non_inferiority_margin_ref": "TH-OPT-001",
+   "secondary_limits": [
+    "throughput",
+    "p95_latency",
+    "cost_per_chapter",
+    "author_minutes_per_chapter"
+   ],
+   "diversity_floor_ref": "TH-OPT-002",
+   "release_rules": [
+    {
+     "id": "REL-1",
+     "all": [
+      "all protected hard constraints intact",
+      "no guardrail/leak/contamination event",
+      "primary dimensions CI lower bound >= -TH-OPT-001",
+      "throughput/p95/cost/author-time within pre-registered limits",
+      "diversity >= pre-registered floor"
+     ],
+     "outcome": "release"
+    },
+    {
+     "id": "INS-1",
+     "any": [
+      "primary CI crosses non-inferiority boundary",
+      "stratum underpowered or missing data",
+      "drift or leakage audit unresolved",
+      "diversity floor not pre-registered"
+     ],
+     "outcome": "insufficient_evidence",
+     "action": "keep baseline, continue paired sampling/shadow; no expansion"
+    },
+    {
+     "id": "RB-1",
+     "any": [
+      "hard guard breach",
+      "auth/consent violation",
+      "cost hard cap exceeded",
+      "p95/author-time limit exceeded",
+      "confirmed inferiority (CI upper < -TH-OPT-001)",
+      "diversity below floor",
+      "contamination/leakage"
+     ],
+     "outcome": "rollback",
+     "action": "revert to last good arm, block optional pruning, preserve evidence, notify author"
+    }
+   ]
+  },
+  "cache_invalidation": {
+   "cache_keys": [
+    "model_version_id",
+    "tokenizer_id",
+    "prompt_bundle_hash",
+    "policy_version",
+    "eval_scale_id",
+    "anchor_set_hash",
+    "work_id",
+    "branch_id",
+    "consent_version",
+    "asset_version",
+    "index_generation_id"
+   ],
+   "invalidate_on": [
+    "any key component change",
+    "asset suspended/revoked/tombstoned",
+    "consent revocation",
+    "scale compromised",
+    "source canon revision beyond built_from_sequence",
+    "drift/suspicion flag"
+   ],
+   "stale_policy": "fail_closed_for_governed_use; derived cache may recompute lazily; never serve stale governed authorization or tainted asset"
+  },
+  "incremental_validation": {
+   "allowed_only_if": [
+    "content_hash unchanged",
+    "hard_validator_version unchanged",
+    "rubric/eval_scale unchanged",
+    "source refs still available and admitted",
+    "consent watermark current"
+   ],
+   "on_any_change": "full revalidation; no partial reuse across scale/policy/asset version boundaries",
+   "spot_check": "per-stratum random canary audit with pre-registered rate; drift escalates to full evaluation"
+  },
+  "drift_escalation": {
+   "signals": [
+    "anchor drift",
+    "flip rate",
+    "false negative/positive breach",
+    "leakage",
+    "model/judge fingerprint mismatch"
+   ],
+   "actions": [
+    "freeze automated gate for affected stratum",
+    "record D-48 evaluator_calibration",
+    "preserve old D-17",
+    "new D-47 scale or pre-registered recalibration",
+    "author review"
+   ]
+  },
+  "publish_truth_policy": {
+   "evidence_grade_required_in_docs": true,
+   "forbidden_claims": [
+    "model performance measured",
+    "production validated",
+    "billable provider invoice <= cap",
+    "A5 statically verified means runtime correct"
+   ],
+   "thresholds_without_calibration": "label C_initial/provisional; cannot be presented as measured or used for external performance claims"
+  }
+ },
+ "open_boundaries": [
+  "未运行任何模型/API/生产系统；无实际模型质量、速度、费用、通过率、延迟、误报/漏报数据；所有阈值未标定",
+  "D-48/D-49/D-50 与并发/CAS/outbox/幂等仅规则模拟，未在真实数据库/队列验证",
+  "盲锚独立验证流程、评审员/作者盲法、去标识化与报酬未运行；可能存在评审者偏差",
+  "跨作品污染级联、索引/缓存清理、作者文本保护仅为状态机与静态样例，未做真实系统集成测试",
+  "等资源优化对照无真实试验数据；非劣性边界、多样性下限、分层路由均需预注册试验"
+ ]
+}

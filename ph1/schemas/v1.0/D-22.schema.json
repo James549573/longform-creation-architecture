@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://story-engine.local/schemas/v1.0/D-22.ReaderState.schema.json",
+  "title": "ReaderState",
+  "description": "PH1 core contract schema v1.0 for D-22.ReaderState ReaderState.",
+  "type": "object",
+  "required": [
+    "reader_state_id",
+    "work_id",
+    "up_to_chapter",
+    "reader_known_facts",
+    "open_questions",
+    "suspicions",
+    "reader_emotion_curve",
+    "schema_version"
+  ],
+  "properties": {
+    "reader_state_id": {
+      "type": "string"
+    },
+    "work_id": {
+      "type": "string"
+    },
+    "up_to_chapter": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "reader_known_facts": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^F-"
+      }
+    },
+    "open_questions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^PRM-"
+      }
+    },
+    "suspicions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "promise_id": {
+            "type": "string"
+          },
+          "level": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        },
+        "required": [
+          "promise_id",
+          "level"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "reader_emotion_curve": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "chapter": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "valence": {
+            "type": "number",
+            "minimum": -1,
+            "maximum": 1
+          },
+          "arousal": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        },
+        "required": [
+          "chapter",
+          "valence",
+          "arousal"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "source_text_refs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "schema_version": {
+      "const": "1.0"
+    }
+  },
+  "additionalProperties": false
+}

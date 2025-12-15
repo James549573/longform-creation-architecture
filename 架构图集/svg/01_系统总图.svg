@@ -1,0 +1,280 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1920" height="1080" viewBox="0 0 1920 1080" role="img" aria-labelledby="svgTitle svgDesc">
+<title id="svgTitle">从一句方向，到一本可被作者确认的书｜创作操作系统架构图集 · 系统总图</title>
+<desc id="svgDesc">架构图集 FIG.01 系统总图：作者与受信工作台、个人 Agent 与 API 接入边界、治理控制面、创作主链 ①–⑤；提交分岔为常规单章提交（CommitCanon T2 写正典 → 作者逐章确认 → 追加修订 rN）与整书隔离分支（整书候选包 D-58 不入正典/正式事实，作者一次整书决策 D-57/58 批准才原子采纳 BookVersion）；记忆与资产治理。设计稿，非上线实测。</desc>
+
+<defs>
+  <filter id="shadowSm" x="-12%" y="-12%" width="124%" height="132%">
+    <feDropShadow dx="0" dy="5" stdDeviation="8" flood-color="#162033" flood-opacity="0.11"/>
+  </filter>
+  <filter id="shadowLg" x="-18%" y="-18%" width="136%" height="142%">
+    <feDropShadow dx="0" dy="12" stdDeviation="18" flood-color="#0B1220" flood-opacity="0.22"/>
+  </filter>
+  <filter id="glowCyan" x="-40%" y="-40%" width="180%" height="180%">
+    <feGaussianBlur stdDeviation="16" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="glowWarm" x="-40%" y="-40%" width="180%" height="180%">
+    <feGaussianBlur stdDeviation="22" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <pattern id="dots" width="30" height="30" patternUnits="userSpaceOnUse">
+    <circle cx="2" cy="2" r="1.15" fill="#18233A" opacity="0.13"/>
+  </pattern>
+  <pattern id="dotsLight" width="34" height="34" patternUnits="userSpaceOnUse">
+    <circle cx="2" cy="2" r="1.1" fill="#9CB3D6" opacity="0.16"/>
+  </pattern>
+  <pattern id="hatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+    <line x1="0" y1="0" x2="0" y2="10" stroke="#0E1828" stroke-width="2" opacity="0.10"/>
+  </pattern>
+  <pattern id="hatchLight" width="11" height="11" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+    <line x1="0" y1="0" x2="0" y2="11" stroke="#FFFFFF" stroke-width="1.5" opacity="0.10"/>
+  </pattern>
+  <marker id="ar-ink" viewBox="0 0 10 10" refX="8.4" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0.6,0.8 L9.4,5 L0.6,9.2 L2.5,5 Z" fill="#0E1828"/></marker><marker id="ar-muted" viewBox="0 0 10 10" refX="8.4" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0.6,0.8 L9.4,5 L0.6,9.2 L2.5,5 Z" fill="#6B7485"/></marker><marker id="ar-red" viewBox="0 0 10 10" refX="8.4" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0.6,0.8 L9.4,5 L0.6,9.2 L2.5,5 Z" fill="#C74444"/></marker><marker id="ar-teal" viewBox="0 0 10 10" refX="8.4" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0.6,0.8 L9.4,5 L0.6,9.2 L2.5,5 Z" fill="#0E7C6B"/></marker><marker id="ar-amber" viewBox="0 0 10 10" refX="8.4" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0.6,0.8 L9.4,5 L0.6,9.2 L2.5,5 Z" fill="#C47A1B"/></marker><marker id="ar-violet" viewBox="0 0 10 10" refX="8.4" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0.6,0.8 L9.4,5 L0.6,9.2 L2.5,5 Z" fill="#5B54D9"/></marker><marker id="ar-blue" viewBox="0 0 10 10" refX="8.4" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0.6,0.8 L9.4,5 L0.6,9.2 L2.5,5 Z" fill="#2557D6"/></marker><marker id="ar-cyan" viewBox="0 0 10 10" refX="8.4" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0.6,0.8 L9.4,5 L0.6,9.2 L2.5,5 Z" fill="#138AA3"/></marker><marker id="ar-green" viewBox="0 0 10 10" refX="8.4" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0.6,0.8 L9.4,5 L0.6,9.2 L2.5,5 Z" fill="#2E8B62"/></marker><marker id="ar-rose" viewBox="0 0 10 10" refX="8.4" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0.6,0.8 L9.4,5 L0.6,9.2 L2.5,5 Z" fill="#A23E74"/></marker><marker id="ar-orange" viewBox="0 0 10 10" refX="8.4" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0.6,0.8 L9.4,5 L0.6,9.2 L2.5,5 Z" fill="#D95738"/></marker><marker id="ar-white" viewBox="0 0 10 10" refX="8.4" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0.6,0.8 L9.4,5 L0.6,9.2 L2.5,5 Z" fill="#F8FAFC"/></marker><marker id="ar-paper" viewBox="0 0 10 10" refX="8.4" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0.6,0.8 L9.4,5 L0.6,9.2 L2.5,5 Z" fill="#B9B09E"/></marker><marker id="ar-leaf" viewBox="0 0 10 10" refX="8.4" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0.6,0.8 L9.4,5 L0.6,9.2 L2.5,5 Z" fill="#6FE0B0"/></marker><marker id="ar-pink" viewBox="0 0 10 10" refX="8.4" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0.6,0.8 L9.4,5 L0.6,9.2 L2.5,5 Z" fill="#FF9DC4"/></marker>
+  
+  <linearGradient id="heroBg" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#06111E"/><stop offset="0.55" stop-color="#0A1A2D"/><stop offset="1" stop-color="#0F2440"/>
+  </linearGradient>
+  <radialGradient id="glowA" cx="50%" cy="50%" r="50%">
+    <stop offset="0" stop-color="#2A9DB6" stop-opacity="0.30"/><stop offset="1" stop-color="#2A9DB6" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="glowB" cx="50%" cy="50%" r="50%">
+    <stop offset="0" stop-color="#FF9D42" stop-opacity="0.20"/><stop offset="1" stop-color="#FF9D42" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="panelGold" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#1B2B3C"/><stop offset="1" stop-color="#132333"/>
+  </linearGradient>
+  <linearGradient id="panelCyan" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#12314A"/><stop offset="1" stop-color="#0E2439"/>
+  </linearGradient>
+  <linearGradient id="canonFill" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#173B58"/><stop offset="1" stop-color="#112C45"/>
+  </linearGradient>
+  <linearGradient id="accentLine" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#FFB65C"/><stop offset="0.5" stop-color="#63D9E8"/><stop offset="1" stop-color="#69DDB0"/>
+  </linearGradient>
+
+</defs>
+<rect width="1920" height="1080" fill="url(#heroBg)"/>
+<circle cx="1580" cy="120" r="420" fill="url(#glowA)"/>
+<circle cx="120" cy="930" r="380" fill="url(#glowB)"/>
+<rect x="0" y="0" width="1920" height="1080" fill="url(#dotsLight)" opacity="0.65"/>
+<g opacity="0.5" fill="none" stroke="#5A85AD" stroke-width="1">
+<circle cx="1810" cy="60" r="210" opacity="0.16"/>
+<circle cx="1810" cy="60" r="300" opacity="0.16"/>
+<circle cx="1810" cy="60" r="390" opacity="0.16"/>
+</g>
+<line x1="0" y1="232" x2="1920" y2="232" stroke="#294865" stroke-width="1" stroke-linecap="round" opacity="0.55"/>
+<line x1="70" y1="0" x2="70" y2="1080" stroke="#294865" stroke-width="1" stroke-linecap="round" opacity="0.28"/>
+<line x1="1850" y1="0" x2="1850" y2="1080" stroke="#294865" stroke-width="1" stroke-linecap="round" opacity="0.28"/>
+<path d="M1408,51 Q1410.34,61.66 1421,64 Q1410.34,66.34 1408,77 Q1405.66,66.34 1395,64 Q1405.66,61.66 1408,51Z" fill="#63D9E8" opacity="0.85"/>
+<path d="M1452,98 Q1453.08,102.92 1458,104 Q1453.08,105.08 1452,110 Q1450.92,105.08 1446,104 Q1450.92,102.92 1452,98Z" fill="#FFB65C" opacity="0.8"/>
+<path d="M66,92 Q67.44,98.56 74,100 Q67.44,101.44 66,108 Q64.56,101.44 58,100 Q64.56,98.56 66,92Z" fill="#FFB65C" opacity="0.9"/>
+<rect x="70" y="32" width="34" height="34" fill="#F4F7FB" rx="9"/>
+<path d="M79,56 L87,42 L95,56" stroke="#0B1B2E" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="87" cy="56" r="2.8" fill="#D98A2B"/>
+<text x="118" y="56" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="17.5" font-weight="700" fill="#F2F6FC" text-anchor="start" letter-spacing="1.2" data-limit="116,34,300,32">创作操作系统 · 架构图集</text>
+<text x="332" y="56" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="15" font-weight="400" fill="#ADC0D6" text-anchor="start" data-limit="330,34,620,32">/  系统总图  ·  SYSTEM ATLAS</text>
+<text x="1850" y="54" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="13.5" font-weight="400" fill="#ADC0D6" text-anchor="end" data-limit="1260,32,594,32">ATLAS 2026  ·  A10  ·  设计基线 A2–A9 + 补正</text>
+<text x="68" y="126" font-family="&#x27;Noto Serif SC&#x27;,&#x27;SimSun&#x27;,serif" font-size="58" font-weight="700" fill="#F2F6FC" text-anchor="start" data-limit="66,58,560,86">从一句方向，到一本</text>
+<text x="590" y="126" font-family="&#x27;Noto Serif SC&#x27;,&#x27;SimSun&#x27;,serif" font-size="58" font-weight="700" fill="#FFB65C" text-anchor="start" data-limit="588,58,360,86">可被作者确认</text>
+<text x="938" y="126" font-family="&#x27;Noto Serif SC&#x27;,&#x27;SimSun&#x27;,serif" font-size="58" font-weight="700" fill="#F2F6FC" text-anchor="start" data-limit="936,58,140,86">的书</text>
+<text x="72" y="163" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="21" font-weight="400" fill="#ADC0D6" text-anchor="start" data-limit="70,140,1120,34">作者保留最终决策权；平台承担可规划、可隔离、可恢复、可审计的生产</text>
+<text x="1850" y="162" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="15.5" font-weight="700" fill="#63D9E8" text-anchor="end" data-limit="1340,140,512,30">20 模块 · 58 对象 · 12 REST / 10 工具 · 0 项实测</text>
+<rect x="1700" y="88" width="150" height="38" fill="#F4F7FB" rx="19"/><text x="1775" y="112.4" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="15" font-weight="700" fill="#0E1828" text-anchor="middle" data-limit="1702,89,146,36">FIG. 01 / 06</text>
+<rect x="70" y="190" width="190" height="34" fill="#17324C" rx="17" stroke="#315572" stroke-width="1.1"/>
+<circle cx="89" cy="207" r="4" fill="#FFB65C"/>
+<text x="103" y="212.5" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="15.5" font-weight="700" fill="#E6EEF8" text-anchor="start" data-limit="101,194,152,26">作者终审</text>
+<rect x="277" y="190" width="190" height="34" fill="#132B43" rx="17" stroke="#315572" stroke-width="1.1"/>
+<circle cx="296" cy="207" r="4" fill="#63D9E8"/>
+<text x="310" y="212.5" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="15.5" font-weight="700" fill="#E6EEF8" text-anchor="start" data-limit="308,194,152,26">正典单写</text>
+<rect x="484" y="190" width="190" height="34" fill="#17324C" rx="17" stroke="#315572" stroke-width="1.1"/>
+<circle cx="503" cy="207" r="4" fill="#63D9E8"/>
+<text x="517" y="212.5" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="15.5" font-weight="700" fill="#E6EEF8" text-anchor="start" data-limit="515,194,152,26">候选隔离</text>
+<rect x="691" y="190" width="190" height="34" fill="#132B43" rx="17" stroke="#315572" stroke-width="1.1"/>
+<circle cx="710" cy="207" r="4" fill="#63D9E8"/>
+<text x="724" y="212.5" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="15.5" font-weight="700" fill="#E6EEF8" text-anchor="start" data-limit="722,194,152,26">预算前置</text>
+<rect x="898" y="190" width="190" height="34" fill="#17324C" rx="17" stroke="#315572" stroke-width="1.1"/>
+<circle cx="917" cy="207" r="4" fill="#63D9E8"/>
+<text x="931" y="212.5" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="15.5" font-weight="700" fill="#E6EEF8" text-anchor="start" data-limit="929,194,152,26">撤权即拒</text>
+<rect x="1105" y="190" width="205" height="34" fill="#132B43" rx="17" stroke="#315572" stroke-width="1.1"/>
+<circle cx="1124" cy="207" r="4" fill="#63D9E8"/>
+<text x="1138" y="212.5" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="15.5" font-weight="700" fill="#E6EEF8" text-anchor="start" data-limit="1136,194,167,26">失败可恢复</text>
+<rect x="1327" y="190" width="205" height="34" fill="#17324C" rx="17" stroke="#315572" stroke-width="1.1"/>
+<circle cx="1346" cy="207" r="4" fill="#FFB65C"/>
+<text x="1360" y="212.5" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="15.5" font-weight="700" fill="#E6EEF8" text-anchor="start" data-limit="1358,194,167,26">不自动发布</text>
+<rect x="70" y="244" width="540" height="134" fill="url(#panelGold)" rx="18" stroke="#8B6636" stroke-width="1.6" filter="url(#shadowLg)"/>
+<rect x="70" y="244" width="7" height="134" fill="#FFB65C" rx="3.5"/>
+<circle cx="112" cy="279" r="21" fill="#FFB65C"/>
+<text x="112" y="286" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="18" font-weight="700" fill="#1B160D" text-anchor="middle" data-limit="90,262,44,34">A1</text>
+<text x="144" y="280" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="22" font-weight="700" fill="#F2F6FC" text-anchor="start" data-limit="140,258,210,32">作者 · 唯一主体</text>
+<text x="146" y="303" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="15.5" font-weight="400" fill="#F6D9A8" text-anchor="start" data-limit="142,286,300,26">最终决策 / 授权 / 预算 / 发布</text>
+<rect x="456" y="260" width="138" height="30" fill="#3A2A18" rx="15" stroke="#8B6636" stroke-width="1.2"/><text x="525" y="279.86" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="13.5" font-weight="700" fill="#FFB65C" text-anchor="middle" data-limit="458,261,134,28">决策权不可委托</text>
+<line x1="92" y1="318" x2="588" y2="318" stroke="#3B4F64" stroke-width="1.2" stroke-linecap="round"/>
+<text x="92" y="342" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="17.5" font-weight="700" fill="#F2F6FC" text-anchor="start" data-limit="90,322,180,28">受信工作台 M-16</text>
+<text x="92" y="366" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="15" font-weight="400" fill="#ADC0D6" text-anchor="start" data-limit="90,346,510,28">新鲜认证 · 差异呈现 · D-24 决策 / D-38 修订 / D-39 授权</text>
+<rect x="456" y="326" width="138" height="27" fill="#1E3A52" rx="13.5" stroke="#2F5A73" stroke-width="1.2"/><text x="525" y="344.36" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="13.5" font-weight="700" fill="#69DDB0" text-anchor="middle" data-limit="458,327,134,25">作者团队操作</text>
+<rect x="636" y="244" width="688" height="134" fill="#10263E" rx="18" stroke="#2A4866" stroke-width="1.4" filter="url(#shadowLg)"/>
+<text x="660" y="266" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="14" font-weight="700" fill="#7F96B1" text-anchor="start" letter-spacing="0.8" data-limit="658,246,150,24">受托接入侧</text>
+<rect x="656" y="278" width="314" height="84" fill="#102D43" rx="12" stroke="#2D5A78" stroke-width="1.2"/>
+<rect x="670" y="290" width="58" height="24" fill="#63D9E8" rx="12"/><text x="699" y="306.86" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="13.5" font-weight="700" fill="#06212B" text-anchor="middle" data-limit="672,291,54,22">AG1</text>
+<text x="738" y="307" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="16.5" font-weight="700" fill="#F2F6FC" text-anchor="start" data-limit="736,286,226,28">个人 Agent · 私人托管</text>
+<text x="670" y="343" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="14.5" font-weight="400" fill="#ADC0D6" text-anchor="start" data-limit="668,324,292,28">D-52 受限授权 · 10 工具 · 只提候选 / 待办</text>
+<rect x="982" y="278" width="326" height="84" fill="#16263D" rx="12" stroke="#3B4B66" stroke-width="1.2"/>
+<rect x="996" y="290" width="92" height="24" fill="#2B3D5D" rx="12"/><text x="1042" y="306.5" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="12.5" font-weight="700" fill="#DCE7FA" text-anchor="middle" data-limit="998,291,88,22">OAuth 2.1</text>
+<text x="1100" y="307" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="15.5" font-weight="700" fill="#F2F6FC" text-anchor="start" data-limit="1098,286,208,28">普通 API · 服务账号 · 执行器</text>
+<text x="996" y="343" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="14.5" font-weight="400" fill="#ADC0D6" text-anchor="start" data-limit="994,324,304,28">受 scope 约束；服务身份 ≠ 作者同意</text>
+<line x1="622" y1="242" x2="622" y2="378" stroke="#FF7B72" stroke-width="3" stroke-linecap="round" stroke-dasharray="8 7"/>
+<circle cx="622" cy="309" r="15" fill="#081524"/>
+<path d="M616,302 L628,314 M628,302 L616,314" stroke="#FF7B72" stroke-width="3.2" stroke-linecap="round"/>
+<rect x="1350" y="244" width="500" height="134" fill="#10263E" rx="18" stroke="#2A4866" stroke-width="1.4" filter="url(#shadowLg)"/>
+<text x="1372" y="266" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="14" font-weight="700" fill="#7F96B1" text-anchor="start" letter-spacing="0.8" data-limit="1370,246,260,24">治理控制面 · 横切三条主链</text>
+<rect x="1370" y="280" width="140" height="82" fill="#0C2237" rx="11" stroke="#213B56" stroke-width="1.1"/>
+<text x="1382" y="302" font-family="Consolas,&#x27;Cascadia Mono&#x27;,&#x27;Courier New&#x27;,monospace" font-size="13.5" font-weight="700" fill="#69DDB0" text-anchor="start" data-limit="1378,284,64,22">M-18</text>
+<text x="1382" y="329" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="16.5" font-weight="700" fill="#F2F6FC" text-anchor="start" data-limit="1378,308,128,28">授权与合规</text>
+<text x="1382" y="350" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="13" font-weight="400" fill="#ADC0D6" text-anchor="start" data-limit="1378,332,128,22">D-39 · 6 用途</text>
+<rect x="1536" y="280" width="140" height="82" fill="#0C2237" rx="11" stroke="#213B56" stroke-width="1.1"/>
+<text x="1548" y="302" font-family="Consolas,&#x27;Cascadia Mono&#x27;,&#x27;Courier New&#x27;,monospace" font-size="13.5" font-weight="700" fill="#A8B4FF" text-anchor="start" data-limit="1544,284,64,22">M-19</text>
+<text x="1548" y="329" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="16.5" font-weight="700" fill="#F2F6FC" text-anchor="start" data-limit="1544,308,128,28">模型发布</text>
+<text x="1548" y="350" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="13" font-weight="400" fill="#ADC0D6" text-anchor="start" data-limit="1544,332,128,22">D-44/45/47</text>
+<rect x="1698" y="280" width="140" height="82" fill="#0C2237" rx="11" stroke="#213B56" stroke-width="1.1"/>
+<text x="1710" y="302" font-family="Consolas,&#x27;Cascadia Mono&#x27;,&#x27;Courier New&#x27;,monospace" font-size="13.5" font-weight="700" fill="#FFB65C" text-anchor="start" data-limit="1706,284,64,22">M-17</text>
+<text x="1710" y="329" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="16.5" font-weight="700" fill="#F2F6FC" text-anchor="start" data-limit="1706,308,128,28">预算与运行时</text>
+<text x="1710" y="350" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="13" font-weight="400" fill="#ADC0D6" text-anchor="start" data-limit="1706,332,128,22">D-43/36 · 账本</text>
+<text x="70" y="399" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="16.5" font-weight="700" fill="#63D9E8" text-anchor="start" letter-spacing="0.8" data-limit="68,380,182,26">核心创作主链路</text>
+<text x="220" y="399" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="15" font-weight="400" fill="#ADC0D6" text-anchor="start" data-limit="218,380,1020,26">生产可并行与重试；常规单章提交写正典，整书候选只走隔离分支，作者批准才原子采纳</text>
+<text x="1850" y="399" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="14" font-weight="400" fill="#7F96B1" text-anchor="end" data-limit="1220,380,632,26">① 方向 → ② 规划 → ③ 候选 → ④ 门禁 → ⑤ 修复 / 提交 → 分岔：常规单章 / 整书隔离</text>
+<rect x="70" y="408" width="330" height="134" fill="#132C47" rx="15" stroke="#3C6486" stroke-width="1.4"/>
+<rect x="70" y="408" width="330" height="4" fill="#FFB65C" rx="2"/>
+<circle cx="96" cy="437" r="14" fill="#FFB65C"/><text x="96" y="441.55" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="13" font-weight="700" fill="#20180B" text-anchor="middle" data-limit="82,423,28,28">1</text>
+<text x="116" y="444" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="19.5" font-weight="700" fill="#F2F6FC" text-anchor="start" data-limit="114,420,276,32">方向与规划</text>
+<text x="86" y="474" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="13.2" font-weight="700" fill="#FFB65C" text-anchor="start" data-limit="82,456,308,24">M-01 → M-02 → M-03 → M-06</text>
+<text x="86" y="500" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="14.4" font-weight="400" fill="#ADC0D6" text-anchor="start" data-limit="82,482,308,54">意图 / 硬约束 → 价值信号</text><text x="86" y="522.5" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="14.4" font-weight="400" fill="#ADC0D6" text-anchor="start" data-limit="82,482,308,54">长线 → 章纲 / 场景规格</text>
+<rect x="446" y="408" width="336" height="134" fill="#132C47" rx="15" stroke="#3C6486" stroke-width="1.4"/>
+<rect x="446" y="408" width="336" height="4" fill="#63D9E8" rx="2"/>
+<circle cx="472" cy="437" r="14" fill="#63D9E8"/><text x="472" y="441.55" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="13" font-weight="700" fill="#06212B" text-anchor="middle" data-limit="458,423,28,28">2</text>
+<text x="492" y="444" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="19.5" font-weight="700" fill="#F2F6FC" text-anchor="start" data-limit="490,420,282,32">上下文装配</text>
+<text x="462" y="474" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="13.2" font-weight="700" fill="#63D9E8" text-anchor="start" data-limit="458,456,314,24">M-07 · RM-01 / 02 · 只读证据</text>
+<text x="462" y="500" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="14.4" font-weight="400" fill="#ADC0D6" text-anchor="start" data-limit="458,482,314,54">按可见性与授权过滤</text><text x="462" y="522.5" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="14.4" font-weight="400" fill="#ADC0D6" text-anchor="start" data-limit="458,482,314,54">按正典序列装配证据</text>
+<rect x="802" y="408" width="290" height="134" fill="#132C47" rx="15" stroke="#3C6486" stroke-width="1.4"/>
+<rect x="802" y="408" width="290" height="4" fill="#63D9E8" rx="2"/>
+<circle cx="828" cy="437" r="14" fill="#63D9E8"/><text x="828" y="441.55" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="13" font-weight="700" fill="#06212B" text-anchor="middle" data-limit="814,423,28,28">3</text>
+<text x="848" y="444" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="19.5" font-weight="700" fill="#F2F6FC" text-anchor="start" data-limit="846,420,236,32">起草候选</text>
+<text x="818" y="474" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="13.2" font-weight="700" fill="#63D9E8" text-anchor="start" data-limit="814,456,268,24">M-08 · 并行 k=2</text>
+<text x="818" y="500" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="14.4" font-weight="400" fill="#ADC0D6" text-anchor="start" data-limit="814,482,268,54">只生成草稿</text><text x="818" y="522.5" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="14.4" font-weight="400" fill="#ADC0D6" text-anchor="start" data-limit="814,482,268,54">隔离区 · 无正典写权</text>
+<rect x="1112" y="408" width="340" height="134" fill="#14314A" rx="15" stroke="#4A5F9E" stroke-width="1.4"/>
+<rect x="1112" y="408" width="340" height="4" fill="#A8B4FF" rx="2"/>
+<circle cx="1138" cy="437" r="14" fill="#A8B4FF"/><text x="1138" y="441.55" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="13" font-weight="700" fill="#10122E" text-anchor="middle" data-limit="1124,423,28,28">4</text>
+<text x="1158" y="444" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="19.5" font-weight="700" fill="#F2F6FC" text-anchor="start" data-limit="1156,420,286,32">抽取 · 评审门禁</text>
+<text x="1128" y="474" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="13.2" font-weight="700" fill="#A8B4FF" text-anchor="start" data-limit="1124,456,318,24">M-09 抽取 / 硬校验 · M-10 D-17</text>
+<text x="1128" y="500" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="14.4" font-weight="400" fill="#ADC0D6" text-anchor="start" data-limit="1124,482,318,54">硬错误 / 低置信 / 偏好分流</text><text x="1128" y="522.5" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="14.4" font-weight="400" fill="#ADC0D6" text-anchor="start" data-limit="1124,482,318,54">未过门禁 → M-11 修复 ≤2 轮</text>
+<rect x="1472" y="408" width="378" height="134" fill="#132C47" rx="15" stroke="#3C6486" stroke-width="1.4"/>
+<rect x="1472" y="408" width="378" height="4" fill="#69DDB0" rx="2"/>
+<circle cx="1498" cy="437" r="14" fill="#69DDB0"/><text x="1498" y="441.55" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="13" font-weight="700" fill="#06212B" text-anchor="middle" data-limit="1484,423,28,28">5</text>
+<text x="1518" y="444" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="19.5" font-weight="700" fill="#F2F6FC" text-anchor="start" data-limit="1516,420,324,32">修复 / 提交编排</text>
+<text x="1488" y="474" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="13.2" font-weight="700" fill="#69DDB0" text-anchor="start" data-limit="1484,456,356,24">M-11 · 唯一 CommitCanon 发出者</text>
+<text x="1488" y="500" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="14.4" font-weight="400" fill="#ADC0D6" text-anchor="start" data-limit="1484,482,356,54">修复 ≤2 轮 · 耗尽 → 作者</text><text x="1488" y="522.5" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="14.4" font-weight="400" fill="#ADC0D6" text-anchor="start" data-limit="1484,482,356,54">通过 → 分岔：常规单章 / 整书隔离</text>
+<path d="M403,476 L444,476" fill="none" stroke="#138AA3" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-cyan)"/>
+<path d="M783,476 L800,476" fill="none" stroke="#138AA3" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-cyan)"/>
+<path d="M1093,476 L1110,476" fill="none" stroke="#138AA3" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-cyan)"/>
+<path d="M1453,476 L1470,476" fill="none" stroke="#138AA3" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-cyan)"/>
+<path d="M1850,468 L1876,468 L1876,629" fill="none" stroke="#86A3BF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1876,572 L1853,572" fill="none" stroke="#6FE0B0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-leaf)"/>
+<path d="M1876,629 L1853,629" fill="none" stroke="#FF9DC4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-pink)"/>
+<rect x="70" y="549" width="332" height="46" fill="#E7F3EE" rx="11" stroke="#8DB9A8" stroke-width="1.25"/>
+<rect x="70" y="549" width="6" height="46" fill="#2E8B62" rx="3"/>
+<text x="88" y="578" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="14.8" font-weight="700" fill="#0E1828" text-anchor="start" data-limit="86,554,304,26">常规单章提交 · 逐章生效</text>
+<rect x="446" y="549" width="1404" height="46" fill="#F4F9F6" rx="11" stroke="#A2C8B8" stroke-width="1.25"/>
+<text x="462" y="578" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="15.2" font-weight="700" fill="#0E1828" text-anchor="start" data-limit="460,555,160,26">⑥ 故事正典 · M-04</text>
+<text x="606" y="578" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="12.6" font-weight="400" fill="#5A6578" text-anchor="start" data-limit="604,557,430,24">CommitCanon 单事务 T2：事件 + CAS head_canon_seq → 追加修订 rN</text>
+<path d="M1046,572 L1070,572" fill="none" stroke="#2E8B62" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-green)"/>
+<text x="1082" y="578" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="15.2" font-weight="700" fill="#0E1828" text-anchor="start" data-limit="1080,555,165,26">⑦ 作者逐章确认 · D-56</text>
+<text x="1248" y="578" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="12.6" font-weight="400" fill="#5A6578" text-anchor="start" data-limit="1246,557,348,24">新鲜认证 · 采纳 / 退修 / 关闭 · 无默认通过</text>
+<path d="M1594,572 L1618,572" fill="none" stroke="#2E8B62" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-green)"/>
+<text x="1630" y="578" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="14.6" font-weight="700" fill="#0B5A4C" text-anchor="start" data-limit="1628,555,200,26">生效：追加不可变修订 rN</text>
+<rect x="70" y="601" width="332" height="56" fill="#FBEDF3" rx="11" stroke="#D7A8C0" stroke-width="1.4"/>
+<rect x="70" y="601" width="6" height="56" fill="#A23E74" rx="3"/>
+<text x="88" y="626" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="14.8" font-weight="700" fill="#7B2D59" text-anchor="start" data-limit="86,605,304,24">整书隔离分支 · 新增</text>
+<text x="88" y="646" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="11.9" font-weight="700" fill="#9E2F2F" text-anchor="start" data-limit="86,629,304,21">候选不入正式作品 / 正典 / 事实</text>
+<rect x="446" y="601" width="1404" height="56" fill="#FFF7F2" rx="11" stroke="#E0B4C8" stroke-width="1.3"/>
+<text x="462" y="624" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="15.2" font-weight="700" fill="#0E1828" text-anchor="start" data-limit="460,604,150,24">整书候选包 · D-58</text>
+<text x="462" y="645" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="12.3" font-weight="400" fill="#5A6578" text-anchor="start" data-limit="460,628,378,20">只在隔离分支与不可变包；候选事实不入正典、正式事实、缓存</text>
+<path d="M850,621 L874,621" fill="none" stroke="#A23E74" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-rose)"/>
+<text x="886" y="624" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="15.2" font-weight="700" fill="#0E1828" text-anchor="start" data-limit="884,604,250,24">⑦ 作者一次整书决策 · D-57 / D-58</text>
+<text x="886" y="645" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="12.3" font-weight="400" fill="#5A6578" text-anchor="start" data-limit="884,628,350,20">读整书 · 看差异与事实摘要 · 无默认通过 · 退修后新包再确认</text>
+<path d="M1240,621 L1264,621" fill="none" stroke="#2E8B62" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-green)"/>
+<text x="1278" y="624" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="15.6" font-weight="700" fill="#0B5A4C" text-anchor="start" data-limit="1276,602,226,26">批准 = 原子采纳 BookVersion</text>
+<text x="1278" y="645" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="12.3" font-weight="400" fill="#223047" text-anchor="start" data-limit="1276,630,460,20">单短事务：插不可变版本 + 挂清单根引用 + 切当前指针；不自动发布 / 导出 / 学习</text>
+<rect x="1738" y="614" width="98" height="26" fill="#FBEAE8" rx="13" stroke="#E0A8A0" stroke-width="1.2"/><text x="1787" y="631.176" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="11.6" font-weight="700" fill="#812929" text-anchor="middle" data-limit="1740,615,94,24">未批准不生效</text>
+<path d="M424,698 L424,506 L444,506" fill="none" stroke="#C47A1B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-amber)" stroke-dasharray="9 8"/>
+<rect x="402" y="600" width="44" height="40" fill="#16293D" rx="10" stroke="#8B6636" stroke-width="1.1"/>
+<text x="424" y="616" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="11.6" font-weight="700" fill="#FFB65C" text-anchor="middle" data-limit="404,601,40,16">回供</text>
+<text x="424" y="632" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="11.6" font-weight="700" fill="#FFB65C" text-anchor="middle" data-limit="404,618,40,16">上下文</text>
+<text x="70" y="684" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="16.5" font-weight="700" fill="#FFB65C" text-anchor="start" letter-spacing="0.8" data-limit="68,664,120,26">记忆与资产</text>
+<text x="196" y="684" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="14.2" font-weight="400" fill="#ADC0D6" text-anchor="start" data-limit="194,664,206,26">正典以外皆派生；候选不入正典</text>
+<text x="1850" y="684" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="14" font-weight="400" fill="#7F96B1" text-anchor="end" data-limit="1540,664,312,24">领域事件 · 至少一次投递 + 幂等消费</text>
+<line x1="328" y1="698" x2="1702" y2="698" stroke="#3B87A3" stroke-width="2.2" stroke-dasharray="9 8" opacity="0.75"/>
+<path d="M1337,657 L1337,696" fill="none" stroke="#138AA3" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-cyan)" stroke-dasharray="9 8"/>
+<text x="1349" y="682" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="11.4" font-weight="700" fill="#63D9E8" text-anchor="start" data-limit="1345,668,130,18">outbox → 事件母线</text>
+<path d="M471,698 L471,708" fill="none" stroke="#138AA3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-cyan)" stroke-dasharray="9 8" opacity="0.85"/>
+<path d="M826,698 L826,708" fill="none" stroke="#138AA3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-cyan)" stroke-dasharray="9 8" opacity="0.85"/>
+<path d="M1136,698 L1136,708" fill="none" stroke="#138AA3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-cyan)" stroke-dasharray="9 8" opacity="0.85"/>
+<path d="M1408,698 L1408,708" fill="none" stroke="#138AA3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-cyan)" stroke-dasharray="9 8" opacity="0.85"/>
+<path d="M1700,698 L1700,708" fill="none" stroke="#138AA3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-cyan)" stroke-dasharray="9 8" opacity="0.85"/>
+<rect x="70" y="710" width="200" height="238" fill="#0D2136" rx="16" stroke="#2A4866" stroke-width="1.3"/>
+<rect x="88" y="722" width="106" height="26" fill="#1B3A54" rx="13" stroke="#2F5F7E" stroke-width="1.2"/><text x="141" y="739.68" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="13" font-weight="700" fill="#63D9E8" text-anchor="middle" data-limit="90,723,102,24">单一事实源</text>
+<text x="88" y="790" font-family="&#x27;Noto Serif SC&#x27;,&#x27;SimSun&#x27;,serif" font-size="36" font-weight="700" fill="#F2F6FC" text-anchor="start" data-limit="82,749,168,56">正典</text>
+<path d="M112,804 L112,824" fill="none" stroke="#C47A1B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-amber)"/>
+<text x="132" y="822" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="13.5" font-weight="400" fill="#ADC0D6" text-anchor="start" data-limit="128,808,110,22">唯一事实源</text>
+<text x="88" y="870" font-family="&#x27;Noto Serif SC&#x27;,&#x27;SimSun&#x27;,serif" font-size="36" font-weight="700" fill="#FFB65C" text-anchor="start" data-limit="82,824,168,58">派生</text>
+<text x="88" y="896" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="14.5" font-weight="400" fill="#ADC0D6" text-anchor="start" data-limit="86,880,170,48">投影可重建</text><text x="88" y="917" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="14.5" font-weight="400" fill="#ADC0D6" text-anchor="start" data-limit="86,880,170,48">资产先准入</text>
+<rect x="296" y="710" width="350" height="238" fill="#10263E" rx="16" stroke="#2A4866" stroke-width="1.3" filter="url(#shadowLg)"/>
+<rect x="296" y="710" width="350" height="4" fill="#63D9E8" rx="2"/>
+<text x="312" y="748" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="20.5" font-weight="700" fill="#F2F6FC" text-anchor="start" data-limit="308,724,326,34">事实与记忆索引</text>
+<text x="312" y="774" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="14" font-weight="700" fill="#63D9E8" text-anchor="start" data-limit="308,756,326,24">M-07 · RM-01 / 02</text>
+<line x1="312" y1="788" x2="630" y2="788" stroke="#213B56" stroke-width="1.1" stroke-linecap="round"/>
+<text x="312" y="816" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="15.2" font-weight="400" fill="#ADC0D6" text-anchor="start" data-limit="308,794,328,26">检索 · 分块索引 · 上下文缓存</text>
+<text x="312" y="843" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="15.2" font-weight="400" fill="#ADC0D6" text-anchor="start" data-limit="308,821,328,26">built_from_sequence 落后即降级</text>
+<text x="312" y="870" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="15.2" font-weight="400" fill="#ADC0D6" text-anchor="start" data-limit="308,848,328,26">回退正典快照，不拿旧缓存凑</text>
+<rect x="312" y="904" width="318" height="28" fill="#0C2135" rx="14" stroke="#31506B" stroke-width="1.2"/><text x="471" y="922.86" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="13.5" font-weight="700" fill="#63D9E8" text-anchor="middle" data-limit="314,905,314,26">可重建 · 只读派生</text>
+<rect x="666" y="710" width="320" height="238" fill="#10263E" rx="16" stroke="#2A4866" stroke-width="1.3" filter="url(#shadowLg)"/>
+<rect x="666" y="710" width="320" height="4" fill="#A8B4FF" rx="2"/>
+<text x="682" y="748" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="20.5" font-weight="700" fill="#F2F6FC" text-anchor="start" data-limit="678,724,296,34">人物与读者状态</text>
+<text x="682" y="774" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="14" font-weight="700" fill="#A8B4FF" text-anchor="start" data-limit="678,756,296,24">M-05 · M-12</text>
+<line x1="682" y1="788" x2="970" y2="788" stroke="#213B56" stroke-width="1.1" stroke-linecap="round"/>
+<text x="682" y="816" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="15.2" font-weight="400" fill="#ADC0D6" text-anchor="start" data-limit="678,794,298,26">人物信念 D-07 / 08 / 19</text>
+<text x="682" y="843" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="15.2" font-weight="400" fill="#ADC0D6" text-anchor="start" data-limit="678,821,298,26">驱动 · 承诺 · 读者账本</text>
+<text x="682" y="870" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="15.2" font-weight="400" fill="#ADC0D6" text-anchor="start" data-limit="678,848,298,26">D-09 / 10 / 22 连续兑现</text>
+<rect x="682" y="904" width="288" height="28" fill="#0C2135" rx="14" stroke="#31506B" stroke-width="1.2"/><text x="826" y="922.86" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="13.5" font-weight="700" fill="#A8B4FF" text-anchor="middle" data-limit="684,905,284,26">事件投影 · 不写正典</text>
+<rect x="1006" y="710" width="260" height="238" fill="#10263E" rx="16" stroke="#2A4866" stroke-width="1.3" filter="url(#shadowLg)"/>
+<rect x="1006" y="710" width="260" height="4" fill="#69DDB0" rx="2"/>
+<text x="1022" y="748" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="20.5" font-weight="700" fill="#F2F6FC" text-anchor="start" data-limit="1018,724,236,34">案例与学习</text>
+<text x="1022" y="774" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="14" font-weight="700" fill="#69DDB0" text-anchor="start" data-limit="1018,756,236,24">M-13 · M-14</text>
+<line x1="1022" y1="788" x2="1250" y2="788" stroke="#213B56" stroke-width="1.1" stroke-linecap="round"/>
+<text x="1022" y="816" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="15.2" font-weight="400" fill="#ADC0D6" text-anchor="start" data-limit="1018,794,238,26">隔离案例卡 D-25 / 26</text>
+<text x="1022" y="843" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="15.2" font-weight="400" fill="#ADC0D6" text-anchor="start" data-limit="1018,821,238,26">试验 / 策略 / 回滚</text>
+<text x="1022" y="870" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="15.2" font-weight="400" fill="#ADC0D6" text-anchor="start" data-limit="1018,848,238,26">跨作品须 scope + 授权</text>
+<rect x="1022" y="904" width="228" height="28" fill="#0C2135" rx="14" stroke="#31506B" stroke-width="1.2"/><text x="1136" y="922.86" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="13.5" font-weight="700" fill="#69DDB0" text-anchor="middle" data-limit="1024,905,224,26">独立验证 · 不自治</text>
+<rect x="1286" y="710" width="245" height="238" fill="#10263E" rx="16" stroke="#2A4866" stroke-width="1.3" filter="url(#shadowLg)"/>
+<rect x="1286" y="710" width="245" height="4" fill="#FFB65C" rx="2"/>
+<text x="1302" y="748" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="20.5" font-weight="700" fill="#F2F6FC" text-anchor="start" data-limit="1298,724,221,34">生产治理</text>
+<text x="1302" y="774" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="14" font-weight="700" fill="#FFB65C" text-anchor="start" data-limit="1298,756,221,24">M-20</text>
+<line x1="1302" y1="788" x2="1515" y2="788" stroke="#213B56" stroke-width="1.1" stroke-linecap="round"/>
+<text x="1302" y="816" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="15.2" font-weight="400" fill="#ADC0D6" text-anchor="start" data-limit="1298,794,223,26">D-48 闸门 / D-49 准入</text>
+<text x="1302" y="843" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="15.2" font-weight="400" fill="#ADC0D6" text-anchor="start" data-limit="1298,821,223,26">7 类资产 · 8 态可用</text>
+<text x="1302" y="870" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="15.2" font-weight="400" fill="#ADC0D6" text-anchor="start" data-limit="1298,848,223,26">先阻断后清理 · 不可回活</text>
+<rect x="1302" y="904" width="213" height="28" fill="#0C2135" rx="14" stroke="#31506B" stroke-width="1.2"/><text x="1408.5" y="922.86" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="13.5" font-weight="700" fill="#FFB65C" text-anchor="middle" data-limit="1304,905,209,26">fail-closed</text>
+<rect x="1551" y="710" width="299" height="238" fill="#10263E" rx="16" stroke="#2A4866" stroke-width="1.3" filter="url(#shadowLg)"/>
+<rect x="1551" y="710" width="299" height="4" fill="#FFB65C" rx="2"/>
+<text x="1567" y="748" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="20.5" font-weight="700" fill="#F2F6FC" text-anchor="start" data-limit="1563,724,275,34">交付与资产</text>
+<text x="1567" y="774" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="14" font-weight="700" fill="#FFB65C" text-anchor="start" data-limit="1563,756,275,24">M-15 · D-33 / 34</text>
+<line x1="1567" y1="788" x2="1834" y2="788" stroke="#213B56" stroke-width="1.1" stroke-linecap="round"/>
+<text x="1567" y="816" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="15.2" font-weight="400" fill="#ADC0D6" text-anchor="start" data-limit="1563,794,277,26">资产版本 + 衍生规格</text>
+<text x="1567" y="843" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="15.2" font-weight="400" fill="#ADC0D6" text-anchor="start" data-limit="1563,821,277,26">仅 active + usable 可交付</text>
+<text x="1567" y="870" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="15.2" font-weight="400" fill="#ADC0D6" text-anchor="start" data-limit="1563,848,277,26">发布 / 导出是作者独立动作</text>
+<rect x="1567" y="904" width="267" height="28" fill="#0C2135" rx="14" stroke="#31506B" stroke-width="1.2"/><text x="1700.5" y="922.86" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="13.5" font-weight="700" fill="#FFB65C" text-anchor="middle" data-limit="1569,905,263,26">不自动发布</text>
+<rect x="0" y="982" width="1920" height="98" fill="#06111E" opacity="0.82"/>
+<line x1="70" y1="1004" x2="1850" y2="1004" stroke="#2C4865" stroke-width="1.1" stroke-linecap="round"/>
+<text x="70" y="1036" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="14.5" font-weight="700" fill="#F3F6FA" text-anchor="start" data-limit="68,1016,170,28">设计稿 · 非上线实测</text><text x="222" y="1036" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="14" font-weight="400" fill="#A9B8CD" text-anchor="start" data-limit="218,1016,420,28">依据：设计 / 离线静态断言 / 内存夹具（measured = []）</text><rect x="672" y="1030" width="30" height="4" fill="#F3F6FA" rx="2"/><path d="M700,1032 l8,-0 l-4,-4 z" fill="#F3F6FA"/><text x="716" y="1036" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="14" font-weight="400" fill="#A9B8CD" text-anchor="start" data-limit="714,1016,128,28">同步命令 / 调用</text><line x1="844" y1="1032" x2="874" y2="1032" stroke="#F3F6FA" stroke-width="3" stroke-dasharray="6 5"/><path d="M872,1032 l8,0 l-4,-4 z" fill="#F3F6FA"/><text x="888" y="1036" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="14" font-weight="400" fill="#A9B8CD" text-anchor="start" data-limit="886,1016,128,28">事件 / 异步投影</text><rect x="1014" y="1027" width="11" height="11" fill="#F3F6FA" rx="2"/><rect x="1028" y="1032" width="18" height="3.5" fill="#F3F6FA" rx="1.5"/><text x="1058" y="1036" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="14" font-weight="400" fill="#A9B8CD" text-anchor="start" data-limit="1056,1016,112,28">写权 / 所有权</text><line x1="1168" y1="1032" x2="1196" y2="1032" stroke="#C74444" stroke-width="2.6" stroke-dasharray="5 4"/><path d="M1176,1028 l8,8 M1184,1028 l-8,8" stroke="#C74444" stroke-width="2.4" stroke-linecap="round"/><text x="1206" y="1036" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="14" font-weight="400" fill="#A9B8CD" text-anchor="start" data-limit="1204,1016,112,28">禁止 / 不自动</text>
+<text x="1850" y="1036" font-family="&#x27;Microsoft YaHei&#x27;,&#x27;Noto Sans SC&#x27;,&#x27;PingFang SC&#x27;,sans-serif" font-size="14" font-weight="400" fill="#A9B8CD" text-anchor="end" data-limit="1670,1016,182,28">2026-07-10  ·  v1.0</text>
+</svg>

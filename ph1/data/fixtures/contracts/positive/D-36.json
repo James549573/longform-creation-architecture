@@ -1,0 +1,16 @@
+{
+  "ledger_id": "LED-0001",
+  "trace_id": "TRACE-0001",
+  "task_ref": "E4-DRYRUN-DEV-01",
+  "module_id": "M-10",
+  "model_id": "offline-rule-engine",
+  "model_version": "v0.1.0",
+  "prompt_version": "none",
+  "policy_version": "POL-0001",
+  "tokens_in": 0,
+  "tokens_out": 0,
+  "cached": false,
+  "cost_rmb": 0.0,
+  "timestamp": "2026-07-10T01:30:00+08:00",
+  "schema_version": "1.0"
+}

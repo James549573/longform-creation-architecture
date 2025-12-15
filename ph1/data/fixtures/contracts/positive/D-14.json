@@ -1,0 +1,33 @@
+{
+  "scene_id": "SC-007",
+  "chapter_no": 3,
+  "order": 1,
+  "pov": "CH-001",
+  "time": "1991-03-11T19:30",
+  "place": "PLC-002",
+  "cast": [
+    "CH-001",
+    "CH-002"
+  ],
+  "purpose": "陈启明以柜台承包方案换得八百元赊销",
+  "must_change": [
+    {
+      "dimension": "resource",
+      "description": "签下800元、30天、月息1.5%的赊销协议",
+      "min_delta": 0.5
+    }
+  ],
+  "conflict_source": "goal_vs_resource",
+  "visible_facts": [
+    "F-0091"
+  ],
+  "forbidden_leaks": [
+    "F-0088"
+  ],
+  "target_words": 1250,
+  "exit_condition": "协议签署并盖章",
+  "beats": [
+    "BEAT-001"
+  ],
+  "schema_version": "1.0"
+}

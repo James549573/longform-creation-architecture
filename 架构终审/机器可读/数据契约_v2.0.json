@@ -1,0 +1,1885 @@
+{
+  "meta": {
+    "schema_set": "story-engine-contracts",
+    "version": "2.0.0",
+    "date": "2026-07-10",
+    "authority": "架构终审/00_统一架构终审稿.md + 01_13项风险处置台账.md + this file",
+    "id_policy": "D-xx is canonical. Legacy T-numbers are aliases only and MUST NOT be used in new code/docs/experiments.",
+    "common_required": [
+      "id",
+      "schema_version",
+      "created_at",
+      "created_by",
+      "trace_id"
+    ],
+    "field_notation": "type — description; ? means optional; [] array; enum values listed inline",
+    "evidence_grade": "全部为 [设计] 契约与 [静态核查]；无运行时验证。",
+    "note_2026_12_16_redteam": "Character reasoning tiers renamed CHAR-T0..T4 to avoid collision with automated levels and architecture layers. JSON is a contract registry, not a formal JSON Schema (draft 2020-12 to be produced in PH1 MS-0).",
+    "revision": {
+      "date": "2026-07-10",
+      "from": "1.0.0",
+      "changes": [
+        "新增 D-39 ConsentRecord（owner M-18），解决 M-18 声称拥有 consent/authorization records 与 D-23 归 M-01 的所有权冲突",
+        "D-36 CostLedger 增补字段说明：reservation_id / provider_request_id / billing_state（proposed，见 note）",
+        "对象总数 38 -> 39；原 38 个对象 ID 与字段未删除、未重命名"
+      ],
+      "legacy_note": "v1.0 为前期研究基线版本，本文件不覆盖。"
+    },
+    "object_count": 39,
+    "supersedes": "1.1.0 (前期架构基线)",
+    "note_v2": "新增 D-40 Branch / D-41 MergeRecord / D-42 ReadModelRegistration / D-43 BudgetBaseline；D-39 升级为正式 JSON Schema 草案 2020-12；D-36 补齐计费未知态字段。"
+  },
+  "enums": {
+    "phase": [
+      "PH0",
+      "PH1",
+      "PH2",
+      "PH3"
+    ],
+    "automation_level": [
+      "AUT-L0",
+      "AUT-L1",
+      "AUT-L2",
+      "AUT-L3",
+      "AUT-L4"
+    ],
+    "acceptance_level": [
+      "ACC-L1",
+      "ACC-L2",
+      "ACC-L3"
+    ],
+    "evidence_level": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E"
+    ],
+    "drive_type": [
+      "survival",
+      "resource_race",
+      "relationship",
+      "mystery",
+      "identity",
+      "institution",
+      "growth",
+      "countdown"
+    ],
+    "promise_kind": [
+      "mystery",
+      "power_show",
+      "reunion",
+      "revenge",
+      "identity_reveal",
+      "romance",
+      "debt",
+      "growth"
+    ],
+    "promise_status": [
+      "open",
+      "partially_paid",
+      "paid",
+      "expired",
+      "abandoned"
+    ],
+    "promise_visibility": [
+      "hidden",
+      "partial",
+      "explicit"
+    ],
+    "belief_source": [
+      "witnessed",
+      "told",
+      "inferred",
+      "hearsay",
+      "self_deception"
+    ],
+    "policy_status": [
+      "proposed",
+      "provisional",
+      "shadow",
+      "canary",
+      "active",
+      "deprecated",
+      "rolled_back",
+      "rejected"
+    ],
+    "hypothesis_status": [
+      "provisional",
+      "shadow",
+      "active",
+      "deprecated"
+    ],
+    "trial_verdict": [
+      "support",
+      "reject",
+      "insufficient"
+    ],
+    "attribution_grade": [
+      "correlation_only",
+      "supported",
+      "proven"
+    ],
+    "mechanism_layer": [
+      "language",
+      "plot",
+      "psychology",
+      "longterm"
+    ],
+    "character_role": [
+      "protagonist",
+      "deuteragonist",
+      "antagonist",
+      "ally",
+      "foil",
+      "minor",
+      "crowd"
+    ],
+    "sim_level": [
+      "CHAR-T0_scripted",
+      "CHAR-T1_state_machine",
+      "CHAR-T2_utility",
+      "CHAR-T3_llm_actor",
+      "CHAR-T4_reflective"
+    ],
+    "scene_pov": [
+      "first_person",
+      "third_limited",
+      "third_omniscient",
+      "multi"
+    ],
+    "derivative_type": [
+      "pov_variant",
+      "taste_variant",
+      "comic_storyboard",
+      "open_script",
+      "interactive_scene"
+    ]
+  },
+  "objects": {
+    "D-01": {
+      "name": "StoryIntent",
+      "owner": "M-01",
+      "legacy_aliases": [],
+      "description": "Normalized minimal authored intent; the only required creative input.",
+      "required": [
+        "intent_id",
+        "raw_seed",
+        "mode",
+        "genre_tags",
+        "constraints",
+        "assumptions"
+      ],
+      "fields": {
+        "intent_id": "string (INT-*)",
+        "raw_seed": "string — verbatim or minimally cleaned user text",
+        "mode": "enum(original_fiction, adaptation_forbidden, undeclared)",
+        "genre_tags": "string[]",
+        "constraints": "object {hard: string[], soft: string[], forbidden: string[]} — snapshot; authoritative D-23 referenced by constraint_ref",
+        "constraint_ref": "string — D-23 id",
+        "length_target": "string? — e.g. 80–120万字, soft",
+        "pov": "enum? — first_person|third_limited|third_omniscient|multi",
+        "assumptions": "object[] {text, confidence(0-1), reversible(bool), decided_by} — every inferred assumption listed here",
+        "status": "enum(open, clarified, frozen)"
+      },
+      "versioning": "immutable; changes create new version with supersedes",
+      "evidence": "user-provided"
+    },
+    "D-02": {
+      "name": "ReadingValueProfile",
+      "owner": "M-02",
+      "legacy_aliases": [],
+      "description": "Long-term reading value contract and reader-expectation hypotheses.",
+      "required": [
+        "value_id",
+        "intent_id",
+        "audience_hypothesis",
+        "contract",
+        "expectation_gaps",
+        "confidence",
+        "evidence_refs"
+      ],
+      "fields": {
+        "value_id": "string",
+        "intent_id": "D-01 ref",
+        "audience_hypothesis": "string[] — hypotheses, never facts without D-04",
+        "contract": "object {core_experience: string[], must_have: string[], delight: string[], taboo: string[]}",
+        "expectation_gaps": "object[] {gap, scope, confidence, source: author|licensed_market|prior}",
+        "confidence": "number 0-1",
+        "evidence_refs": "string[]"
+      },
+      "versioning": "new version per book phase; must be re-checked at volume boundaries",
+      "evidence": "design"
+    },
+    "D-03": {
+      "name": "ThemeFrame",
+      "owner": "M-02",
+      "legacy_aliases": [],
+      "description": "Genre contract: what readers come for, emotional/cognitive rewards, forbidden moves.",
+      "required": [
+        "theme_id",
+        "intent_id",
+        "genre_contract",
+        "emotional_rewards",
+        "cognitive_rewards",
+        "forbidden_moves",
+        "evidence_refs"
+      ],
+      "fields": {
+        "theme_id": "string",
+        "intent_id": "D-01 ref",
+        "genre_contract": "string[]",
+        "emotional_rewards": "string[]",
+        "cognitive_rewards": "string[]",
+        "social_rewards": "string[]?",
+        "forbidden_moves": "string[]",
+        "tensions": "string[]? — e.g. 爽感 vs 真实约束",
+        "evidence_refs": "string[]"
+      },
+      "versioning": "immutable snapshot per concept round",
+      "evidence": "design"
+    },
+    "D-04": {
+      "name": "MarketSignal",
+      "owner": "M-02",
+      "legacy_aliases": [],
+      "description": "Optional licensed/authorized market or reader signal snapshot; never stores full copyrighted text.",
+      "required": [
+        "signal_id",
+        "source_type",
+        "captured_at",
+        "items",
+        "license_note"
+      ],
+      "fields": {
+        "signal_id": "string",
+        "source_type": "enum(author_brief, platform_public, licensed_dataset, none)",
+        "captured_at": "ISO datetime",
+        "items": "object[] {feature, value, ref, confidence}",
+        "license_note": "string",
+        "derived_only": "boolean — true means no raw text retained"
+      },
+      "versioning": "append-only snapshots",
+      "evidence": "external, unverified unless source logged"
+    },
+    "D-05": {
+      "name": "StoryConcept",
+      "owner": "M-03",
+      "legacy_aliases": [],
+      "description": "Differentiated story concept on five axes.",
+      "required": [
+        "concept_id",
+        "title_work",
+        "protagonist_position",
+        "value_source",
+        "first_volume_engine",
+        "long_term_drive",
+        "failure_mode",
+        "axes_hash",
+        "summary"
+      ],
+      "fields": {
+        "concept_id": "string",
+        "title_work": "string — working title",
+        "protagonist_position": "string",
+        "value_source": "enum(information_gap, channel, technology, organization, credit, aesthetics, other)",
+        "first_volume_engine": "string",
+        "long_term_drive": "string",
+        "failure_mode": "string",
+        "axes_hash": "string — normalized tuple hash for diversity checks",
+        "summary": "string (<=300 chars)",
+        "parent_intent": "D-01 ref",
+        "status": "enum(draft, shortlisted, selected, rejected, backup)"
+      },
+      "versioning": "immutable once evaluated",
+      "evidence": "design"
+    },
+    "D-06": {
+      "name": "WorldModel",
+      "owner": "M-04",
+      "legacy_aliases": [],
+      "description": "Versioned world rules, places, organizations, initial resources; static frame plus mutable state projections.",
+      "required": [
+        "world_id",
+        "period",
+        "rules",
+        "places",
+        "organizations",
+        "resource_ledger",
+        "historical_facts",
+        "fictional_disclosures"
+      ],
+      "fields": {
+        "world_id": "string",
+        "period": "object {start, calendar, region}",
+        "rules": "object[] {rule_id, type, text, effects: string[], confidence, historical_refs: string[]}",
+        "places": "object[] {place_id, name, attributes}",
+        "organizations": "object[] {org_id, name, interests, resources}",
+        "resource_ledger": "object — currency/unit, org and individual balances (initial; derived from events)",
+        "historical_facts": "object[] {fact_id, text, status: true_verified|true_pending|fictional, visible_to_characters, source_refs}",
+        "fictional_disclosures": "object[] {id, text}",
+        "version": "integer"
+      },
+      "versioning": "new version on any rule change; changes require RevisionRecord/DecisionRecord",
+      "evidence": "design; history must be separately sourced"
+    },
+    "D-07": {
+      "name": "Character",
+      "owner": "M-05",
+      "legacy_aliases": [],
+      "description": "Character profile with paired capabilities/limitations, beliefs refs, values, commitments, history.",
+      "required": [
+        "char_id",
+        "name",
+        "role",
+        "identity",
+        "values",
+        "goals",
+        "desires",
+        "resources",
+        "capabilities",
+        "limitations",
+        "misbeliefs",
+        "relationships",
+        "behavioral_tendencies",
+        "risk_preference",
+        "commitments",
+        "history"
+      ],
+      "fields": {
+        "char_id": "string (CH-*)",
+        "name": "string",
+        "role": "enum(character_role)",
+        "identity": "object {age, origin, occupation, social_standing, family}",
+        "values": "object[] {value, weight(0-1)} — ordered",
+        "goals": "object[] {goal_id, level: ultimate|arc|scene, text, deadline?, status}",
+        "desires": "string[]",
+        "resources": "object {cash?, credit_line?, network[], information[]}",
+        "capabilities": "object[] {skill, level(0-1), cost} — cost required",
+        "limitations": "string[]",
+        "beliefs_ref": "D-19 ref[]",
+        "misbeliefs": "string[]",
+        "relationships": "object[] {to, type, trust, fear, leverage}",
+        "behavioral_tendencies": "string[]",
+        "risk_preference": "object {type, loss_aversion, note}",
+        "commitments": "object[] {promise_id, to, text, due}",
+        "history": "object[] {event_id, chapter, summary}",
+        "sim_level": "enum(sim_level)",
+        "change_log": "object[] {chapter, change, cause_event, cost}"
+      },
+      "versioning": "state changes via events; values change requires CharacterChangeEvent with >=2 pressure events + irreversible choice + cost",
+      "evidence": "design"
+    },
+    "D-08": {
+      "name": "RelationshipEdge",
+      "owner": "M-05",
+      "legacy_aliases": [],
+      "description": "Directed relationship edge between two characters, updated only by events.",
+      "required": [
+        "edge_id",
+        "from",
+        "to",
+        "type",
+        "trust",
+        "fear",
+        "leverage",
+        "debt",
+        "last_event"
+      ],
+      "fields": {
+        "edge_id": "string",
+        "from": "CH-*",
+        "to": "CH-*",
+        "type": "string",
+        "trust": "number 0-1",
+        "fear": "number 0-1",
+        "leverage": "number 0-1",
+        "debt": "string?",
+        "notes": "string",
+        "last_event": "EV-*",
+        "version": "integer"
+      },
+      "versioning": "event-sourced; each change records cause",
+      "evidence": "design"
+    },
+    "D-09": {
+      "name": "StoryDrive",
+      "owner": "M-12",
+      "legacy_aliases": [],
+      "description": "A story tension unit with stakes, clock, intensity and expiry policy.",
+      "required": [
+        "drive_id",
+        "type",
+        "statement",
+        "stakes",
+        "clock",
+        "linked_characters",
+        "linked_promises",
+        "intensity",
+        "credibility",
+        "freshness",
+        "expiry_policy",
+        "status"
+      ],
+      "fields": {
+        "drive_id": "string (DRV-*)",
+        "type": "enum(drive_type)",
+        "statement": "string",
+        "stakes": "object {win, lose}",
+        "clock": "object {kind, due, visible_to_reader}",
+        "linked_characters": "CH-*[]",
+        "linked_promises": "PRM-*[]",
+        "intensity": "0-1",
+        "credibility": "0-1",
+        "freshness": "0-1",
+        "last_escalated_chapter": "integer?",
+        "expiry_policy": "string",
+        "status": "enum(active, dormant, resolved, transformed, abandoned)",
+        "origin_event": "EV-*?",
+        "renewal_of": "DRV-*?"
+      },
+      "versioning": "event-driven updates; new drives created by renewal operators",
+      "evidence": "design"
+    },
+    "D-10": {
+      "name": "Promise",
+      "owner": "M-12",
+      "legacy_aliases": [
+        "T9_long_term_promise"
+      ],
+      "description": "Explicit/implicit promise to reader: setup, payoff window, fairness requirement.",
+      "required": [
+        "promise_id",
+        "kind",
+        "statement",
+        "planted",
+        "reader_visibility",
+        "expected_payoff_window",
+        "payoff_condition",
+        "status",
+        "intensity",
+        "fairness_requirement"
+      ],
+      "fields": {
+        "promise_id": "string (PRM-*)",
+        "kind": "enum(promise_kind)",
+        "statement": "string",
+        "planted": "object {chapter, scene, signals: string[]}",
+        "reader_visibility": "enum(promise_visibility)",
+        "expected_payoff_window": "integer[2] — chapter range",
+        "payoff_condition": "string",
+        "status": "enum(promise_status)",
+        "intensity": "0-1",
+        "fairness_requirement": "string",
+        "payoff_chapters": "integer[]?",
+        "abandon_reason": "string?"
+      },
+      "versioning": "status transitions via events only",
+      "evidence": "design"
+    },
+    "D-11": {
+      "name": "ArcPlan",
+      "owner": "M-03",
+      "legacy_aliases": [],
+      "description": "Whole-book arc: growth, opposition, promise structure and volume boundaries.",
+      "required": [
+        "arc_id",
+        "work_id",
+        "logline",
+        "growth_arc",
+        "opposition_structure",
+        "promise_structure",
+        "volume_goals",
+        "confidence"
+      ],
+      "fields": {
+        "arc_id": "string",
+        "work_id": "string",
+        "logline": "string",
+        "growth_arc": "object {start_state, end_state, change_mechanism, costs}",
+        "opposition_structure": "object {forces[], escalation_ladder[]}",
+        "promise_structure": "PRM-*[]",
+        "volume_goals": "object[] {vol, goal, exit_condition}",
+        "themes": "string[]",
+        "confidence": "0-1"
+      },
+      "versioning": "major revisions require DecisionRecord; volume-level detail may replan",
+      "evidence": "design"
+    },
+    "D-12": {
+      "name": "VolumePlan",
+      "owner": "M-03",
+      "legacy_aliases": [],
+      "description": "Volume-level goal, active drives, promise schedule and exit condition.",
+      "required": [
+        "volume_id",
+        "arc_id",
+        "vol_no",
+        "goal",
+        "active_drives",
+        "promises_due",
+        "exit_condition"
+      ],
+      "fields": {
+        "volume_id": "string",
+        "arc_id": "arc ref",
+        "vol_no": "integer",
+        "goal": "string",
+        "active_drives": "DRV-*[]",
+        "promises_due": "PRM-*[]",
+        "exit_condition": "string",
+        "chapter_range": "integer[2]",
+        "status": "enum(planned, active, done, replanned)"
+      },
+      "versioning": "replanned at volume boundary or author decision",
+      "evidence": "design"
+    },
+    "D-13": {
+      "name": "ChapterPlan",
+      "owner": "M-06",
+      "legacy_aliases": [],
+      "description": "Rolling chapter contract: must-change states, banned repetitions, exit conditions.",
+      "required": [
+        "chapter_plan_id",
+        "work_id",
+        "chapter_no",
+        "must_change",
+        "banned",
+        "exit_conditions",
+        "scene_specs",
+        "forecast_state_delta",
+        "status"
+      ],
+      "fields": {
+        "chapter_plan_id": "string",
+        "work_id": "string",
+        "chapter_no": "integer",
+        "must_change": "object[] {dimension: goal|relationship|resource|knowledge|promise, description, min_delta}",
+        "banned": "object[] {pattern, evidence_ref}",
+        "exit_conditions": "string[]",
+        "scene_specs": "D-14 ref[]",
+        "forecast_state_delta": "number 0-1",
+        "status": "enum(planned, drafting, blocked, done)"
+      },
+      "versioning": "new version on replan; prior version retained",
+      "evidence": "design"
+    },
+    "D-14": {
+      "name": "SceneSpec",
+      "owner": "M-06",
+      "legacy_aliases": [],
+      "description": "Scene specification with POV, cast, visible facts, must-change and forbidden leaks.",
+      "required": [
+        "scene_id",
+        "chapter_no",
+        "order",
+        "pov",
+        "time",
+        "place",
+        "cast",
+        "purpose",
+        "must_change",
+        "conflict_source",
+        "visible_facts",
+        "forbidden_leaks",
+        "target_words",
+        "exit_condition"
+      ],
+      "fields": {
+        "scene_id": "string (SC-*)",
+        "chapter_no": "integer",
+        "order": "integer",
+        "pov": "enum(scene_pov) or CH-*",
+        "time": "story_time",
+        "place": "PLC-*",
+        "cast": "CH-*[]",
+        "purpose": "string",
+        "must_change": "object[] (same as D-13)",
+        "conflict_source": "string — derived from goal/resource/info/value conflict",
+        "visible_facts": "string[] — computed by M-07, fact refs; validation compares against character beliefs",
+        "forbidden_leaks": "string[] — facts this POV must not know yet",
+        "target_words": "integer",
+        "exit_condition": "string",
+        "beats": "D-15 ref[]?"
+      },
+      "versioning": "immutable once scene is drafted; rewrite creates new scene version",
+      "evidence": "design"
+    },
+    "D-15": {
+      "name": "Beat",
+      "owner": "M-06",
+      "legacy_aliases": [],
+      "description": "Scene-level beat with function and state delta.",
+      "required": [
+        "beat_id",
+        "scene_id",
+        "order",
+        "function",
+        "summary",
+        "intended_delta"
+      ],
+      "fields": {
+        "beat_id": "string",
+        "scene_id": "SC-*",
+        "order": "integer",
+        "function": "enum(setup, complication, turn, reveal, decision, cost, payoff, transition)",
+        "summary": "string",
+        "intended_delta": "object {dimension, description}",
+        "actual_delta": "object?"
+      },
+      "versioning": "part of scene version",
+      "evidence": "design"
+    },
+    "D-16": {
+      "name": "CandidatePath",
+      "owner": "M-03",
+      "legacy_aliases": [],
+      "description": "Volume-level candidate path with moves and multi-dimensional scores.",
+      "required": [
+        "path_id",
+        "concept_id",
+        "arc_moves",
+        "hard_constraint_check",
+        "cost_estimate",
+        "scores",
+        "score_confidence",
+        "status"
+      ],
+      "fields": {
+        "path_id": "string",
+        "concept_id": "D-05 ref",
+        "premise": "string",
+        "arc_moves": "object[] {vol, move, goal, obstacle, resolution_mode, cost}",
+        "hard_constraint_check": "object {passed, violations[]}",
+        "cost_estimate": "object {tokens, rmb, sim_minutes} — estimate, not bill",
+        "scores": "object {value_fit, novelty, causal_soundness, continuity_risk, cost} — 0-1",
+        "score_confidence": "0-1",
+        "evidence_refs": "D-17 ref[]",
+        "status": "enum(selected, backup, rejected, archived)",
+        "rejection_reason": "string?"
+      },
+      "versioning": "immutable; selection creates DecisionRecord",
+      "evidence": "design"
+    },
+    "D-17": {
+      "name": "EvalReport",
+      "owner": "M-10",
+      "legacy_aliases": [
+        "T10_eval_report"
+      ],
+      "description": "Evaluation report with hard rule results, dimensional scores, confidence and evidence.",
+      "required": [
+        "eval_id",
+        "target_type",
+        "target_id",
+        "rubric_version",
+        "hard_violations",
+        "scores",
+        "confidence",
+        "reviewers",
+        "evidence_refs"
+      ],
+      "fields": {
+        "eval_id": "string (EVAL-*)",
+        "target_type": "enum(scene, chapter, volume, concept, work)",
+        "target_id": "string",
+        "rubric_version": "string",
+        "policy_version": "string?",
+        "hard_violations": "object[] {rule_id, evidence, severity}",
+        "scores": "object — keys are dimension ids; values 0-1, no single total by default",
+        "confidence": "0-1",
+        "reviewers": "object[] {type: rule|llm|human, model_id?, anchor_set_version?}",
+        "disagreement": "object? {pairwise, flip_rate}",
+        "evidence_refs": "string[]",
+        "gate_result": "enum(pass, fail, needs_review)"
+      },
+      "versioning": "immutable; re-eval creates new report",
+      "evidence": "design"
+    },
+    "D-18": {
+      "name": "CanonFact",
+      "owner": "M-04",
+      "legacy_aliases": [],
+      "description": "Objective canonical fact; append-only, single-writer M-04.",
+      "required": [
+        "fact_id",
+        "world_id",
+        "statement",
+        "valid_from",
+        "status",
+        "source_event",
+        "tags"
+      ],
+      "fields": {
+        "fact_id": "string (F-*)",
+        "world_id": "string",
+        "statement": "string",
+        "valid_from": "story_time",
+        "valid_to": "story_time?",
+        "status": "enum(true, retconned, disputed)",
+        "source_event": "EV-*",
+        "truth_scope": "enum(objective, official_record, rumor_as_fact)",
+        "tags": "string[]",
+        "spoiler_level": "integer 0-3",
+        "supersedes": "F-*?"
+      },
+      "versioning": "append-only; retcon via RevisionRecord, never in-place edit",
+      "evidence": "design"
+    },
+    "D-19": {
+      "name": "Belief",
+      "owner": "M-05",
+      "legacy_aliases": [],
+      "description": "Character-private belief; may be false; has source and confidence.",
+      "required": [
+        "belief_id",
+        "char_id",
+        "content",
+        "truth_value",
+        "confidence",
+        "source",
+        "acquired_at",
+        "source_event",
+        "visibility"
+      ],
+      "fields": {
+        "belief_id": "string (BLF-*)",
+        "char_id": "CH-*",
+        "fact_id": "F-*?",
+        "content": "string",
+        "truth_value": "boolean",
+        "confidence": "0-1",
+        "source": "enum(belief_source)",
+        "acquired_at": "story_time",
+        "source_event": "EV-*",
+        "visibility": "enum(private, shared_with[])",
+        "revisable_by": "EV-*[]",
+        "emotional_weight": "0-1",
+        "status": "enum(active, doubted, replaced)"
+      },
+      "versioning": "append/update only via belief-update rules; old value kept as history",
+      "evidence": "design"
+    },
+    "D-20": {
+      "name": "Event",
+      "owner": "M-04",
+      "legacy_aliases": [],
+      "description": "Canonical event with causality, time, witnesses and irreversibility.",
+      "required": [
+        "event_id",
+        "world_id",
+        "type",
+        "story_time",
+        "sequence",
+        "actor",
+        "participants",
+        "witnesses",
+        "causes",
+        "effects",
+        "irreversible",
+        "visibility"
+      ],
+      "fields": {
+        "event_id": "string (EV-*)",
+        "world_id": "string",
+        "type": "string",
+        "story_time": "story_time",
+        "sequence": "integer — total order assigned by M-04",
+        "actor": "CH-*|ORG-*|ENV",
+        "participants": "string[]",
+        "witnesses": "string[]",
+        "location": "PLC-*?",
+        "causes": "string[] — EV-*/goal/rule refs",
+        "effects": "object[] {fact_id?, op, payload}",
+        "irreversible": "boolean",
+        "visibility": "enum(public, private, secret)",
+        "canonical": "boolean",
+        "source_text_ref": "string? — scene/paragraph ref",
+        "schema_version": "string"
+      },
+      "versioning": "append-only; revisions are new events referencing old",
+      "evidence": "design"
+    },
+    "D-21": {
+      "name": "StateSnapshot",
+      "owner": "M-04",
+      "legacy_aliases": [],
+      "description": "Projection of all canonical state at a given event sequence; rebuildable.",
+      "required": [
+        "snapshot_id",
+        "world_id",
+        "up_to_sequence",
+        "state_hash",
+        "created_at",
+        "payload_ref"
+      ],
+      "fields": {
+        "snapshot_id": "string (SNP-*)",
+        "world_id": "string",
+        "up_to_sequence": "integer",
+        "state_hash": "string",
+        "created_at": "ISO datetime",
+        "payload_ref": "string — blob/db ref",
+        "rebuilt_from": "integer[]? — for audit"
+      },
+      "versioning": "immutable snapshots",
+      "evidence": "design"
+    },
+    "D-22": {
+      "name": "ReaderState",
+      "owner": "M-12",
+      "legacy_aliases": [
+        "T8_reader_known_info"
+      ],
+      "description": "What readers know, suspect and feel after published chapters; updated only from published text.",
+      "required": [
+        "reader_state_id",
+        "work_id",
+        "up_to_chapter",
+        "reader_known_facts",
+        "open_questions",
+        "suspicions",
+        "reader_emotion_curve"
+      ],
+      "fields": {
+        "reader_state_id": "string",
+        "work_id": "string",
+        "up_to_chapter": "integer",
+        "reader_known_facts": "F-*[]",
+        "open_questions": "PRM-*[]",
+        "suspicions": "object[] {promise_id, level}",
+        "reader_emotion_curve": "object[] {chapter, valence, arousal} — estimated, not measured unless reader data exists",
+        "source_text_refs": "string[]"
+      },
+      "versioning": "append per published chapter; derived data flagged as estimate",
+      "evidence": "design"
+    },
+    "D-23": {
+      "name": "AuthorConstraint",
+      "owner": "M-01",
+      "legacy_aliases": [],
+      "description": "Author hard/soft/forbidden constraints and permissions; changes via workbench commands.",
+      "required": [
+        "constraint_id",
+        "work_id",
+        "hard",
+        "soft",
+        "forbidden",
+        "permissions",
+        "updated_at",
+        "version"
+      ],
+      "fields": {
+        "constraint_id": "string",
+        "work_id": "string",
+        "hard": "string[]",
+        "soft": "string[]",
+        "forbidden": "string[]",
+        "permissions": "object {cross_work_learning: boolean, platform_learning: boolean, derivative_generation: boolean, market_data_use: boolean}",
+        "updated_at": "ISO datetime",
+        "version": "integer"
+      },
+      "versioning": "new version each author edit; DecisionRecord appended",
+      "evidence": "user intent"
+    },
+    "D-24": {
+      "name": "DecisionRecord",
+      "owner": "M-16",
+      "legacy_aliases": [],
+      "description": "Auditable record of a decision: who, why, inputs, alternatives, outcome, reversibility.",
+      "required": [
+        "decision_id",
+        "actor",
+        "decision_type",
+        "inputs",
+        "options",
+        "chosen",
+        "reason",
+        "reversible",
+        "created_at"
+      ],
+      "fields": {
+        "decision_id": "string",
+        "actor": "enum(author, system, policy)",
+        "decision_type": "enum(concept_select, path_select, replan, author_override, policy_promote, rollback, other)",
+        "inputs": "string[] — object refs",
+        "options": "object[] {id, summary}",
+        "chosen": "string",
+        "reason": "string",
+        "confidence": "0-1?",
+        "reversible": "boolean",
+        "supersedes": "string?",
+        "created_at": "ISO datetime"
+      },
+      "versioning": "immutable",
+      "evidence": "design"
+    },
+    "D-25": {
+      "name": "CaseRecord",
+      "owner": "M-13",
+      "legacy_aliases": [
+        "T11_case_record"
+      ],
+      "description": "Case from a work (positive/mixed/failure) with context, signals and usage rule.",
+      "required": [
+        "case_id",
+        "work_id",
+        "episode_ref",
+        "outcome",
+        "context_snapshot",
+        "observed_signals",
+        "attribution_ids",
+        "usage_rule"
+      ],
+      "fields": {
+        "case_id": "string",
+        "work_id": "string",
+        "episode_ref": "chapter/scene ref",
+        "outcome": "enum(success, fail, mixed)",
+        "context_snapshot": "object — state features at decision time, not full text",
+        "observed_signals": "object[] {name, value, evidence_ref}",
+        "excerpt_refs": "string[] — offsets/links, license-aware",
+        "attribution_ids": "ATT-*[]",
+        "usage_rule": "enum(positive_example, anti_pattern_only, training_candidate)",
+        "extracted_by": "string",
+        "scope": "object {genre, pov, chapter_range}"
+      },
+      "versioning": "immutable; re-label adds new case",
+      "evidence": "design"
+    },
+    "D-26": {
+      "name": "FailureCase",
+      "owner": "M-13",
+      "legacy_aliases": [
+        "T12_failure_case"
+      ],
+      "description": "Failure case; never usable as a positive example by default.",
+      "required": [
+        "fail_id",
+        "context",
+        "action_taken",
+        "failure_mode",
+        "attempted_fix",
+        "forbidden_as_positive_example"
+      ],
+      "fields": {
+        "fail_id": "string",
+        "context": "object",
+        "action_taken": "string",
+        "failure_mode": "enum(logic_contradiction, ooc, promise_unpaid, pacing_collapse, homogeneity, forced_conflict, filler, knowledge_leak, compliance, other)",
+        "attempted_fix": "string",
+        "repair_success": "boolean?",
+        "paired_success_case_ids": "case[]",
+        "forbidden_as_positive_example": "const true",
+        "evidence_refs": "string[]"
+      },
+      "versioning": "immutable",
+      "evidence": "design"
+    },
+    "D-27": {
+      "name": "Attribution",
+      "owner": "M-14",
+      "legacy_aliases": [
+        "T13_attribution"
+      ],
+      "description": "Causal attribution with explicit confounders and evidence grade.",
+      "required": [
+        "attribution_id",
+        "case_id",
+        "candidate_cause",
+        "evidence_strength",
+        "confounders_controlled",
+        "alternative_explanations",
+        "causal_claim_grade"
+      ],
+      "fields": {
+        "attribution_id": "string",
+        "case_id": "case ref",
+        "candidate_cause": "string",
+        "evidence_strength": "enum(anecdotal, repeated, controlled)",
+        "confounders_controlled": "string[]",
+        "alternative_explanations": "string[]",
+        "causal_claim_grade": "enum(correlation_only, supported, proven)",
+        "analyst_module": "string"
+      },
+      "versioning": "immutable",
+      "evidence": "design"
+    },
+    "D-28": {
+      "name": "MechanismHypothesis",
+      "owner": "M-14",
+      "legacy_aliases": [
+        "T14_mechanism_hypothesis"
+      ],
+      "description": "If condition C then action A expected effect E; with failure signals, scope and status.",
+      "required": [
+        "hyp_id",
+        "statement",
+        "condition",
+        "action",
+        "expected_effect",
+        "layer",
+        "scope",
+        "prerequisites",
+        "failure_signals",
+        "source_case_ids",
+        "status",
+        "version"
+      ],
+      "fields": {
+        "hyp_id": "string (M-*)",
+        "statement": "string",
+        "condition": "string",
+        "action": "string",
+        "expected_effect": "string",
+        "layer": "enum(mechanism_layer)",
+        "scope": "object {genre_family, pov, chapter_range}",
+        "prerequisites": "string[] — required fields checked before transfer, e.g. reader_has_independent_source=true",
+        "failure_signals": "string[]",
+        "source_case_ids": "case[]",
+        "n_observations": "integer",
+        "success_rate": "number?",
+        "ci_low": "number?",
+        "ci_high": "number?",
+        "status": "enum(hypothesis_status)",
+        "version": "string",
+        "supersedes": "M-*[]"
+      },
+      "versioning": "new version on condition/prereq change; old kept",
+      "evidence": "design"
+    },
+    "D-29": {
+      "name": "TransferRecord",
+      "owner": "M-14",
+      "legacy_aliases": [
+        "T15_transfer_record"
+      ],
+      "description": "Record of transferring a mechanism to another work, with arm and matching.",
+      "required": [
+        "transfer_id",
+        "hyp_id",
+        "target_work_id",
+        "arm",
+        "matched_covariates",
+        "retrieval_similarity",
+        "trial_id",
+        "outcome"
+      ],
+      "fields": {
+        "transfer_id": "string",
+        "hyp_id": "M-*",
+        "target_work_id": "string",
+        "arm": "enum(on, off, shadow)",
+        "matched_covariates": "string[]",
+        "retrieval_similarity": "number 0-1",
+        "prereq_check": "object {passed, missing[]}",
+        "trial_id": "trial ref",
+        "outcome": "enum(pending, positive, negative, insufficient)"
+      },
+      "versioning": "immutable",
+      "evidence": "design"
+    },
+    "D-30": {
+      "name": "ValidationTrial",
+      "owner": "M-14",
+      "legacy_aliases": [
+        "T16_validation_trial"
+      ],
+      "description": "A controlled trial for a hypothesis/policy with pre-registered design and verdict.",
+      "required": [
+        "trial_id",
+        "design",
+        "hyp_id",
+        "control_description",
+        "n_sample",
+        "unit",
+        "primary_metric",
+        "guardrails",
+        "verdict",
+        "pre_registered"
+      ],
+      "fields": {
+        "trial_id": "string",
+        "design": "enum(ab, within_subject, sequential, bandit, shadow)",
+        "hyp_id": "M-*|policy ref",
+        "control_description": "string",
+        "n_sample": "integer",
+        "unit": "enum(scene, chapter, work, reader)",
+        "primary_metric": "string",
+        "guardrails": "string[]",
+        "stats": "object {delta, ci_low, ci_high, p?, effect_size?}",
+        "contamination_check": "string",
+        "verdict": "enum(trial_verdict)",
+        "pre_registered": "boolean",
+        "decision_rule": "string",
+        "reviewer": "string"
+      },
+      "versioning": "immutable after verdict",
+      "evidence": "design"
+    },
+    "D-31": {
+      "name": "PolicyVersion",
+      "owner": "M-14",
+      "legacy_aliases": [
+        "T17_policy_version"
+      ],
+      "description": "Immutable policy snapshot across seven slots (P1-P7) with parent, scope and rollback.",
+      "required": [
+        "policy_id",
+        "scope",
+        "parent_policy_id",
+        "slots",
+        "mechanism_set",
+        "changelog",
+        "status",
+        "rollback_to",
+        "effective_from"
+      ],
+      "fields": {
+        "policy_id": "string (POL-*)",
+        "scope": "object {level: work|author|platform, id}",
+        "parent_policy_id": "POL-*?",
+        "slots": "object {P1_prompt: ref, P2_retrieval: ref, P3_planning: ref, P4_mechanisms: ref, P5_eval: ref, P6_repair: ref, P7_routing: ref}",
+        "mechanism_set": "M-*[]",
+        "changed_slots": "string[] — only changed slots matter",
+        "changelog": "string",
+        "quality_gate": "object {trial_id, guardrails_passed}",
+        "rollback_to": "POL-*?",
+        "status": "enum(policy_status)",
+        "effective_from": "ISO datetime",
+        "model_versions": "object?"
+      },
+      "versioning": "immutable; all changes new policy",
+      "evidence": "design"
+    },
+    "D-32": {
+      "name": "DeprecationRecord",
+      "owner": "M-14",
+      "legacy_aliases": [
+        "T18_deprecation_record"
+      ],
+      "description": "Record of deprecating/rolling back a hypothesis, policy or case.",
+      "required": [
+        "deprecation_id",
+        "target_type",
+        "target_id",
+        "trigger",
+        "evidence",
+        "action",
+        "decided_by",
+        "timestamp"
+      ],
+      "fields": {
+        "deprecation_id": "string",
+        "target_type": "enum(hyp, policy, case, mechanism)",
+        "target_id": "string",
+        "trigger": "enum(failed_trial, quality_regression, similarity_breach, contamination, metric_gaming, manual_review, prereq_missing)",
+        "evidence": "string[]",
+        "action": "enum(deprecate, rollback, quarantine, revise)",
+        "decided_by": "string",
+        "timestamp": "ISO datetime"
+      },
+      "versioning": "immutable",
+      "evidence": "design"
+    },
+    "D-33": {
+      "name": "Asset",
+      "owner": "M-15",
+      "legacy_aliases": [],
+      "description": "Deliverable or reusable asset: chapter text, storyboard, script, interactive scene, etc.",
+      "required": [
+        "asset_id",
+        "work_id",
+        "asset_type",
+        "version",
+        "content_ref",
+        "source_refs",
+        "status"
+      ],
+      "fields": {
+        "asset_id": "string",
+        "work_id": "string",
+        "asset_type": "enum(chapter_text, outline, character_sheet, storyboard, script, interactive_scene, other)",
+        "version": "integer",
+        "content_ref": "string — object store key; not inline in records/",
+        "source_refs": "string[] — canon/scene refs",
+        "status": "enum(draft, reviewed, published, archived)",
+        "license_note": "string?"
+      },
+      "versioning": "new version per edit; published versions immutable",
+      "evidence": "design"
+    },
+    "D-34": {
+      "name": "DerivativeSpec",
+      "owner": "M-15",
+      "legacy_aliases": [],
+      "description": "Specification for a derivative format from a source scene/chapter.",
+      "required": [
+        "derivative_id",
+        "source_ref",
+        "type",
+        "audience_profile",
+        "constraints",
+        "status"
+      ],
+      "fields": {
+        "derivative_id": "string",
+        "source_ref": "scene/chapter ref",
+        "type": "enum(derivative_type)",
+        "audience_profile": "object {segment, preferences[]}",
+        "constraints": "string[]",
+        "pov_character": "CH-*?",
+        "spoiler_policy": "enum(same_as_source, no_spoilers, alternate_reveal)",
+        "status": "enum(requested, generated, reviewed, rejected)"
+      },
+      "versioning": "immutable; new spec for changes",
+      "evidence": "design"
+    },
+    "D-35": {
+      "name": "ExperimentRun",
+      "owner": "M-14",
+      "legacy_aliases": [],
+      "description": "Run record for E1-E8 experiments: hypothesis, arm, config, cost, outputs, verdict.",
+      "required": [
+        "run_id",
+        "experiment_id",
+        "hypothesis",
+        "arm",
+        "config",
+        "n",
+        "metrics",
+        "cost",
+        "verdict",
+        "artifacts"
+      ],
+      "fields": {
+        "run_id": "string",
+        "experiment_id": "enum(E1..E8)",
+        "hypothesis": "string",
+        "arm": "string",
+        "config": "object — model ids, prompt versions, policy versions, seeds",
+        "n": "integer",
+        "metrics": "object",
+        "cost": "object {tokens, rmb, wall_minutes}",
+        "verdict": "enum(trial_verdict)",
+        "artifacts": "string[]",
+        "started_at": "ISO datetime",
+        "ended_at": "ISO datetime"
+      },
+      "versioning": "append-only",
+      "evidence": "design"
+    },
+    "D-36": {
+      "name": "CostLedger",
+      "owner": "M-17",
+      "legacy_aliases": [],
+      "description": "Per-call and per-chapter cost ledger; enables budget guards and honest cost reporting.",
+      "required": [
+        "ledger_id",
+        "trace_id",
+        "task_ref",
+        "module_id",
+        "model_id",
+        "tokens_in",
+        "tokens_out",
+        "cost_rmb",
+        "timestamp"
+      ],
+      "fields": {
+        "ledger_id": "string",
+        "trace_id": "string",
+        "task_ref": "string",
+        "module_id": "M-*",
+        "model_id": "string",
+        "model_version": "string?",
+        "prompt_version": "string?",
+        "policy_version": "string?",
+        "tokens_in": "integer",
+        "tokens_out": "integer",
+        "cached": "boolean?",
+        "cost_rmb": "number",
+        "timestamp": "ISO datetime",
+        "reservation_id": "string — 一个逻辑调用意图一个 reservation_id；重试/重放生成新 attempt 但同组",
+        "provider_request_id": "string|null — 供应商返回的请求号，用于对账；不可得时为 null",
+        "billing_state": "enum(reserved, settled, unknown, released) — 预留/已结算/未知/已释放（v2.0 正式）",
+        "attempt_no": "integer>=1 — 同 reservation_id 下尝试序号",
+        "job_id": "string — 所属 Task/Job",
+        "reserved_cost_rmb": "number>=0 — 调用前预留金额上界",
+        "settled_cost_rmb": "number|null — 供应商确认的最终金额",
+        "billing_reason": "string|null — unknown 原因（timeout/disconnect/ambiguous_response）",
+        "reconcile_after": "ISO date-time|null — 下次对账时间",
+        "reconcile_attempts": "integer>=0 — 已对账尝试次数",
+        "price_snapshot": "object|null — 调用时价格表版本与单价，防止事后调价影响审计"
+      },
+      "versioning": "append-only",
+      "evidence": "actual billing when available; estimates labeled",
+      "note_v1_1": "billing_state=unknown 表示请求已发出但计费结果未知，禁止盲目重试；需对账后转 settled 或 released。",
+      "invariants": [
+        "reserved -> settled | released | unknown；unknown -> settled | released；不允许 unknown -> reserved（同一 reservation 不重新预留）",
+        "禁止自动重试 billing_state=unknown 的同一请求；Task 进入 paused_billing_unknown",
+        "汇总成本按 reservation_id 取最终有效状态：released=0，settled=settled_cost_rmb，unknown=reserved_cost_rmb（保守挂账），同一组不重复累加",
+        "append-only；一次尝试一行，attempt_no 区分"
+      ]
+    },
+    "D-37": {
+      "name": "PromptModule",
+      "owner": "M-14",
+      "legacy_aliases": [],
+      "description": "Versioned prompt module (system role, task template, constraints, examples, format).",
+      "required": [
+        "prompt_id",
+        "module_name",
+        "version",
+        "content_ref",
+        "hash",
+        "owner",
+        "status"
+      ],
+      "fields": {
+        "prompt_id": "string",
+        "module_name": "enum(system_role, planner, scene_writer, evaluator, repairer, extractor, other)",
+        "version": "string semver",
+        "content_ref": "string",
+        "hash": "string",
+        "owner": "string",
+        "status": "enum(draft, shadow, active, deprecated)",
+        "changelog": "string?"
+      },
+      "versioning": "immutable content, semver",
+      "evidence": "design"
+    },
+    "D-38": {
+      "name": "RevisionRecord",
+      "owner": "M-04",
+      "legacy_aliases": [],
+      "description": "Compensating revision for author edits or retcons; never deletes history.",
+      "required": [
+        "revision_id",
+        "world_id",
+        "targets",
+        "old_values",
+        "new_values",
+        "reason",
+        "actor",
+        "created_at"
+      ],
+      "fields": {
+        "revision_id": "string",
+        "world_id": "string",
+        "targets": "string[] — fact/event refs",
+        "old_values": "object[]",
+        "new_values": "object[]",
+        "reason": "string",
+        "actor": "author|system",
+        "affected_chapters": "integer[]?",
+        "needs_rebuild": "boolean",
+        "created_at": "ISO datetime"
+      },
+      "versioning": "append-only",
+      "evidence": "design"
+    },
+    "D-39": {
+      "name": "ConsentRecord",
+      "owner": "M-18",
+      "phase": "PH1",
+      "role": "作者对跨作品检索、作者级学习、平台级学习、衍生导出、市场信号接入的授权/撤权记录（追加式、按版本生效）",
+      "required": [
+        "id",
+        "schema_version",
+        "author_id",
+        "scope",
+        "value",
+        "authorization_version",
+        "effective_from",
+        "recorded_at",
+        "source_command_id",
+        "created_by",
+        "trace_id"
+      ],
+      "fields": {
+        "id": "string (pattern ^CNT-[A-Z0-9]{26}$) — ULID",
+        "schema_version": "enum(1.1, 2.0) — 新建记录固定 2.0；迁移的历史记录先写 1.1 再由迁移任务升级",
+        "author_id": "string — 作者标识（数据隔离边界）",
+        "work_id": "string|null — 仅作品级授权（scope=derivative_export 等）填写；作者级为空",
+        "scope": "enum(author_learning, platform_learning, derivative_export, cross_work_retrieval, market_signal_ingest, all)",
+        "value": "boolean — true=授权，false=撤销",
+        "authorization_version": "integer>=1 — 同一 author_id 全局单调递增；每次授权/撤权 +1",
+        "previous_version": "integer|null — 前一版本号；version=1 时为 null；version>1 时必须等于 version-1",
+        "effective_from": "ISO date-time (UTC) — 撤销必须等于或早于 recorded_at，立即生效",
+        "recorded_at": "ISO date-time (UTC)",
+        "source_command_id": "string (pattern ^CC-[A-Za-z0-9_-]+$ 或 MIGRATION-*) — 幂等键",
+        "created_by": "const M-18",
+        "trace_id": "string",
+        "reason": "string|null — 最多 500 字符"
+      },
+      "invariants": [
+        "append-only；数据库层用触发器/规则禁止 UPDATE/DELETE",
+        "同一 author_id 的 authorization_version 严格递增且唯一（UNIQUE(author_id, authorization_version)）；旧版本迟到写入被 CAS / 唯一键拒绝",
+        "写入唯一入口为 M-18 处理 ChangeConsent 命令；M-18 为唯一写者",
+        "任何授权判定只读取该 author_id 最新版本的记录；无记录、服务不可用、版本落后一律 fail-closed（跨作品/平台/导出/学习默认拒绝）",
+        "value=false 立即阻断新的跨作品检索、学习、导出与市场信号接入；已入队任务在每次外部调用前与提交前复核 authorization_version"
+      ],
+      "legacy_aliases": [],
+      "schema_ref": "schemas.D-39 (JSON Schema draft 2020-12)",
+      "migration": {
+        "note": "仅纸面示例，未在真实数据库执行（R-01 剩余未验证）。",
+        "up": [
+          "BEGIN;",
+          "CREATE TABLE consent_records (",
+          "  id text PRIMARY KEY,",
+          "  schema_version text NOT NULL DEFAULT '2.0' CHECK (schema_version IN ('1.1','2.0')),",
+          "  author_id text NOT NULL,",
+          "  work_id text NULL,",
+          "  scope text NOT NULL CHECK (scope IN ('author_learning','platform_learning','derivative_export','cross_work_retrieval','market_signal_ingest','all')),",
+          "  value boolean NOT NULL,",
+          "  authorization_version integer NOT NULL CHECK (authorization_version >= 1),",
+          "  previous_version integer NULL,",
+          "  effective_from timestamptz NOT NULL,",
+          "  recorded_at timestamptz NOT NULL,",
+          "  source_command_id text NOT NULL,",
+          "  created_by text NOT NULL CHECK (created_by = 'M-18'),",
+          "  trace_id text NOT NULL,",
+          "  reason text NULL,",
+          "  UNIQUE (author_id, authorization_version)",
+          ");",
+          "CREATE INDEX idx_consent_latest ON consent_records (author_id, authorization_version DESC);",
+          "-- 保守回填：旧配置中能审计到明确授权才写 value=true，否则写 false；无记录即拒绝",
+          "INSERT INTO consent_records (id, schema_version, author_id, scope, value, authorization_version, effective_from, recorded_at, source_command_id, created_by, trace_id, reason)",
+          "SELECT 'CNT-' || upper(substr(replace(gen_random_uuid()::text,'-',''),1,26)), '1.1', a.author_id, s.scope,",
+          "       coalesce(legacy.value, false), 1, now(), now(), 'MIGRATION-20261216-' || a.author_id, 'M-18', 'migration-bootstrap',",
+          "       'conservative backfill; missing legacy grant = false'",
+          "FROM legacy_author a CROSS JOIN (VALUES ('author_learning'),('platform_learning'),('derivative_export'),('cross_work_retrieval'),('market_signal_ingest')) s(scope)",
+          "LEFT JOIN legacy_consent legacy ON legacy.author_id=a.author_id AND legacy.scope=s.scope AND legacy.audited=true;",
+          "COMMIT;"
+        ],
+        "rollback": [
+          "-- 回滚窗口内只停用 v2 读取路径，不删除任何 D-39 行（审计不可丢）",
+          "BEGIN;",
+          "UPDATE schema_migration SET consent_v2_enabled = false WHERE id = '20261216_consent_v2';",
+          "COMMIT;",
+          "-- 应用层回滚模式：CONSENT_MODE=legacy_fail_closed",
+          "-- 任何跨作品/平台学习/导出/市场信号接入请求一律拒绝，直到 v2 重新启用或人工补录合法授权",
+          "-- 需要恢复 v2 时只需重新置 true；表保持只读，不重写历史记录"
+        ],
+        "verification_queries": [
+          "SELECT author_id, authorization_version, count(*) FROM consent_records GROUP BY 1,2 HAVING count(*)>1; -- 期望 0 行",
+          "SELECT id, value FROM consent_records WHERE created_by <> 'M-18'; -- 期望 0 行",
+          "SELECT author_id FROM consent_records GROUP BY author_id HAVING max(authorization_version) FILTER (WHERE value=false) > coalesce(max(authorization_version) FILTER (WHERE value=true),0) AND bool_or(value=false); -- 仅作展示，最新值以版本最大行判定"
+        ],
+        "rollback_note": "回滚期间不重新打开旧授权；因撤销是 fail-closed，回滚后跨作品相关操作仍保持拒绝，单书本地创作不受影响。"
+      }
+    },
+    "D-40": {
+      "name": "Branch",
+      "owner": "M-04",
+      "phase": "PH1",
+      "role": "作品分支元数据：每个分支拥有独立的正典序列空间（从 fork_canon_seq 分叉）",
+      "required": [
+        "branch_id",
+        "work_id",
+        "name",
+        "parent_branch_id",
+        "fork_canon_seq",
+        "head_canon_seq",
+        "status",
+        "created_at",
+        "created_by",
+        "trace_id"
+      ],
+      "fields": {
+        "branch_id": "string (BR-*)",
+        "work_id": "string",
+        "name": "string",
+        "parent_branch_id": "string|null — MAIN 分支为 null",
+        "fork_canon_seq": "integer>=0 — 分支起点对应的父分支 canon_seq",
+        "head_canon_seq": "integer>=fork_canon_seq — 本分支最新已提交正典序号",
+        "status": "enum(active, merging, merged, abandoned)",
+        "created_at": "ISO date-time",
+        "created_by": "string — author/operator id",
+        "trace_id": "string"
+      },
+      "invariants": [
+        "只有 M-04 写 Branch；创建经 CreateBranch 命令",
+        "branch_id 在 work_id 内唯一；MAIN 由系统初始化 fork_canon_seq=0",
+        "分支事件的 event_id 全局唯一，序列号为 (branch_id, sequence)；合并不得复用分支局部 sequence 作为主线 sequence",
+        "status=merged/abandoned 的分支只读；不能继续 CommitCanon"
+      ],
+      "legacy_aliases": [],
+      "schema_version_introduced": "2.0",
+      "note": "v2.0 新增，闭合 R-06 分支元数据缺口"
+    },
+    "D-41": {
+      "name": "MergeRecord",
+      "owner": "M-04",
+      "phase": "PH1",
+      "role": "分支合并尝试与冲突裁决记录：原子成功或原子失败，不产生部分合并",
+      "required": [
+        "merge_id",
+        "work_id",
+        "source_branch_id",
+        "target_branch_id",
+        "base_canon_seq",
+        "source_head_seq",
+        "target_head_seq",
+        "status",
+        "conflicts",
+        "resolution_ids",
+        "created_at",
+        "created_by",
+        "trace_id"
+      ],
+      "fields": {
+        "merge_id": "string (MG-*)",
+        "work_id": "string",
+        "source_branch_id": "string (BR-*)",
+        "target_branch_id": "string (BR-*)",
+        "base_canon_seq": "integer>=0 — 两分支共同祖先的 sequence",
+        "source_head_seq": "integer",
+        "target_head_seq": "integer",
+        "status": "enum(attempted, conflict, resolved_pending_apply, merged, failed, abandoned)",
+        "conflicts": "object[] {conflict_id: string(CF-*), conflict_type: enum(fact_value, character_knowledge, timeline_order, promise_state, resource_state, event_id_dup, policy_version, schema_version), target_ref: string, source_ref: string, base_ref: string?, target_value: any, source_value: any, blocking: boolean, resolution: object? {action: enum(accept_source, keep_target, author_edit), resolution_ref: string, decided_by: string, decided_at: datetime}}",
+        "resolution_ids": "string[] — ResolveMergeConflict 产生并记录的裁决 id",
+        "applied_event_ids": "string[]? — 成功合并后写入目标分支的新事件 id",
+        "error": "object? {code, message} — failed 时填写",
+        "created_at": "ISO date-time",
+        "created_by": "string",
+        "trace_id": "string"
+      },
+      "invariants": [
+        "MergeRecord 仅 M-04 写；MergeBranch 与 ResolveMergeConflict 命令只由 M-16 发起",
+        "任何 blocking=true 的冲突存在时，目标分支 canon_seq 与事件日志零变化；MergeRecord 落库与 BranchMergeFailed 出箱同一事务",
+        "成功合并：在单个事务内以 CAS(expected_source_seq, expected_target_seq) 追加全部通过校验的合并事件、更新两分支指针、写 MergeRecord=merged 与 BranchMerged 出箱；任一校验失败整体回滚",
+        "冲突裁决不直接改历史事件；只生成新事件追加到目标分支（经正常校验/评价/CommitCanon 或原子合并事务），原分支保留",
+        "目标分支在 conflict 后发生变化（target_head_seq 改变）时，再次 MergeBranch 必须重新检测并将旧裁决标为 expired"
+      ],
+      "legacy_aliases": [],
+      "schema_version_introduced": "2.0",
+      "note": "v2.0 新增，闭合 R-06 合并冲突契约缺口"
+    },
+    "D-42": {
+      "name": "ReadModelRegistration",
+      "owner": "M-07",
+      "phase": "PH1",
+      "role": "派生读模型/索引/缓存注册表：每个派生存储的写者、来源、失效订阅、新鲜度字段与重建方式",
+      "required": [
+        "read_model_id",
+        "name",
+        "owner_module",
+        "projection_kind",
+        "source_objects",
+        "source_events",
+        "invalidations",
+        "built_from_sequence_field",
+        "staleness_policy",
+        "rebuild_via",
+        "authorization_scope",
+        "status",
+        "created_at"
+      ],
+      "fields": {
+        "read_model_id": "string (RM-*)",
+        "name": "string",
+        "owner_module": "string (M-*) — 该派生存储的唯一写者（派生写，不获得正典对象写权）",
+        "projection_kind": "enum(projection, cache, vector_index, search_index, view)",
+        "source_objects": "string[] — 正典对象 id",
+        "source_events": "string[] — 驱动更新的事件名",
+        "invalidations": "string[] — 必须触发失效/重建的事件名；owner_module 必须订阅（主消费或广播）",
+        "built_from_sequence_field": "string — 暴露新鲜度的字段名（如 built_from_sequence）",
+        "staleness_policy": "enum(degrade_to_canon_snapshot, wait_for_catchup, serve_stale_marked)",
+        "rebuild_via": "string — 幂等增量/全量重建入口",
+        "authorization_scope": "string — work_scoped / author_scoped；跨作品派生需 D-39 授权",
+        "status": "enum(active, disabled)",
+        "created_at": "ISO date-time"
+      },
+      "invariants": [
+        "任何未在 D-42 注册的派生读模型/缓存/索引不得写入生产读路径（静态检查面向注册表；运行时强制待实现）",
+        "owner_module 只能写自己的派生存储，不得借派生路径修改正典对象",
+        "读路径每次使用派生结果前比较 built_from_sequence 与当前 canon_seq；落后按 staleness_policy 降级",
+        "撤权 ConsentChanged 后，authorization_scope 跨作品的派生条目必须失效或隔离重建"
+      ],
+      "legacy_aliases": [],
+      "schema_version_introduced": "2.0",
+      "note": "v2.0 新增，闭合 R-07 读模型未注册缺口"
+    },
+    "D-43": {
+      "name": "BudgetBaseline",
+      "owner": "M-17",
+      "phase": "PH1",
+      "role": "每章/每任务预算基线与硬上限：由固定参数公式与价格快照计算，TH-BUDGET-001/002 的比例阈值挂在基线上",
+      "required": [
+        "budget_id",
+        "scope",
+        "work_id",
+        "baseline_calls",
+        "baseline_cost_rmb",
+        "hard_cap_cost_rmb",
+        "warn_ratio",
+        "force_ratio",
+        "parameters",
+        "version",
+        "effective_from",
+        "created_by"
+      ],
+      "fields": {
+        "budget_id": "string (BGT-*)",
+        "scope": "enum(chapter, task)",
+        "work_id": "string",
+        "chapter_no": "integer|null",
+        "baseline_calls": "number — 固定参数基础路径期望调用数（含期望重试，可含检索未命中期望）",
+        "baseline_cost_rmb": "number — 按价格快照计算的基础路径期望机器成本",
+        "hard_cap_cost_rmb": "number — 硬上限 = force_ratio × baseline_cost_rmb（默认 1.3×），预扣制下不得穿透",
+        "warn_ratio": "number — 默认 0.8（TH-BUDGET-001 触发降级）",
+        "force_ratio": "number — 默认 1.3（TH-BUDGET-002 阻断新调用并升级作者）",
+        "parameters": "object {S, k, J, q_retrieval, h_prompt_token, r_retry, p_repair_1, p_repair_2, chars_per_chapter, price_snapshot}",
+        "formula_ref": "string — 架构终审/03_成本与容量复算.md §2-§4",
+        "version": "integer>=1",
+        "effective_from": "ISO date-time",
+        "created_by": "M-17"
+      },
+      "invariants": [
+        "只有 M-17 写 D-43；新章节/新任务固定钉住生效版本，不在中途换基线",
+        "预算基线公式：calls_expected = 1 + S*(k+1+1+J) + (p1+p2)*(1+1+J) + S*(1-q)；cost_expected = token_formula × (1+r)",
+        "调用前必须按 max_cost_upper_bound 预留并检查 hard_cap；预留失败则不发送请求并走降级/升级",
+        "80% 触发降级顺序，130% 阻断新付费调用并标记 chapter budget_blocked；五类不可削减项永不当预算牺牲品"
+      ],
+      "legacy_aliases": [],
+      "schema_version_introduced": "2.0",
+      "note": "v2.0 新增，闭合 R-13 预算基线未定义缺口"
+    }
+  },
+  "read_models": [
+    {
+      "read_model_id": "RM-01",
+      "name": "SceneEvidenceIndex",
+      "owner_module": "M-07",
+      "projection_kind": "vector_index",
+      "source_objects": [
+        "D-20",
+        "D-21",
+        "D-07"
+      ],
+      "source_events": [
+        "EventCommitted",
+        "CanonRevised",
+        "BeliefUpdated",
+        "CharacterChanged",
+        "ConsentChanged"
+      ],
+      "invalidations": [
+        "EventCommitted",
+        "CanonRevised",
+        "BeliefUpdated",
+        "CharacterChanged",
+        "ConsentChanged"
+      ],
+      "built_from_sequence_field": "built_from_sequence",
+      "staleness_policy": "degrade_to_canon_snapshot",
+      "rebuild_via": "M-07 incremental reindex from canon snapshot + events after built_from_sequence; old chunks tombstoned by asset_version",
+      "authorization_scope": "work_scoped; cross_work excluded unless D-39 cross_work_retrieval=true",
+      "status": "active",
+      "created_at": "2026-07-10T00:00:00Z"
+    },
+    {
+      "read_model_id": "RM-02",
+      "name": "RetrievalContextCache",
+      "owner_module": "M-07",
+      "projection_kind": "cache",
+      "source_objects": [
+        "D-14",
+        "D-20",
+        "D-06"
+      ],
+      "source_events": [
+        "SceneSpecReady",
+        "EventCommitted",
+        "CanonRevised",
+        "BeliefUpdated",
+        "CharacterChanged",
+        "ConsentChanged"
+      ],
+      "invalidations": [
+        "SceneSpecReady",
+        "EventCommitted",
+        "CanonRevised",
+        "BeliefUpdated",
+        "CharacterChanged",
+        "ConsentChanged"
+      ],
+      "built_from_sequence_field": "built_from_sequence",
+      "staleness_policy": "degrade_to_canon_snapshot",
+      "rebuild_via": "lazy recompute on cache miss keyed by (work_id, branch_id, canon_seq, scene_id, pov)",
+      "authorization_scope": "work_scoped",
+      "status": "active",
+      "created_at": "2026-07-10T00:00:00Z"
+    },
+    {
+      "read_model_id": "RM-03",
+      "name": "ReaderStateView",
+      "owner_module": "M-12",
+      "projection_kind": "projection",
+      "source_objects": [
+        "D-20",
+        "D-22",
+        "D-10"
+      ],
+      "source_events": [
+        "EventCommitted",
+        "CanonRevised",
+        "AssetPublished"
+      ],
+      "invalidations": [
+        "EventCommitted",
+        "CanonRevised",
+        "AssetPublished"
+      ],
+      "built_from_sequence_field": "built_from_sequence",
+      "staleness_policy": "wait_for_catchup",
+      "rebuild_via": "replay reader-state ledger from D-22 + D-10 up to target canon_seq",
+      "authorization_scope": "work_scoped",
+      "status": "active",
+      "created_at": "2026-07-10T00:00:00Z"
+    },
+    {
+      "read_model_id": "RM-04",
+      "name": "WorkbenchTodoView",
+      "owner_module": "M-16",
+      "projection_kind": "view",
+      "source_objects": [
+        "D-24",
+        "D-13",
+        "D-17"
+      ],
+      "source_events": [
+        "AuthorChoiceRequired",
+        "AuthorEscalation",
+        "ChapterBlocked",
+        "CanonConflict",
+        "EvalLowConfidence",
+        "RepairExhausted",
+        "BudgetWarning",
+        "ConsentChanged",
+        "ComplianceFlag"
+      ],
+      "invalidations": [
+        "AuthorChoiceRequired",
+        "AuthorEscalation",
+        "ChapterBlocked",
+        "CanonConflict",
+        "EvalLowConfidence",
+        "RepairExhausted",
+        "BudgetWarning",
+        "ConsentChanged",
+        "ComplianceFlag"
+      ],
+      "built_from_sequence_field": "projection_seq",
+      "staleness_policy": "serve_stale_marked",
+      "rebuild_via": "rebuild workbench inbox from open D-24 decisions and undismissed alerts",
+      "authorization_scope": "author_scoped",
+      "status": "active",
+      "created_at": "2026-07-10T00:00:00Z"
+    }
+  ],
+  "schemas": {
+    "D-39": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://story-engine.local/schemas/consent-record-v2.0.json",
+      "title": "ConsentRecord (D-39)",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "schema_version",
+        "author_id",
+        "scope",
+        "value",
+        "authorization_version",
+        "effective_from",
+        "recorded_at",
+        "source_command_id",
+        "created_by",
+        "trace_id"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^CNT-[A-Z0-9]{26}$"
+        },
+        "schema_version": {
+          "type": "string",
+          "enum": [
+            "1.1",
+            "2.0"
+          ]
+        },
+        "author_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "work_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "scope": {
+          "type": "string",
+          "enum": [
+            "author_learning",
+            "platform_learning",
+            "derivative_export",
+            "cross_work_retrieval",
+            "market_signal_ingest",
+            "all"
+          ]
+        },
+        "value": {
+          "type": "boolean"
+        },
+        "authorization_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "previous_version": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "effective_from": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "recorded_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "source_command_id": {
+          "type": "string",
+          "pattern": "^(CC-[A-Za-z0-9_-]+|MIGRATION-[A-Za-z0-9_-]+)$"
+        },
+        "created_by": {
+          "type": "string",
+          "const": "M-18"
+        },
+        "trace_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 500
+        }
+      },
+      "x-invariants": [
+        "authorization_version is strictly monotonic per author_id; DB unique constraint enforces it",
+        "previous_version must be null iff authorization_version == 1, else equals authorization_version - 1",
+        "value=false effective immediately; effective_from <= recorded_at for revocations",
+        "append-only: no update/delete; forbidden fields rejected by additionalProperties=false"
+      ]
+    }
+  }
+}

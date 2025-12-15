@@ -1,0 +1,39 @@
+{
+  "eval_id": "EVAL-0001",
+  "target_type": "scene",
+  "target_id": "SC-007",
+  "rubric_version": "rubric-0.1",
+  "policy_version": "POL-0001",
+  "hard_violations": [
+    {
+      "rule_id": "R-KNOWLEDGE-LEAK",
+      "evidence": "fixture",
+      "severity": "high"
+    }
+  ],
+  "scores": {
+    "language": 0.78,
+    "plot": 0.74,
+    "reader_psychology": 0.81,
+    "long_term_narrative": 0.72
+  },
+  "confidence": 0.62,
+  "reviewers": [
+    {
+      "type": "rule"
+    },
+    {
+      "type": "llm",
+      "model_id": "stub-v0"
+    }
+  ],
+  "disagreement": {
+    "pairwise": 0.1,
+    "flip_rate": 0.05
+  },
+  "evidence_refs": [
+    "DRAFT-E4-DEV-01-v1"
+  ],
+  "gate_result": "pass",
+  "schema_version": "1.0"
+}

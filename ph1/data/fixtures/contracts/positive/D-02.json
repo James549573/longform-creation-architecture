@@ -1,0 +1,36 @@
+{
+  "value_id": "RVP-001",
+  "intent_id": "INT-001",
+  "audience_hypothesis": [
+    "喜欢小人物在真实约束下靠算账和韧性翻身的读者"
+  ],
+  "contract": {
+    "core_experience": [
+      "在资源极少的条件下抓住时代缝隙"
+    ],
+    "must_have": [
+      "真实的1991年县城商业约束",
+      "每一次获利都有代价与风险"
+    ],
+    "delight": [
+      "账算得清、人情看得透的反转"
+    ],
+    "taboo": [
+      "凭空暴富",
+      "无视时代制度约束"
+    ]
+  },
+  "expectation_gaps": [
+    {
+      "gap": "多数年代文忽略供销社柜台承包的真实门槛",
+      "scope": "开篇三章",
+      "confidence": 0.4,
+      "source": "prior"
+    }
+  ],
+  "confidence": 0.6,
+  "evidence_refs": [
+    "INT-001"
+  ],
+  "schema_version": "1.0"
+}

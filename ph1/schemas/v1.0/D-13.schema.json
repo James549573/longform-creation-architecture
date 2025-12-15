@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://story-engine.local/schemas/v1.0/D-13.ChapterPlan.schema.json",
+  "title": "ChapterPlan",
+  "description": "PH1 core contract schema v1.0 for D-13.ChapterPlan ChapterPlan.",
+  "type": "object",
+  "required": [
+    "chapter_plan_id",
+    "work_id",
+    "chapter_no",
+    "must_change",
+    "banned",
+    "exit_conditions",
+    "scene_specs",
+    "forecast_state_delta",
+    "status",
+    "schema_version"
+  ],
+  "properties": {
+    "chapter_plan_id": {
+      "type": "string"
+    },
+    "work_id": {
+      "type": "string"
+    },
+    "chapter_no": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "must_change": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "dimension": {
+            "enum": [
+              "goal",
+              "relationship",
+              "resource",
+              "knowledge",
+              "promise"
+            ]
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          },
+          "min_delta": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        },
+        "required": [
+          "dimension",
+          "description",
+          "min_delta"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "banned": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "pattern": {
+            "type": "string"
+          },
+          "evidence_ref": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "pattern",
+          "evidence_ref"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "exit_conditions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "scene_specs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "forecast_state_delta": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "status": {
+      "enum": [
+        "planned",
+        "drafting",
+        "blocked",
+        "done"
+      ]
+    },
+    "schema_version": {
+      "const": "1.0"
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,1042 @@
+{
+  "meta": {
+    "cases_id": "model-governance-cases-v1",
+    "date": "2026-07-10",
+    "evidence_grade": "[设计]+[静态核查]；输入/期望人工写定，非 LLM 输出、非模型实测",
+    "note": "正例验证放行路径，负例验证拒绝/隔离；时间线为规则模拟，不是运行时执行。"
+  },
+  "schema_cases": [
+    {
+      "id": "SC-P1",
+      "object": "D-44",
+      "expect": "accept",
+      "sample": {
+        "model_version_id": "MV-P1",
+        "capability_class": "drafting",
+        "provider_id": "P1",
+        "model_alias": "writer-a",
+        "upstream_version": "2026-08-01",
+        "fingerprint": "fp-abc",
+        "pin_status": "pinned_with_observation",
+        "pin_evidence": {
+          "source": "response_header",
+          "observed_at": "2026-07-10T00:00:00Z",
+          "evidence_ref": "EV-1",
+          "contract_ref": null
+        },
+        "tokenizer_id": "tok-1",
+        "context_window_tokens": 128000,
+        "max_output_tokens": 8192,
+        "modalities_in": [
+          "text"
+        ],
+        "modalities_out": [
+          "text"
+        ],
+        "tool_call_mode": "native_json_schema",
+        "structured_output_modes": [
+          "json_schema"
+        ],
+        "price_snapshot": {
+          "version": "PR-1",
+          "currency": "CNY",
+          "input_per_mtok": 6,
+          "cached_input_per_mtok": 1.5,
+          "output_per_mtok": 18,
+          "reasoning_billing": "included",
+          "effective_from": "2026-07-10T00:00:00Z"
+        },
+        "data_residency": [
+          "CN"
+        ],
+        "retention_policy": {
+          "retention": "30d",
+          "training_opt_out": true,
+          "evidence_ref": "DPA-1"
+        },
+        "training_use": "opt_out_confirmed",
+        "capability_contract_version": "cap-v1",
+        "lifecycle_status": "registered",
+        "registered_at": "2026-07-10T00:00:00Z",
+        "registered_by": "M-19"
+      }
+    },
+    {
+      "id": "SC-N1",
+      "object": "D-44",
+      "expect": "reject",
+      "reason": "unpinnable alias cannot be qualified/activated for governed class",
+      "sample": {
+        "model_version_id": "MV-N1",
+        "capability_class": "drafting",
+        "provider_id": "P1",
+        "model_alias": "writer-latest",
+        "upstream_version": null,
+        "fingerprint": null,
+        "pin_status": "unpinnable",
+        "pin_evidence": {
+          "source": "none",
+          "observed_at": "2026-07-10T00:00:00Z",
+          "evidence_ref": "EV-2",
+          "contract_ref": null
+        },
+        "tokenizer_id": "tok-1",
+        "context_window_tokens": 128000,
+        "max_output_tokens": 8192,
+        "modalities_in": [
+          "text"
+        ],
+        "modalities_out": [
+          "text"
+        ],
+        "tool_call_mode": "native_json_schema",
+        "structured_output_modes": [
+          "json_schema"
+        ],
+        "price_snapshot": {
+          "version": "PR-1",
+          "currency": "CNY",
+          "input_per_mtok": 6,
+          "cached_input_per_mtok": 1.5,
+          "output_per_mtok": 18,
+          "reasoning_billing": "included",
+          "effective_from": "2026-07-10T00:00:00Z"
+        },
+        "data_residency": [
+          "CN"
+        ],
+        "retention_policy": {
+          "retention": "30d",
+          "training_opt_out": true,
+          "evidence_ref": "DPA-1"
+        },
+        "training_use": "opt_out_confirmed",
+        "capability_contract_version": "cap-v1",
+        "lifecycle_status": "registered",
+        "registered_at": "2026-07-10T00:00:00Z",
+        "registered_by": "M-19"
+      },
+      "attempt_qualify": true
+    },
+    {
+      "id": "SC-N2",
+      "object": "D-45",
+      "expect": "reject",
+      "reason": "judging deployment missing eval_scale_id",
+      "sample": {
+        "deployment_id": "MD-N2",
+        "deployment_key": "judging|platform|P",
+        "deployment_seq": 1,
+        "action": "activate",
+        "state_after": "active",
+        "task_class": "judging",
+        "scope": {
+          "level": "platform",
+          "id": "P",
+          "work_id": null
+        },
+        "model_version_id": "MV-J",
+        "fallback_model_version_ids": [],
+        "from_deployment_id": null,
+        "rollback_to_deployment_id": null,
+        "readiness_ref": "RDY-1",
+        "eval_scale_id": null,
+        "budget_baseline_version": 1,
+        "index_generation_id": null,
+        "switch_at_chapter": null,
+        "author_decision_ref": null,
+        "effective_from": "2026-07-10T00:00:00Z",
+        "decided_by": "M-19",
+        "decision_record_id": "D-24-1",
+        "reason": "test"
+      }
+    },
+    {
+      "id": "SC-P2",
+      "object": "D-47",
+      "expect": "accept",
+      "sample": {
+        "scale_id": "ES-1",
+        "version": 1,
+        "comparability_key": "cmp-1",
+        "dimensions": [
+          {
+            "id": "continuity",
+            "definition": "d",
+            "weight": null,
+            "range": [
+              0,
+              1
+            ]
+          }
+        ],
+        "aggregation_rule": "report dimensions separately; no single total by default",
+        "rubric_hash": "r1",
+        "anchor_set_id": "ANCHOR-1",
+        "anchor_set_hash": "a1",
+        "judge_roles": [
+          {
+            "role": "primary",
+            "model_version_id": "MV-J1",
+            "prompt_version": "pj-1",
+            "decoding_hash": "d1"
+          }
+        ],
+        "status": "frozen",
+        "frozen_at": "2026-07-10T00:00:00Z",
+        "frozen_by": "M-10"
+      }
+    },
+    {
+      "id": "SC-N3",
+      "object": "D-47",
+      "expect": "reject",
+      "reason": "frozen scale with missing judge role model_version_id cannot be comparable",
+      "sample": {
+        "scale_id": "ES-N3",
+        "version": 1,
+        "comparability_key": "cmp-n3",
+        "dimensions": [
+          {
+            "id": "continuity",
+            "definition": "d",
+            "weight": null,
+            "range": [
+              0,
+              1
+            ]
+          }
+        ],
+        "aggregation_rule": "separate",
+        "rubric_hash": "r1",
+        "anchor_set_id": "ANCHOR-1",
+        "anchor_set_hash": "a1",
+        "judge_roles": [
+          {
+            "role": "primary",
+            "model_version_id": null,
+            "prompt_version": "pj-1",
+            "decoding_hash": "d1"
+          }
+        ],
+        "status": "frozen",
+        "frozen_at": "2026-07-10T00:00:00Z",
+        "frozen_by": "M-10"
+      }
+    }
+  ],
+  "unit_cases": [
+    {
+      "id": "U-01",
+      "area": "authority",
+      "inputs": {
+        "actor": "M-17",
+        "action": "activate"
+      },
+      "expect": {
+        "allowed": false,
+        "reason": "authority_denied_only_M-19"
+      }
+    },
+    {
+      "id": "U-02",
+      "area": "authority",
+      "inputs": {
+        "actor": "M-14",
+        "action": "activate"
+      },
+      "expect": {
+        "allowed": false,
+        "reason": "authority_denied_only_M-19"
+      }
+    },
+    {
+      "id": "U-03",
+      "area": "authority",
+      "inputs": {
+        "actor": "M-19",
+        "action": "activate",
+        "pin_status": "pinned_with_observation",
+        "preconditions_ok": true
+      },
+      "expect": {
+        "allowed": true,
+        "result": "deployment_row_written"
+      }
+    },
+    {
+      "id": "U-04",
+      "area": "authority",
+      "inputs": {
+        "actor": "M-19",
+        "action": "activate_version",
+        "pin_status": "unpinnable",
+        "preconditions_ok": true
+      },
+      "expect": {
+        "allowed": false,
+        "reason": "unpinnable_cannot_qualify_or_activate"
+      }
+    },
+    {
+      "id": "U-05",
+      "area": "consent_fold",
+      "inputs": {
+        "trace": [
+          {
+            "scope": "derivative_export",
+            "work_id": "W-1",
+            "value": true
+          },
+          {
+            "scope": "all",
+            "work_id": null,
+            "value": false
+          },
+          {
+            "scope": "cross_provider_transfer",
+            "work_id": null,
+            "value": true
+          }
+        ],
+        "query": {
+          "purpose": "cross_provider_transfer",
+          "work_id": "W-1"
+        }
+      },
+      "expect": {
+        "allow": true,
+        "reason": "grant"
+      }
+    },
+    {
+      "id": "U-06",
+      "area": "consent_fold",
+      "inputs": {
+        "trace": [
+          {
+            "scope": "all",
+            "work_id": null,
+            "value": false
+          }
+        ],
+        "query": {
+          "purpose": "cross_provider_transfer",
+          "work_id": null
+        }
+      },
+      "expect": {
+        "allow": false,
+        "reason": "denied_by_effective_value"
+      }
+    },
+    {
+      "id": "U-07",
+      "area": "consent_fold",
+      "inputs": {
+        "trace": [
+          {
+            "scope": "derivative_export",
+            "work_id": "W-1",
+            "value": true
+          }
+        ],
+        "query": {
+          "purpose": "cross_provider_transfer",
+          "work_id": "W-1"
+        }
+      },
+      "expect": {
+        "allow": false,
+        "reason": "no_applicable_grant"
+      }
+    },
+    {
+      "id": "U-08",
+      "area": "consent_fold",
+      "inputs": {
+        "trace": [
+          {
+            "scope": "cross_provider_transfer",
+            "work_id": null,
+            "value": true
+          },
+          {
+            "scope": "all",
+            "work_id": null,
+            "value": false
+          },
+          {
+            "scope": "cross_provider_transfer",
+            "work_id": null,
+            "value": true
+          }
+        ],
+        "query": {
+          "purpose": "derivative_export",
+          "work_id": "W-1"
+        }
+      },
+      "expect": {
+        "allow": false,
+        "reason": "denied_by_effective_value"
+      }
+    },
+    {
+      "id": "U-09",
+      "area": "failover",
+      "inputs": {
+        "error_class": "http_503_before_accept",
+        "billing_state": "released",
+        "fallback_in_pin": true,
+        "different_model_version": true,
+        "capability_class": "drafting",
+        "same_residency": true,
+        "cross_provider": false,
+        "consent_ok": true,
+        "provider_policy_ok": true,
+        "fallback_qualified": true,
+        "reroutes_so_far": 0
+      },
+      "expect": {
+        "result": "failover_allowed"
+      }
+    },
+    {
+      "id": "U-10",
+      "area": "failover",
+      "inputs": {
+        "error_class": "timeout_after_send_unknown",
+        "billing_state": "unknown",
+        "fallback_in_pin": true,
+        "different_model_version": true,
+        "capability_class": "drafting",
+        "same_residency": true,
+        "cross_provider": false,
+        "consent_ok": true,
+        "provider_policy_ok": true,
+        "fallback_qualified": true,
+        "reroutes_so_far": 0
+      },
+      "expect": {
+        "result": "paused_billing_unknown"
+      }
+    },
+    {
+      "id": "U-11",
+      "area": "failover",
+      "inputs": {
+        "error_class": "connect_refused",
+        "billing_state": "released",
+        "fallback_in_pin": true,
+        "different_model_version": true,
+        "capability_class": "judging",
+        "same_residency": true,
+        "cross_provider": false,
+        "consent_ok": true,
+        "provider_policy_ok": true,
+        "fallback_qualified": true,
+        "reroutes_so_far": 0
+      },
+      "expect": {
+        "result": "fail_closed_no_cross_version_judge_failover"
+      }
+    },
+    {
+      "id": "U-12",
+      "area": "failover",
+      "inputs": {
+        "error_class": "connect_refused",
+        "billing_state": "released",
+        "fallback_in_pin": true,
+        "different_model_version": true,
+        "capability_class": "drafting",
+        "same_residency": true,
+        "cross_provider": true,
+        "consent_ok": false,
+        "provider_policy_ok": true,
+        "fallback_qualified": true,
+        "reroutes_so_far": 0
+      },
+      "expect": {
+        "result": "fail_closed_cross_provider_consent"
+      }
+    },
+    {
+      "id": "U-13",
+      "area": "rollback",
+      "inputs": {
+        "target_lifecycle": "retired",
+        "target_available": false
+      },
+      "expect": {
+        "result": "rollback_unavailable"
+      }
+    },
+    {
+      "id": "U-14",
+      "area": "vector",
+      "inputs": {
+        "same_dimension": true,
+        "same_generation": false,
+        "model_version_same": false
+      },
+      "expect": {
+        "allowed": false,
+        "reason": "cross_generation_mix_forbidden_even_same_dimension"
+      }
+    },
+    {
+      "id": "U-15",
+      "area": "eval_scale",
+      "inputs": {
+        "scale_id": "ES-1",
+        "existing_judge_roles": [
+          {
+            "role": "primary",
+            "model_version_id": "MV-J1"
+          }
+        ],
+        "incoming_judge_roles": [
+          {
+            "role": "primary",
+            "model_version_id": "MV-J2"
+          }
+        ],
+        "comparability_key": "cmp-1"
+      },
+      "expect": {
+        "allowed": false,
+        "reason": "judge_model_change_requires_new_scale"
+      }
+    }
+  ],
+  "timelines": [
+    {
+      "id": "T1",
+      "title": "第350章升级到第351章（在更作品粘性 + 作者章界迁移）",
+      "steps": [
+        {
+          "op": "setup_versions",
+          "versions": [
+            {
+              "id": "MV-OLD",
+              "class": "drafting",
+              "lifecycle": "qualified",
+              "pin": "pinned_with_observation"
+            },
+            {
+              "id": "MV-NEW",
+              "class": "drafting",
+              "lifecycle": "qualified",
+              "pin": "pinned_with_observation"
+            },
+            {
+              "id": "MV-J1",
+              "class": "judging",
+              "lifecycle": "qualified",
+              "pin": "pinned_with_observation"
+            }
+          ],
+          "deployments": [
+            {
+              "key": "drafting|platform|P",
+              "version": "MV-OLD"
+            }
+          ],
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "op": "bind",
+          "pin": "PIN-350",
+          "task": "J-350",
+          "work": "W-1",
+          "chapter": 350,
+          "task_class": "drafting",
+          "expect": {
+            "model_version": "MV-OLD"
+          }
+        },
+        {
+          "op": "m19_activate",
+          "actor": "M-19",
+          "task_class": "drafting",
+          "key": "drafting|platform|P",
+          "version": "MV-NEW",
+          "mode": "global",
+          "expect": {
+            "ok": true,
+            "active_version": "MV-NEW"
+          }
+        },
+        {
+          "op": "pin_still_pinned",
+          "pin": "PIN-350",
+          "expect": {
+            "model_version": "MV-OLD"
+          }
+        },
+        {
+          "op": "bind",
+          "pin": "PIN-351-PRE",
+          "task": "J-351-pre",
+          "work": "W-1",
+          "chapter": 351,
+          "task_class": "drafting",
+          "expect": {
+            "model_version": "MV-OLD",
+            "reason": "existing_work_sticky_until_migrated"
+          }
+        },
+        {
+          "op": "bind",
+          "pin": "PIN-350-B",
+          "task": "J-350-b",
+          "work": "W-1",
+          "chapter": 350,
+          "task_class": "drafting",
+          "expect": {
+            "model_version": "MV-OLD"
+          }
+        },
+        {
+          "op": "migrate_work",
+          "actor": "M-19",
+          "work": "W-1",
+          "task_class": "drafting",
+          "version": "MV-NEW",
+          "switch_at_chapter": 351,
+          "author_decision": false,
+          "last_committed": 350,
+          "expect": {
+            "ok": false,
+            "reason": "author_decision_required"
+          }
+        },
+        {
+          "op": "migrate_work",
+          "actor": "M-19",
+          "work": "W-1",
+          "task_class": "drafting",
+          "version": "MV-NEW",
+          "switch_at_chapter": 351,
+          "author_decision": true,
+          "last_committed": 350,
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "op": "bind",
+          "pin": "PIN-351",
+          "task": "J-351",
+          "work": "W-1",
+          "chapter": 351,
+          "task_class": "drafting",
+          "expect": {
+            "model_version": "MV-NEW"
+          }
+        },
+        {
+          "op": "complete_chapter",
+          "pin": "PIN-350",
+          "chapter": 350,
+          "expect": {
+            "committed_model_version": "MV-OLD",
+            "canon_rewritten": false
+          }
+        },
+        {
+          "op": "attempt_rebind_inflight",
+          "pin": "PIN-350",
+          "to_version": "MV-NEW",
+          "expect": {
+            "ok": false,
+            "reason": "inflight_pin_immutable"
+          }
+        }
+      ]
+    },
+    {
+      "id": "T2",
+      "title": "旧服务中途下线（在途 pin、预批准转移、unknown 计费、回滚不可用）",
+      "steps": [
+        {
+          "op": "setup_versions",
+          "versions": [
+            {
+              "id": "MV-OLD",
+              "class": "drafting",
+              "lifecycle": "qualified",
+              "pin": "pinned_with_observation"
+            },
+            {
+              "id": "MV-FB",
+              "class": "drafting",
+              "lifecycle": "qualified",
+              "pin": "pinned_with_observation"
+            },
+            {
+              "id": "MV-J1",
+              "class": "judging",
+              "lifecycle": "qualified",
+              "pin": "pinned_with_observation"
+            }
+          ],
+          "deployments": [
+            {
+              "key": "drafting|platform|P",
+              "version": "MV-OLD"
+            }
+          ],
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "op": "bind",
+          "pin": "PIN-41",
+          "task": "J-41",
+          "work": "W-1",
+          "chapter": 41,
+          "task_class": "drafting",
+          "fallback": [
+            "MV-FB"
+          ],
+          "expect": {
+            "model_version": "MV-OLD"
+          }
+        },
+        {
+          "op": "provider_down",
+          "version": "MV-OLD",
+          "kind": "retired_midflight"
+        },
+        {
+          "op": "call",
+          "pin": "PIN-41",
+          "error_class": "provider_retired_before_send",
+          "billing_state": "released",
+          "expect": {
+            "result": "failover_allowed",
+            "to": "MV-FB",
+            "active_deployment_unchanged": "MV-OLD"
+          }
+        },
+        {
+          "op": "call",
+          "pin": "PIN-41",
+          "error_class": "timeout_after_send_unknown",
+          "billing_state": "unknown",
+          "expect": {
+            "result": "paused_billing_unknown",
+            "retry": false,
+            "failover": false
+          }
+        },
+        {
+          "op": "reconcile",
+          "state": "released",
+          "expect": {
+            "can_replay": true
+          }
+        },
+        {
+          "op": "m19_rollback",
+          "actor": "M-17",
+          "task_class": "drafting",
+          "key": "drafting|platform|P",
+          "target_version": "MV-OLD",
+          "target_available": false,
+          "expect": {
+            "ok": false,
+            "reason": "authority_denied_only_M-19"
+          }
+        },
+        {
+          "op": "m19_rollback",
+          "actor": "M-19",
+          "task_class": "drafting",
+          "key": "drafting|platform|P",
+          "target_version": "MV-OLD",
+          "target_available": false,
+          "expect": {
+            "ok": false,
+            "reason": "rollback_unavailable"
+          }
+        },
+        {
+          "op": "m19_activate",
+          "actor": "M-19",
+          "task_class": "drafting",
+          "key": "drafting|platform|P",
+          "version": "MV-FB",
+          "mode": "activate",
+          "expect": {
+            "ok": true,
+            "active_version": "MV-FB",
+            "retired_called": false
+          }
+        },
+        {
+          "op": "bind",
+          "pin": "PIN-J1",
+          "task": "J-1",
+          "work": "W-1",
+          "chapter": 42,
+          "task_class": "judging",
+          "fallback": [
+            "MV-FB"
+          ],
+          "expect": {
+            "model_version": "MV-J1"
+          }
+        },
+        {
+          "op": "call",
+          "pin": "PIN-J1",
+          "task_class": "judging",
+          "error_class": "connect_refused",
+          "billing_state": "released",
+          "fallback": [
+            "MV-FB"
+          ],
+          "judge_cross_version": true,
+          "expect": {
+            "result": "fail_closed_no_cross_version_judge_failover"
+          }
+        }
+      ]
+    },
+    {
+      "id": "T3",
+      "title": "同维度向量换代：双索引追平、撤权墓碑、不可回退",
+      "steps": [
+        {
+          "op": "setup_indexes",
+          "old": {
+            "gen": "VIG-1",
+            "model": "EMB-1",
+            "dim": 1536,
+            "state": "serving",
+            "built": 100,
+            "target": 100,
+            "auth_watermark": 5
+          },
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "op": "new_embedding_version",
+          "id": "EMB-2",
+          "dim": 1536,
+          "expect": {
+            "separate_generation_required": true
+          }
+        },
+        {
+          "op": "create_shadow_index",
+          "gen": "VIG-2",
+          "model": "EMB-2",
+          "dim": 1536,
+          "target": 100,
+          "expect": {
+            "state": "shadow",
+            "serving": "VIG-1"
+          }
+        },
+        {
+          "op": "insert_vector",
+          "gen": "VIG-2",
+          "model": "EMB-1",
+          "expect": {
+            "allowed": false,
+            "reason": "cross_generation_mix_forbidden"
+          }
+        },
+        {
+          "op": "advance_build",
+          "gen": "VIG-2",
+          "built": 90,
+          "auth_watermark": 5,
+          "target": 100,
+          "expect": {
+            "state": "catching_up",
+            "can_serve": false
+          }
+        },
+        {
+          "op": "cutover",
+          "gen": "VIG-2",
+          "expect": {
+            "allowed": false,
+            "reason": "not_caught_up"
+          }
+        },
+        {
+          "op": "advance_build",
+          "gen": "VIG-2",
+          "built": 100,
+          "auth_watermark": 5,
+          "target": 100,
+          "expect": {
+            "state": "ready",
+            "can_serve": true
+          }
+        },
+        {
+          "op": "cutover",
+          "gen": "VIG-2",
+          "expect": {
+            "allowed": true,
+            "serving": "VIG-2",
+            "old_state": "draining"
+          }
+        },
+        {
+          "op": "query",
+          "gen": "VIG-1",
+          "purpose": "cross_work_retrieval",
+          "expect": {
+            "allowed": false,
+            "reason": "generation_not_serving"
+          }
+        },
+        {
+          "op": "revoke",
+          "scope": "cross_work_retrieval"
+        },
+        {
+          "op": "query_cross_work",
+          "gen": "VIG-2",
+          "expect": {
+            "allowed": false,
+            "reason": "consent_denied"
+          }
+        },
+        {
+          "op": "tombstone_scope",
+          "gen": "VIG-1",
+          "expect": {
+            "state": "tombstoned"
+          }
+        },
+        {
+          "op": "rollback_index",
+          "target": "VIG-1",
+          "expect": {
+            "ok": false,
+            "reason": "rollback_unavailable_target_tombstoned"
+          }
+        }
+      ]
+    },
+    {
+      "id": "T4",
+      "title": "评判模型升级与历史分数污染隔离",
+      "steps": [
+        {
+          "op": "publish_scale",
+          "scale": "ES-1",
+          "judge": "J-1",
+          "anchor": "ANCHOR-1",
+          "key": "cmp-1",
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "op": "submit_eval",
+          "report": "EVAL-10",
+          "scale": "ES-1",
+          "judge": "J-1",
+          "score": 0.72,
+          "expect": {
+            "ok": true,
+            "stored": true
+          }
+        },
+        {
+          "op": "upgrade_judge",
+          "new_judge": "J-2",
+          "same_rubric": true,
+          "expect": {
+            "requires_new_scale": true
+          }
+        },
+        {
+          "op": "try_reuse_scale",
+          "scale": "ES-1",
+          "judge": "J-2",
+          "report": "EVAL-11",
+          "expect": {
+            "ok": false,
+            "reason": "judge_model_change_requires_new_scale"
+          }
+        },
+        {
+          "op": "publish_scale",
+          "scale": "ES-2",
+          "judge": "J-2",
+          "anchor": "ANCHOR-1",
+          "key": "cmp-2",
+          "expect": {
+            "ok": true
+          }
+        },
+        {
+          "op": "submit_eval",
+          "report": "EVAL-12",
+          "scale": "ES-2",
+          "judge": "J-2",
+          "score": 0.66,
+          "expect": {
+            "ok": true,
+            "stored": true
+          }
+        },
+        {
+          "op": "pool_scores",
+          "reports": [
+            "EVAL-10",
+            "EVAL-12"
+          ],
+          "expect": {
+            "allowed": false,
+            "reason": "cross_comparability_key_pool_forbidden"
+          }
+        },
+        {
+          "op": "historical_report",
+          "report": "EVAL-10",
+          "expect": {
+            "score": 0.72,
+            "scale": "ES-1",
+            "rewritten": false
+          }
+        },
+        {
+          "op": "drift_batch",
+          "batch": "B-EVAL-2",
+          "scale": "ES-2",
+          "expect": {
+            "status": "compromised",
+            "excluded_from_threshold": true,
+            "raw_scores_preserved": true
+          }
+        },
+        {
+          "op": "threshold_query",
+          "scope": "ES-2",
+          "expect": {
+            "uses_only_comparable_reports": true,
+            "EVAL-12_excluded": true
+          }
+        }
+      ]
+    }
+  ]
+}

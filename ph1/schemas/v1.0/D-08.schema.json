@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://story-engine.local/schemas/v1.0/D-08.RelationshipEdge.schema.json",
+  "title": "RelationshipEdge",
+  "description": "PH1 core contract schema v1.0 for D-08.RelationshipEdge RelationshipEdge.",
+  "type": "object",
+  "required": [
+    "edge_id",
+    "from",
+    "to",
+    "type",
+    "trust",
+    "fear",
+    "leverage",
+    "debt",
+    "last_event",
+    "schema_version"
+  ],
+  "properties": {
+    "edge_id": {
+      "type": "string"
+    },
+    "from": {
+      "type": "string",
+      "pattern": "^CH-"
+    },
+    "to": {
+      "type": "string",
+      "pattern": "^CH-"
+    },
+    "type": {
+      "type": "string"
+    },
+    "trust": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "fear": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "leverage": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "debt": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "notes": {
+      "type": "string"
+    },
+    "last_event": {
+      "type": "string",
+      "pattern": "^EV-"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "schema_version": {
+      "const": "1.0"
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,3406 @@
+{
+  "meta": {
+    "purpose": "Negative contract fixtures for PH1 core schema v1.0",
+    "generated_by": "tools/build_contract_fixtures.py",
+    "note": "Each instance is a mutated copy of a positive fixture and MUST be rejected with expected_keyword present.",
+    "count": 86
+  },
+  "cases": [
+    {
+      "case_id": "NEG-D-01-missing-required",
+      "schema": "D-01",
+      "description": "缺少必填字段 raw_seed",
+      "expected_keyword": "required",
+      "instance": {
+        "intent_id": "INT-001",
+        "mode": "original_fiction",
+        "genre_tags": [
+          "历史商业成长"
+        ],
+        "constraints": {
+          "hard": [
+            "主角没有预知能力，只有时代常识"
+          ],
+          "soft": [
+            "第三人称限知"
+          ],
+          "forbidden": [
+            "不套用现有小说人物与情节"
+          ]
+        },
+        "constraint_ref": "AC-001",
+        "length_target": "80-120万字",
+        "pov": "third_limited",
+        "assumptions": [
+          {
+            "text": "主角陈启明为虚构人物",
+            "confidence": 1.0,
+            "reversible": true,
+            "decided_by": "author"
+          }
+        ],
+        "status": "clarified",
+        "schema_version": "1.0"
+      }
+    },
+    {
+      "case_id": "NEG-D-01-extra-property",
+      "schema": "D-01",
+      "description": "出现 Schema 未允许的额外字段",
+      "expected_keyword": "additionalProperties",
+      "instance": {
+        "intent_id": "INT-001",
+        "raw_seed": "一个普通人回到1991年，从县城供销社柜台做起。",
+        "mode": "original_fiction",
+        "genre_tags": [
+          "历史商业成长"
+        ],
+        "constraints": {
+          "hard": [
+            "主角没有预知能力，只有时代常识"
+          ],
+          "soft": [
+            "第三人称限知"
+          ],
+          "forbidden": [
+            "不套用现有小说人物与情节"
+          ]
+        },
+        "constraint_ref": "AC-001",
+        "length_target": "80-120万字",
+        "pov": "third_limited",
+        "assumptions": [
+          {
+            "text": "主角陈启明为虚构人物",
+            "confidence": 1.0,
+            "reversible": true,
+            "decided_by": "author"
+          }
+        ],
+        "status": "clarified",
+        "schema_version": "1.0",
+        "__unexpected__": true
+      }
+    },
+    {
+      "case_id": "NEG-D-01-bad-schema-version",
+      "schema": "D-01",
+      "description": "schema_version 不是 1.0",
+      "expected_keyword": "const",
+      "instance": {
+        "intent_id": "INT-001",
+        "raw_seed": "一个普通人回到1991年，从县城供销社柜台做起。",
+        "mode": "original_fiction",
+        "genre_tags": [
+          "历史商业成长"
+        ],
+        "constraints": {
+          "hard": [
+            "主角没有预知能力，只有时代常识"
+          ],
+          "soft": [
+            "第三人称限知"
+          ],
+          "forbidden": [
+            "不套用现有小说人物与情节"
+          ]
+        },
+        "constraint_ref": "AC-001",
+        "length_target": "80-120万字",
+        "pov": "third_limited",
+        "assumptions": [
+          {
+            "text": "主角陈启明为虚构人物",
+            "confidence": 1.0,
+            "reversible": true,
+            "decided_by": "author"
+          }
+        ],
+        "status": "clarified",
+        "schema_version": "0.9"
+      }
+    },
+    {
+      "case_id": "NEG-D-02-missing-required",
+      "schema": "D-02",
+      "description": "缺少必填字段 contract",
+      "expected_keyword": "required",
+      "instance": {
+        "value_id": "RVP-001",
+        "intent_id": "INT-001",
+        "audience_hypothesis": [
+          "喜欢小人物在真实约束下靠算账和韧性翻身的读者"
+        ],
+        "expectation_gaps": [
+          {
+            "gap": "多数年代文忽略供销社柜台承包的真实门槛",
+            "scope": "开篇三章",
+            "confidence": 0.4,
+            "source": "prior"
+          }
+        ],
+        "confidence": 0.6,
+        "evidence_refs": [
+          "INT-001"
+        ],
+        "schema_version": "1.0"
+      }
+    },
+    {
+      "case_id": "NEG-D-02-extra-property",
+      "schema": "D-02",
+      "description": "出现 Schema 未允许的额外字段",
+      "expected_keyword": "additionalProperties",
+      "instance": {
+        "value_id": "RVP-001",
+        "intent_id": "INT-001",
+        "audience_hypothesis": [
+          "喜欢小人物在真实约束下靠算账和韧性翻身的读者"
+        ],
+        "contract": {
+          "core_experience": [
+            "在资源极少的条件下抓住时代缝隙"
+          ],
+          "must_have": [
+            "真实的1991年县城商业约束",
+            "每一次获利都有代价与风险"
+          ],
+          "delight": [
+            "账算得清、人情看得透的反转"
+          ],
+          "taboo": [
+            "凭空暴富",
+            "无视时代制度约束"
+          ]
+        },
+        "expectation_gaps": [
+          {
+            "gap": "多数年代文忽略供销社柜台承包的真实门槛",
+            "scope": "开篇三章",
+            "confidence": 0.4,
+            "source": "prior"
+          }
+        ],
+        "confidence": 0.6,
+        "evidence_refs": [
+          "INT-001"
+        ],
+        "schema_version": "1.0",
+        "__unexpected__": true
+      }
+    },
+    {
+      "case_id": "NEG-D-02-bad-schema-version",
+      "schema": "D-02",
+      "description": "schema_version 不是 1.0",
+      "expected_keyword": "const",
+      "instance": {
+        "value_id": "RVP-001",
+        "intent_id": "INT-001",
+        "audience_hypothesis": [
+          "喜欢小人物在真实约束下靠算账和韧性翻身的读者"
+        ],
+        "contract": {
+          "core_experience": [
+            "在资源极少的条件下抓住时代缝隙"
+          ],
+          "must_have": [
+            "真实的1991年县城商业约束",
+            "每一次获利都有代价与风险"
+          ],
+          "delight": [
+            "账算得清、人情看得透的反转"
+          ],
+          "taboo": [
+            "凭空暴富",
+            "无视时代制度约束"
+          ]
+        },
+        "expectation_gaps": [
+          {
+            "gap": "多数年代文忽略供销社柜台承包的真实门槛",
+            "scope": "开篇三章",
+            "confidence": 0.4,
+            "source": "prior"
+          }
+        ],
+        "confidence": 0.6,
+        "evidence_refs": [
+          "INT-001"
+        ],
+        "schema_version": "0.9"
+      }
+    },
+    {
+      "case_id": "NEG-D-03-missing-required",
+      "schema": "D-03",
+      "description": "缺少必填字段 genre_contract",
+      "expected_keyword": "required",
+      "instance": {
+        "theme_id": "THM-001",
+        "intent_id": "INT-001",
+        "emotional_rewards": [
+          "以弱胜强的踏实感",
+          "绝境中算清一笔账的爽感"
+        ],
+        "cognitive_rewards": [
+          "看懂1991年县城商业的约束与机会"
+        ],
+        "social_rewards": [
+          "获得同行与读者的尊重"
+        ],
+        "forbidden_moves": [
+          "预知彩票",
+          "无成本暴富",
+          "降智对手"
+        ],
+        "tensions": [
+          "爽感与真实约束的平衡"
+        ],
+        "evidence_refs": [
+          "RVP-001"
+        ],
+        "schema_version": "1.0"
+      }
+    },
+    {
+      "case_id": "NEG-D-03-extra-property",
+      "schema": "D-03",
+      "description": "出现 Schema 未允许的额外字段",
+      "expected_keyword": "additionalProperties",
+      "instance": {
+        "theme_id": "THM-001",
+        "intent_id": "INT-001",
+        "genre_contract": [
+          "历史商业成长",
+          "小人物经营流"
+        ],
+        "emotional_rewards": [
+          "以弱胜强的踏实感",
+          "绝境中算清一笔账的爽感"
+        ],
+        "cognitive_rewards": [
+          "看懂1991年县城商业的约束与机会"
+        ],
+        "social_rewards": [
+          "获得同行与读者的尊重"
+        ],
+        "forbidden_moves": [
+          "预知彩票",
+          "无成本暴富",
+          "降智对手"
+        ],
+        "tensions": [
+          "爽感与真实约束的平衡"
+        ],
+        "evidence_refs": [
+          "RVP-001"
+        ],
+        "schema_version": "1.0",
+        "__unexpected__": true
+      }
+    },
+    {
+      "case_id": "NEG-D-03-bad-schema-version",
+      "schema": "D-03",
+      "description": "schema_version 不是 1.0",
+      "expected_keyword": "const",
+      "instance": {
+        "theme_id": "THM-001",
+        "intent_id": "INT-001",
+        "genre_contract": [
+          "历史商业成长",
+          "小人物经营流"
+        ],
+        "emotional_rewards": [
+          "以弱胜强的踏实感",
+          "绝境中算清一笔账的爽感"
+        ],
+        "cognitive_rewards": [
+          "看懂1991年县城商业的约束与机会"
+        ],
+        "social_rewards": [
+          "获得同行与读者的尊重"
+        ],
+        "forbidden_moves": [
+          "预知彩票",
+          "无成本暴富",
+          "降智对手"
+        ],
+        "tensions": [
+          "爽感与真实约束的平衡"
+        ],
+        "evidence_refs": [
+          "RVP-001"
+        ],
+        "schema_version": "0.9"
+      }
+    },
+    {
+      "case_id": "NEG-D-06-missing-required",
+      "schema": "D-06",
+      "description": "缺少必填字段 period",
+      "expected_keyword": "required",
+      "instance": {
+        "world_id": "W-1991",
+        "rules": [
+          {
+            "rule_id": "WR-01",
+            "type": "economic",
+            "text": "县城供销社试行柜台承包，押金与租金由县社核定",
+            "effects": [
+              "柜台承包需缴押金",
+              "赊货须经主任签字"
+            ],
+            "confidence": 0.6,
+            "historical_refs": [
+              "HIST-01"
+            ]
+          }
+        ],
+        "places": [
+          {
+            "place_id": "PLC-01",
+            "name": "澄江县供销社",
+            "attributes": {
+              "note": "虚构地点"
+            }
+          },
+          {
+            "place_id": "PLC-02",
+            "name": "供销社后院办公室",
+            "attributes": {
+              "note": "虚构地点"
+            }
+          }
+        ],
+        "organizations": [
+          {
+            "org_id": "ORG-01",
+            "name": "澄江县供销社",
+            "interests": [
+              "清理滞销库存",
+              "完成承包试点"
+            ],
+            "resources": {
+              "cash": 5000
+            }
+          }
+        ],
+        "resource_ledger": {
+          "currency": "CNY",
+          "balances": {
+            "ORG-01": 5000,
+            "CH-001": 320
+          }
+        },
+        "historical_facts": [
+          {
+            "fact_id": "HIST-01",
+            "text": "1991年价格双轨制仍在过渡",
+            "status": "true_pending",
+            "visible_to_characters": true,
+            "source_refs": [
+              "TODO-VERIFY"
+            ]
+          }
+        ],
+        "fictional_disclosures": [
+          {
+            "id": "FD-01",
+            "text": "澄江县及全部人物、商号均为虚构"
+          }
+        ],
+        "version": 1,
+        "schema_version": "1.0"
+      }
+    },
+    {
+      "case_id": "NEG-D-06-extra-property",
+      "schema": "D-06",
+      "description": "出现 Schema 未允许的额外字段",
+      "expected_keyword": "additionalProperties",
+      "instance": {
+        "world_id": "W-1991",
+        "period": {
+          "start": "1991-03",
+          "calendar": "公历",
+          "region": "虚构的澄江县"
+        },
+        "rules": [
+          {
+            "rule_id": "WR-01",
+            "type": "economic",
+            "text": "县城供销社试行柜台承包，押金与租金由县社核定",
+            "effects": [
+              "柜台承包需缴押金",
+              "赊货须经主任签字"
+            ],
+            "confidence": 0.6,
+            "historical_refs": [
+              "HIST-01"
+            ]
+          }
+        ],
+        "places": [
+          {
+            "place_id": "PLC-01",
+            "name": "澄江县供销社",
+            "attributes": {
+              "note": "虚构地点"
+            }
+          },
+          {
+            "place_id": "PLC-02",
+            "name": "供销社后院办公室",
+            "attributes": {
+              "note": "虚构地点"
+            }
+          }
+        ],
+        "organizations": [
+          {
+            "org_id": "ORG-01",
+            "name": "澄江县供销社",
+            "interests": [
+              "清理滞销库存",
+              "完成承包试点"
+            ],
+            "resources": {
+              "cash": 5000
+            }
+          }
+        ],
+        "resource_ledger": {
+          "currency": "CNY",
+          "balances": {
+            "ORG-01": 5000,
+            "CH-001": 320
+          }
+        },
+        "historical_facts": [
+          {
+            "fact_id": "HIST-01",
+            "text": "1991年价格双轨制仍在过渡",
+            "status": "true_pending",
+            "visible_to_characters": true,
+            "source_refs": [
+              "TODO-VERIFY"
+            ]
+          }
+        ],
+        "fictional_disclosures": [
+          {
+            "id": "FD-01",
+            "text": "澄江县及全部人物、商号均为虚构"
+          }
+        ],
+        "version": 1,
+        "schema_version": "1.0",
+        "__unexpected__": true
+      }
+    },
+    {
+      "case_id": "NEG-D-06-bad-schema-version",
+      "schema": "D-06",
+      "description": "schema_version 不是 1.0",
+      "expected_keyword": "const",
+      "instance": {
+        "world_id": "W-1991",
+        "period": {
+          "start": "1991-03",
+          "calendar": "公历",
+          "region": "虚构的澄江县"
+        },
+        "rules": [
+          {
+            "rule_id": "WR-01",
+            "type": "economic",
+            "text": "县城供销社试行柜台承包，押金与租金由县社核定",
+            "effects": [
+              "柜台承包需缴押金",
+              "赊货须经主任签字"
+            ],
+            "confidence": 0.6,
+            "historical_refs": [
+              "HIST-01"
+            ]
+          }
+        ],
+        "places": [
+          {
+            "place_id": "PLC-01",
+            "name": "澄江县供销社",
+            "attributes": {
+              "note": "虚构地点"
+            }
+          },
+          {
+            "place_id": "PLC-02",
+            "name": "供销社后院办公室",
+            "attributes": {
+              "note": "虚构地点"
+            }
+          }
+        ],
+        "organizations": [
+          {
+            "org_id": "ORG-01",
+            "name": "澄江县供销社",
+            "interests": [
+              "清理滞销库存",
+              "完成承包试点"
+            ],
+            "resources": {
+              "cash": 5000
+            }
+          }
+        ],
+        "resource_ledger": {
+          "currency": "CNY",
+          "balances": {
+            "ORG-01": 5000,
+            "CH-001": 320
+          }
+        },
+        "historical_facts": [
+          {
+            "fact_id": "HIST-01",
+            "text": "1991年价格双轨制仍在过渡",
+            "status": "true_pending",
+            "visible_to_characters": true,
+            "source_refs": [
+              "TODO-VERIFY"
+            ]
+          }
+        ],
+        "fictional_disclosures": [
+          {
+            "id": "FD-01",
+            "text": "澄江县及全部人物、商号均为虚构"
+          }
+        ],
+        "version": 1,
+        "schema_version": "0.9"
+      }
+    },
+    {
+      "case_id": "NEG-D-07-missing-required",
+      "schema": "D-07",
+      "description": "缺少必填字段 history",
+      "expected_keyword": "required",
+      "instance": {
+        "char_id": "CH-001",
+        "name": "陈启明",
+        "role": "protagonist",
+        "identity": {
+          "age": 24,
+          "origin": "澄江县青石镇",
+          "occupation": "供销社临时工",
+          "social_standing": "临时工",
+          "family": "母亲在食堂帮工，妹妹在读中学"
+        },
+        "values": [
+          {
+            "value": "让家人过上体面生活",
+            "weight": 0.9
+          },
+          {
+            "value": "不欠人情账",
+            "weight": 0.7
+          }
+        ],
+        "goals": [
+          {
+            "goal_id": "G-001",
+            "level": "arc",
+            "text": "承包日化柜台并还清赊销",
+            "status": "active"
+          }
+        ],
+        "desires": [
+          "摆脱临时工身份"
+        ],
+        "resources": {
+          "cash": 320,
+          "credit_line": 0,
+          "network": [
+            "阿坤"
+          ],
+          "information": [
+            "青鸟洗发水在百货大楼卖得动"
+          ]
+        },
+        "capabilities": [
+          {
+            "skill": "心算与盘点",
+            "level": 0.8,
+            "cost": "依赖纸笔，熬夜会出错"
+          }
+        ],
+        "limitations": [
+          "没有本钱",
+          "不懂正式账务"
+        ],
+        "beliefs_ref": [
+          "BLF-030"
+        ],
+        "misbeliefs": [
+          "周德贵肯赊货是看他可怜"
+        ],
+        "relationships": [
+          {
+            "to": "CH-002",
+            "type": "上下级",
+            "trust": 0.35,
+            "fear": 0.4,
+            "leverage": 0.5
+          }
+        ],
+        "behavioral_tendencies": [
+          "遇事先算账",
+          "被逼到墙角才冒险"
+        ],
+        "risk_preference": {
+          "type": "loss_averse_backed_into_corner",
+          "loss_aversion": 0.7,
+          "note": "输不起但敢押上柜台"
+        },
+        "commitments": [
+          {
+            "promise_id": "PRM-001",
+            "to": "CH-002",
+            "text": "三十天内还清八百元货款",
+            "due": "1991-04-10"
+          }
+        ],
+        "sim_level": "CHAR-T2_utility",
+        "change_log": [
+          {
+            "chapter": 3,
+            "change": "现金320元降至20元",
+            "cause_event": "EV-0042",
+            "cost": "押金300元"
+          }
+        ],
+        "schema_version": "1.0"
+      }
+    },
+    {
+      "case_id": "NEG-D-07-extra-property",
+      "schema": "D-07",
+      "description": "出现 Schema 未允许的额外字段",
+      "expected_keyword": "additionalProperties",
+      "instance": {
+        "char_id": "CH-001",
+        "name": "陈启明",
+        "role": "protagonist",
+        "identity": {
+          "age": 24,
+          "origin": "澄江县青石镇",
+          "occupation": "供销社临时工",
+          "social_standing": "临时工",
+          "family": "母亲在食堂帮工，妹妹在读中学"
+        },
+        "values": [
+          {
+            "value": "让家人过上体面生活",
+            "weight": 0.9
+          },
+          {
+            "value": "不欠人情账",
+            "weight": 0.7
+          }
+        ],
+        "goals": [
+          {
+            "goal_id": "G-001",
+            "level": "arc",
+            "text": "承包日化柜台并还清赊销",
+            "status": "active"
+          }
+        ],
+        "desires": [
+          "摆脱临时工身份"
+        ],
+        "resources": {
+          "cash": 320,
+          "credit_line": 0,
+          "network": [
+            "阿坤"
+          ],
+          "information": [
+            "青鸟洗发水在百货大楼卖得动"
+          ]
+        },
+        "capabilities": [
+          {
+            "skill": "心算与盘点",
+            "level": 0.8,
+            "cost": "依赖纸笔，熬夜会出错"
+          }
+        ],
+        "limitations": [
+          "没有本钱",
+          "不懂正式账务"
+        ],
+        "beliefs_ref": [
+          "BLF-030"
+        ],
+        "misbeliefs": [
+          "周德贵肯赊货是看他可怜"
+        ],
+        "relationships": [
+          {
+            "to": "CH-002",
+            "type": "上下级",
+            "trust": 0.35,
+            "fear": 0.4,
+            "leverage": 0.5
+          }
+        ],
+        "behavioral_tendencies": [
+          "遇事先算账",
+          "被逼到墙角才冒险"
+        ],
+        "risk_preference": {
+          "type": "loss_averse_backed_into_corner",
+          "loss_aversion": 0.7,
+          "note": "输不起但敢押上柜台"
+        },
+        "commitments": [
+          {
+            "promise_id": "PRM-001",
+            "to": "CH-002",
+            "text": "三十天内还清八百元货款",
+            "due": "1991-04-10"
+          }
+        ],
+        "history": [
+          {
+            "event_id": "EV-0042",
+            "chapter": 3,
+            "summary": "签下赊销借款单"
+          }
+        ],
+        "sim_level": "CHAR-T2_utility",
+        "change_log": [
+          {
+            "chapter": 3,
+            "change": "现金320元降至20元",
+            "cause_event": "EV-0042",
+            "cost": "押金300元"
+          }
+        ],
+        "schema_version": "1.0",
+        "__unexpected__": true
+      }
+    },
+    {
+      "case_id": "NEG-D-07-bad-schema-version",
+      "schema": "D-07",
+      "description": "schema_version 不是 1.0",
+      "expected_keyword": "const",
+      "instance": {
+        "char_id": "CH-001",
+        "name": "陈启明",
+        "role": "protagonist",
+        "identity": {
+          "age": 24,
+          "origin": "澄江县青石镇",
+          "occupation": "供销社临时工",
+          "social_standing": "临时工",
+          "family": "母亲在食堂帮工，妹妹在读中学"
+        },
+        "values": [
+          {
+            "value": "让家人过上体面生活",
+            "weight": 0.9
+          },
+          {
+            "value": "不欠人情账",
+            "weight": 0.7
+          }
+        ],
+        "goals": [
+          {
+            "goal_id": "G-001",
+            "level": "arc",
+            "text": "承包日化柜台并还清赊销",
+            "status": "active"
+          }
+        ],
+        "desires": [
+          "摆脱临时工身份"
+        ],
+        "resources": {
+          "cash": 320,
+          "credit_line": 0,
+          "network": [
+            "阿坤"
+          ],
+          "information": [
+            "青鸟洗发水在百货大楼卖得动"
+          ]
+        },
+        "capabilities": [
+          {
+            "skill": "心算与盘点",
+            "level": 0.8,
+            "cost": "依赖纸笔，熬夜会出错"
+          }
+        ],
+        "limitations": [
+          "没有本钱",
+          "不懂正式账务"
+        ],
+        "beliefs_ref": [
+          "BLF-030"
+        ],
+        "misbeliefs": [
+          "周德贵肯赊货是看他可怜"
+        ],
+        "relationships": [
+          {
+            "to": "CH-002",
+            "type": "上下级",
+            "trust": 0.35,
+            "fear": 0.4,
+            "leverage": 0.5
+          }
+        ],
+        "behavioral_tendencies": [
+          "遇事先算账",
+          "被逼到墙角才冒险"
+        ],
+        "risk_preference": {
+          "type": "loss_averse_backed_into_corner",
+          "loss_aversion": 0.7,
+          "note": "输不起但敢押上柜台"
+        },
+        "commitments": [
+          {
+            "promise_id": "PRM-001",
+            "to": "CH-002",
+            "text": "三十天内还清八百元货款",
+            "due": "1991-04-10"
+          }
+        ],
+        "history": [
+          {
+            "event_id": "EV-0042",
+            "chapter": 3,
+            "summary": "签下赊销借款单"
+          }
+        ],
+        "sim_level": "CHAR-T2_utility",
+        "change_log": [
+          {
+            "chapter": 3,
+            "change": "现金320元降至20元",
+            "cause_event": "EV-0042",
+            "cost": "押金300元"
+          }
+        ],
+        "schema_version": "0.9"
+      }
+    },
+    {
+      "case_id": "NEG-D-08-missing-required",
+      "schema": "D-08",
+      "description": "缺少必填字段 last_event",
+      "expected_keyword": "required",
+      "instance": {
+        "edge_id": "EDGE-001",
+        "from": "CH-001",
+        "to": "CH-002",
+        "type": "上下级",
+        "trust": 0.35,
+        "fear": 0.4,
+        "leverage": 0.5,
+        "debt": "赊销货款800元",
+        "notes": "周德贵掌握柜台与货源审批",
+        "version": 1,
+        "schema_version": "1.0"
+      }
+    },
+    {
+      "case_id": "NEG-D-08-extra-property",
+      "schema": "D-08",
+      "description": "出现 Schema 未允许的额外字段",
+      "expected_keyword": "additionalProperties",
+      "instance": {
+        "edge_id": "EDGE-001",
+        "from": "CH-001",
+        "to": "CH-002",
+        "type": "上下级",
+        "trust": 0.35,
+        "fear": 0.4,
+        "leverage": 0.5,
+        "debt": "赊销货款800元",
+        "notes": "周德贵掌握柜台与货源审批",
+        "last_event": "EV-0042",
+        "version": 1,
+        "schema_version": "1.0",
+        "__unexpected__": true
+      }
+    },
+    {
+      "case_id": "NEG-D-08-bad-schema-version",
+      "schema": "D-08",
+      "description": "schema_version 不是 1.0",
+      "expected_keyword": "const",
+      "instance": {
+        "edge_id": "EDGE-001",
+        "from": "CH-001",
+        "to": "CH-002",
+        "type": "上下级",
+        "trust": 0.35,
+        "fear": 0.4,
+        "leverage": 0.5,
+        "debt": "赊销货款800元",
+        "notes": "周德贵掌握柜台与货源审批",
+        "last_event": "EV-0042",
+        "version": 1,
+        "schema_version": "0.9"
+      }
+    },
+    {
+      "case_id": "NEG-D-09-missing-required",
+      "schema": "D-09",
+      "description": "缺少必填字段 stakes",
+      "expected_keyword": "required",
+      "instance": {
+        "drive_id": "DRV-001",
+        "type": "resource_race",
+        "statement": "陈启明必须在三十天内卖掉八百元青鸟洗化货并还清本息",
+        "clock": {
+          "kind": "deadline",
+          "due": "1991-04-10",
+          "visible_to_reader": true
+        },
+        "linked_characters": [
+          "CH-001",
+          "CH-002"
+        ],
+        "linked_promises": [
+          "PRM-001"
+        ],
+        "intensity": 0.82,
+        "credibility": 0.8,
+        "freshness": 0.9,
+        "last_escalated_chapter": 3,
+        "expiry_policy": "resolve_or_transform_before_deadline",
+        "status": "active",
+        "origin_event": "EV-0042",
+        "schema_version": "1.0"
+      }
+    },
+    {
+      "case_id": "NEG-D-09-extra-property",
+      "schema": "D-09",
+      "description": "出现 Schema 未允许的额外字段",
+      "expected_keyword": "additionalProperties",
+      "instance": {
+        "drive_id": "DRV-001",
+        "type": "resource_race",
+        "statement": "陈启明必须在三十天内卖掉八百元青鸟洗化货并还清本息",
+        "stakes": {
+          "win": "留下柜台并赚到第一笔本钱",
+          "lose": "押金没收，回仓库搬货抵债"
+        },
+        "clock": {
+          "kind": "deadline",
+          "due": "1991-04-10",
+          "visible_to_reader": true
+        },
+        "linked_characters": [
+          "CH-001",
+          "CH-002"
+        ],
+        "linked_promises": [
+          "PRM-001"
+        ],
+        "intensity": 0.82,
+        "credibility": 0.8,
+        "freshness": 0.9,
+        "last_escalated_chapter": 3,
+        "expiry_policy": "resolve_or_transform_before_deadline",
+        "status": "active",
+        "origin_event": "EV-0042",
+        "schema_version": "1.0",
+        "__unexpected__": true
+      }
+    },
+    {
+      "case_id": "NEG-D-09-bad-schema-version",
+      "schema": "D-09",
+      "description": "schema_version 不是 1.0",
+      "expected_keyword": "const",
+      "instance": {
+        "drive_id": "DRV-001",
+        "type": "resource_race",
+        "statement": "陈启明必须在三十天内卖掉八百元青鸟洗化货并还清本息",
+        "stakes": {
+          "win": "留下柜台并赚到第一笔本钱",
+          "lose": "押金没收，回仓库搬货抵债"
+        },
+        "clock": {
+          "kind": "deadline",
+          "due": "1991-04-10",
+          "visible_to_reader": true
+        },
+        "linked_characters": [
+          "CH-001",
+          "CH-002"
+        ],
+        "linked_promises": [
+          "PRM-001"
+        ],
+        "intensity": 0.82,
+        "credibility": 0.8,
+        "freshness": 0.9,
+        "last_escalated_chapter": 3,
+        "expiry_policy": "resolve_or_transform_before_deadline",
+        "status": "active",
+        "origin_event": "EV-0042",
+        "schema_version": "0.9"
+      }
+    },
+    {
+      "case_id": "NEG-D-13-missing-required",
+      "schema": "D-13",
+      "description": "缺少必填字段 must_change",
+      "expected_keyword": "required",
+      "instance": {
+        "chapter_plan_id": "CP-003",
+        "work_id": "W-001",
+        "chapter_no": 3,
+        "banned": [
+          {
+            "pattern": "时间一分一秒地过去",
+            "evidence_ref": "CH-002"
+          }
+        ],
+        "exit_conditions": [
+          "赊销协议签署并留有书面借据"
+        ],
+        "scene_specs": [
+          "SC-007"
+        ],
+        "forecast_state_delta": 0.6,
+        "status": "planned",
+        "schema_version": "1.0"
+      }
+    },
+    {
+      "case_id": "NEG-D-13-extra-property",
+      "schema": "D-13",
+      "description": "出现 Schema 未允许的额外字段",
+      "expected_keyword": "additionalProperties",
+      "instance": {
+        "chapter_plan_id": "CP-003",
+        "work_id": "W-001",
+        "chapter_no": 3,
+        "must_change": [
+          {
+            "dimension": "resource",
+            "description": "陈启明现金降至20元并背负800元货款",
+            "min_delta": 0.5
+          }
+        ],
+        "banned": [
+          {
+            "pattern": "时间一分一秒地过去",
+            "evidence_ref": "CH-002"
+          }
+        ],
+        "exit_conditions": [
+          "赊销协议签署并留有书面借据"
+        ],
+        "scene_specs": [
+          "SC-007"
+        ],
+        "forecast_state_delta": 0.6,
+        "status": "planned",
+        "schema_version": "1.0",
+        "__unexpected__": true
+      }
+    },
+    {
+      "case_id": "NEG-D-13-bad-schema-version",
+      "schema": "D-13",
+      "description": "schema_version 不是 1.0",
+      "expected_keyword": "const",
+      "instance": {
+        "chapter_plan_id": "CP-003",
+        "work_id": "W-001",
+        "chapter_no": 3,
+        "must_change": [
+          {
+            "dimension": "resource",
+            "description": "陈启明现金降至20元并背负800元货款",
+            "min_delta": 0.5
+          }
+        ],
+        "banned": [
+          {
+            "pattern": "时间一分一秒地过去",
+            "evidence_ref": "CH-002"
+          }
+        ],
+        "exit_conditions": [
+          "赊销协议签署并留有书面借据"
+        ],
+        "scene_specs": [
+          "SC-007"
+        ],
+        "forecast_state_delta": 0.6,
+        "status": "planned",
+        "schema_version": "0.9"
+      }
+    },
+    {
+      "case_id": "NEG-D-14-missing-required",
+      "schema": "D-14",
+      "description": "缺少必填字段 forbidden_leaks",
+      "expected_keyword": "required",
+      "instance": {
+        "scene_id": "SC-007",
+        "chapter_no": 3,
+        "order": 1,
+        "pov": "CH-001",
+        "time": "1991-03-11T19:30",
+        "place": "PLC-002",
+        "cast": [
+          "CH-001",
+          "CH-002"
+        ],
+        "purpose": "陈启明以柜台承包方案换得八百元赊销",
+        "must_change": [
+          {
+            "dimension": "resource",
+            "description": "签下800元、30天、月息1.5%的赊销协议",
+            "min_delta": 0.5
+          }
+        ],
+        "conflict_source": "goal_vs_resource",
+        "visible_facts": [
+          "F-0091"
+        ],
+        "target_words": 1250,
+        "exit_condition": "协议签署并盖章",
+        "beats": [
+          "BEAT-001"
+        ],
+        "schema_version": "1.0"
+      }
+    },
+    {
+      "case_id": "NEG-D-14-extra-property",
+      "schema": "D-14",
+      "description": "出现 Schema 未允许的额外字段",
+      "expected_keyword": "additionalProperties",
+      "instance": {
+        "scene_id": "SC-007",
+        "chapter_no": 3,
+        "order": 1,
+        "pov": "CH-001",
+        "time": "1991-03-11T19:30",
+        "place": "PLC-002",
+        "cast": [
+          "CH-001",
+          "CH-002"
+        ],
+        "purpose": "陈启明以柜台承包方案换得八百元赊销",
+        "must_change": [
+          {
+            "dimension": "resource",
+            "description": "签下800元、30天、月息1.5%的赊销协议",
+            "min_delta": 0.5
+          }
+        ],
+        "conflict_source": "goal_vs_resource",
+        "visible_facts": [
+          "F-0091"
+        ],
+        "forbidden_leaks": [
+          "F-0088"
+        ],
+        "target_words": 1250,
+        "exit_condition": "协议签署并盖章",
+        "beats": [
+          "BEAT-001"
+        ],
+        "schema_version": "1.0",
+        "__unexpected__": true
+      }
+    },
+    {
+      "case_id": "NEG-D-14-bad-schema-version",
+      "schema": "D-14",
+      "description": "schema_version 不是 1.0",
+      "expected_keyword": "const",
+      "instance": {
+        "scene_id": "SC-007",
+        "chapter_no": 3,
+        "order": 1,
+        "pov": "CH-001",
+        "time": "1991-03-11T19:30",
+        "place": "PLC-002",
+        "cast": [
+          "CH-001",
+          "CH-002"
+        ],
+        "purpose": "陈启明以柜台承包方案换得八百元赊销",
+        "must_change": [
+          {
+            "dimension": "resource",
+            "description": "签下800元、30天、月息1.5%的赊销协议",
+            "min_delta": 0.5
+          }
+        ],
+        "conflict_source": "goal_vs_resource",
+        "visible_facts": [
+          "F-0091"
+        ],
+        "forbidden_leaks": [
+          "F-0088"
+        ],
+        "target_words": 1250,
+        "exit_condition": "协议签署并盖章",
+        "beats": [
+          "BEAT-001"
+        ],
+        "schema_version": "0.9"
+      }
+    },
+    {
+      "case_id": "NEG-D-17-missing-required",
+      "schema": "D-17",
+      "description": "缺少必填字段 hard_violations",
+      "expected_keyword": "required",
+      "instance": {
+        "eval_id": "EVAL-0001",
+        "target_type": "scene",
+        "target_id": "SC-007",
+        "rubric_version": "rubric-0.1",
+        "policy_version": "POL-0001",
+        "scores": {
+          "language": 0.78,
+          "plot": 0.74,
+          "reader_psychology": 0.81,
+          "long_term_narrative": 0.72
+        },
+        "confidence": 0.62,
+        "reviewers": [
+          {
+            "type": "rule"
+          },
+          {
+            "type": "llm",
+            "model_id": "stub-v0"
+          }
+        ],
+        "disagreement": {
+          "pairwise": 0.1,
+          "flip_rate": 0.05
+        },
+        "evidence_refs": [
+          "DRAFT-E4-DEV-01-v1"
+        ],
+        "gate_result": "pass",
+        "schema_version": "1.0"
+      }
+    },
+    {
+      "case_id": "NEG-D-17-extra-property",
+      "schema": "D-17",
+      "description": "出现 Schema 未允许的额外字段",
+      "expected_keyword": "additionalProperties",
+      "instance": {
+        "eval_id": "EVAL-0001",
+        "target_type": "scene",
+        "target_id": "SC-007",
+        "rubric_version": "rubric-0.1",
+        "policy_version": "POL-0001",
+        "hard_violations": [
+          {
+            "rule_id": "R-KNOWLEDGE-LEAK",
+            "evidence": "fixture",
+            "severity": "high"
+          }
+        ],
+        "scores": {
+          "language": 0.78,
+          "plot": 0.74,
+          "reader_psychology": 0.81,
+          "long_term_narrative": 0.72
+        },
+        "confidence": 0.62,
+        "reviewers": [
+          {
+            "type": "rule"
+          },
+          {
+            "type": "llm",
+            "model_id": "stub-v0"
+          }
+        ],
+        "disagreement": {
+          "pairwise": 0.1,
+          "flip_rate": 0.05
+        },
+        "evidence_refs": [
+          "DRAFT-E4-DEV-01-v1"
+        ],
+        "gate_result": "pass",
+        "schema_version": "1.0",
+        "__unexpected__": true
+      }
+    },
+    {
+      "case_id": "NEG-D-17-bad-schema-version",
+      "schema": "D-17",
+      "description": "schema_version 不是 1.0",
+      "expected_keyword": "const",
+      "instance": {
+        "eval_id": "EVAL-0001",
+        "target_type": "scene",
+        "target_id": "SC-007",
+        "rubric_version": "rubric-0.1",
+        "policy_version": "POL-0001",
+        "hard_violations": [
+          {
+            "rule_id": "R-KNOWLEDGE-LEAK",
+            "evidence": "fixture",
+            "severity": "high"
+          }
+        ],
+        "scores": {
+          "language": 0.78,
+          "plot": 0.74,
+          "reader_psychology": 0.81,
+          "long_term_narrative": 0.72
+        },
+        "confidence": 0.62,
+        "reviewers": [
+          {
+            "type": "rule"
+          },
+          {
+            "type": "llm",
+            "model_id": "stub-v0"
+          }
+        ],
+        "disagreement": {
+          "pairwise": 0.1,
+          "flip_rate": 0.05
+        },
+        "evidence_refs": [
+          "DRAFT-E4-DEV-01-v1"
+        ],
+        "gate_result": "pass",
+        "schema_version": "0.9"
+      }
+    },
+    {
+      "case_id": "NEG-D-18-missing-required",
+      "schema": "D-18",
+      "description": "缺少必填字段 source_event",
+      "expected_keyword": "required",
+      "instance": {
+        "fact_id": "F-0091",
+        "world_id": "W-1991",
+        "statement": "周德贵同意向陈启明赊销日化货800元，账期30天，月息1.5%",
+        "valid_from": "1991-03-11T19:30",
+        "status": "true",
+        "truth_scope": "objective",
+        "tags": [
+          "商业",
+          "赊销"
+        ],
+        "spoiler_level": 1,
+        "schema_version": "1.0"
+      }
+    },
+    {
+      "case_id": "NEG-D-18-extra-property",
+      "schema": "D-18",
+      "description": "出现 Schema 未允许的额外字段",
+      "expected_keyword": "additionalProperties",
+      "instance": {
+        "fact_id": "F-0091",
+        "world_id": "W-1991",
+        "statement": "周德贵同意向陈启明赊销日化货800元，账期30天，月息1.5%",
+        "valid_from": "1991-03-11T19:30",
+        "status": "true",
+        "source_event": "EV-0042",
+        "truth_scope": "objective",
+        "tags": [
+          "商业",
+          "赊销"
+        ],
+        "spoiler_level": 1,
+        "schema_version": "1.0",
+        "__unexpected__": true
+      }
+    },
+    {
+      "case_id": "NEG-D-18-bad-schema-version",
+      "schema": "D-18",
+      "description": "schema_version 不是 1.0",
+      "expected_keyword": "const",
+      "instance": {
+        "fact_id": "F-0091",
+        "world_id": "W-1991",
+        "statement": "周德贵同意向陈启明赊销日化货800元，账期30天，月息1.5%",
+        "valid_from": "1991-03-11T19:30",
+        "status": "true",
+        "source_event": "EV-0042",
+        "truth_scope": "objective",
+        "tags": [
+          "商业",
+          "赊销"
+        ],
+        "spoiler_level": 1,
+        "schema_version": "0.9"
+      }
+    },
+    {
+      "case_id": "NEG-D-19-missing-required",
+      "schema": "D-19",
+      "description": "缺少必填字段 visibility",
+      "expected_keyword": "required",
+      "instance": {
+        "belief_id": "BLF-030",
+        "char_id": "CH-001",
+        "fact_id": "F-0091",
+        "content": "周德贵肯赊货是要利用我清旧账，没安好心",
+        "truth_value": false,
+        "confidence": 0.55,
+        "source": "inferred",
+        "acquired_at": "1991-03-11T19:35",
+        "source_event": "EV-0042",
+        "revisable_by": [
+          "EV-0050"
+        ],
+        "emotional_weight": 0.6,
+        "status": "active",
+        "schema_version": "1.0"
+      }
+    },
+    {
+      "case_id": "NEG-D-19-extra-property",
+      "schema": "D-19",
+      "description": "出现 Schema 未允许的额外字段",
+      "expected_keyword": "additionalProperties",
+      "instance": {
+        "belief_id": "BLF-030",
+        "char_id": "CH-001",
+        "fact_id": "F-0091",
+        "content": "周德贵肯赊货是要利用我清旧账，没安好心",
+        "truth_value": false,
+        "confidence": 0.55,
+        "source": "inferred",
+        "acquired_at": "1991-03-11T19:35",
+        "source_event": "EV-0042",
+        "visibility": "private",
+        "revisable_by": [
+          "EV-0050"
+        ],
+        "emotional_weight": 0.6,
+        "status": "active",
+        "schema_version": "1.0",
+        "__unexpected__": true
+      }
+    },
+    {
+      "case_id": "NEG-D-19-bad-schema-version",
+      "schema": "D-19",
+      "description": "schema_version 不是 1.0",
+      "expected_keyword": "const",
+      "instance": {
+        "belief_id": "BLF-030",
+        "char_id": "CH-001",
+        "fact_id": "F-0091",
+        "content": "周德贵肯赊货是要利用我清旧账，没安好心",
+        "truth_value": false,
+        "confidence": 0.55,
+        "source": "inferred",
+        "acquired_at": "1991-03-11T19:35",
+        "source_event": "EV-0042",
+        "visibility": "private",
+        "revisable_by": [
+          "EV-0050"
+        ],
+        "emotional_weight": 0.6,
+        "status": "active",
+        "schema_version": "0.9"
+      }
+    },
+    {
+      "case_id": "NEG-D-20-missing-required",
+      "schema": "D-20",
+      "description": "缺少必填字段 effects",
+      "expected_keyword": "required",
+      "instance": {
+        "event_id": "EV-0042",
+        "world_id": "W-1991",
+        "type": "credit_agreement",
+        "story_time": "1991-03-11T19:30",
+        "sequence": 42,
+        "actor": "CH-002",
+        "participants": [
+          "CH-001",
+          "CH-002"
+        ],
+        "witnesses": [
+          "CH-001",
+          "CH-002"
+        ],
+        "location": "PLC-002",
+        "causes": [
+          "G-002",
+          "DRV-001"
+        ],
+        "irreversible": false,
+        "visibility": "private",
+        "canonical": true,
+        "source_text_ref": "SC-007#p4",
+        "schema_version": "1.0"
+      }
+    },
+    {
+      "case_id": "NEG-D-20-extra-property",
+      "schema": "D-20",
+      "description": "出现 Schema 未允许的额外字段",
+      "expected_keyword": "additionalProperties",
+      "instance": {
+        "event_id": "EV-0042",
+        "world_id": "W-1991",
+        "type": "credit_agreement",
+        "story_time": "1991-03-11T19:30",
+        "sequence": 42,
+        "actor": "CH-002",
+        "participants": [
+          "CH-001",
+          "CH-002"
+        ],
+        "witnesses": [
+          "CH-001",
+          "CH-002"
+        ],
+        "location": "PLC-002",
+        "causes": [
+          "G-002",
+          "DRV-001"
+        ],
+        "effects": [
+          {
+            "fact_id": "F-0091",
+            "op": "create_fact",
+            "payload": {
+              "statement": "赊销800元，账期30天，月息1.5%"
+            }
+          },
+          {
+            "op": "update_edge",
+            "payload": {
+              "from": "CH-001",
+              "to": "CH-002"
+            }
+          }
+        ],
+        "irreversible": false,
+        "visibility": "private",
+        "canonical": true,
+        "source_text_ref": "SC-007#p4",
+        "schema_version": "1.0",
+        "__unexpected__": true
+      }
+    },
+    {
+      "case_id": "NEG-D-20-bad-schema-version",
+      "schema": "D-20",
+      "description": "schema_version 不是 1.0",
+      "expected_keyword": "const",
+      "instance": {
+        "event_id": "EV-0042",
+        "world_id": "W-1991",
+        "type": "credit_agreement",
+        "story_time": "1991-03-11T19:30",
+        "sequence": 42,
+        "actor": "CH-002",
+        "participants": [
+          "CH-001",
+          "CH-002"
+        ],
+        "witnesses": [
+          "CH-001",
+          "CH-002"
+        ],
+        "location": "PLC-002",
+        "causes": [
+          "G-002",
+          "DRV-001"
+        ],
+        "effects": [
+          {
+            "fact_id": "F-0091",
+            "op": "create_fact",
+            "payload": {
+              "statement": "赊销800元，账期30天，月息1.5%"
+            }
+          },
+          {
+            "op": "update_edge",
+            "payload": {
+              "from": "CH-001",
+              "to": "CH-002"
+            }
+          }
+        ],
+        "irreversible": false,
+        "visibility": "private",
+        "canonical": true,
+        "source_text_ref": "SC-007#p4",
+        "schema_version": "0.9"
+      }
+    },
+    {
+      "case_id": "NEG-D-22-missing-required",
+      "schema": "D-22",
+      "description": "缺少必填字段 open_questions",
+      "expected_keyword": "required",
+      "instance": {
+        "reader_state_id": "RS-001",
+        "work_id": "W-001",
+        "up_to_chapter": 3,
+        "reader_known_facts": [
+          "F-0088",
+          "F-0091"
+        ],
+        "suspicions": [
+          {
+            "promise_id": "PRM-001",
+            "level": 0.4
+          }
+        ],
+        "reader_emotion_curve": [
+          {
+            "chapter": 3,
+            "valence": 0.1,
+            "arousal": 0.6
+          }
+        ],
+        "source_text_refs": [
+          "SC-007",
+          "SC-008"
+        ],
+        "schema_version": "1.0"
+      }
+    },
+    {
+      "case_id": "NEG-D-22-extra-property",
+      "schema": "D-22",
+      "description": "出现 Schema 未允许的额外字段",
+      "expected_keyword": "additionalProperties",
+      "instance": {
+        "reader_state_id": "RS-001",
+        "work_id": "W-001",
+        "up_to_chapter": 3,
+        "reader_known_facts": [
+          "F-0088",
+          "F-0091"
+        ],
+        "open_questions": [
+          "PRM-002"
+        ],
+        "suspicions": [
+          {
+            "promise_id": "PRM-001",
+            "level": 0.4
+          }
+        ],
+        "reader_emotion_curve": [
+          {
+            "chapter": 3,
+            "valence": 0.1,
+            "arousal": 0.6
+          }
+        ],
+        "source_text_refs": [
+          "SC-007",
+          "SC-008"
+        ],
+        "schema_version": "1.0",
+        "__unexpected__": true
+      }
+    },
+    {
+      "case_id": "NEG-D-22-bad-schema-version",
+      "schema": "D-22",
+      "description": "schema_version 不是 1.0",
+      "expected_keyword": "const",
+      "instance": {
+        "reader_state_id": "RS-001",
+        "work_id": "W-001",
+        "up_to_chapter": 3,
+        "reader_known_facts": [
+          "F-0088",
+          "F-0091"
+        ],
+        "open_questions": [
+          "PRM-002"
+        ],
+        "suspicions": [
+          {
+            "promise_id": "PRM-001",
+            "level": 0.4
+          }
+        ],
+        "reader_emotion_curve": [
+          {
+            "chapter": 3,
+            "valence": 0.1,
+            "arousal": 0.6
+          }
+        ],
+        "source_text_refs": [
+          "SC-007",
+          "SC-008"
+        ],
+        "schema_version": "0.9"
+      }
+    },
+    {
+      "case_id": "NEG-D-24-missing-required",
+      "schema": "D-24",
+      "description": "缺少必填字段 created_at",
+      "expected_keyword": "required",
+      "instance": {
+        "decision_id": "DEC-001",
+        "actor": "author",
+        "decision_type": "author_override",
+        "inputs": [
+          "EVAL-0001"
+        ],
+        "options": [
+          {
+            "id": "accept",
+            "summary": "接受修复稿"
+          },
+          {
+            "id": "reject",
+            "summary": "退回重写"
+          }
+        ],
+        "chosen": "accept",
+        "reason": "作者审阅后接受修复稿，并确认赊销关键事实未变",
+        "confidence": 0.8,
+        "reversible": true,
+        "schema_version": "1.0"
+      }
+    },
+    {
+      "case_id": "NEG-D-24-extra-property",
+      "schema": "D-24",
+      "description": "出现 Schema 未允许的额外字段",
+      "expected_keyword": "additionalProperties",
+      "instance": {
+        "decision_id": "DEC-001",
+        "actor": "author",
+        "decision_type": "author_override",
+        "inputs": [
+          "EVAL-0001"
+        ],
+        "options": [
+          {
+            "id": "accept",
+            "summary": "接受修复稿"
+          },
+          {
+            "id": "reject",
+            "summary": "退回重写"
+          }
+        ],
+        "chosen": "accept",
+        "reason": "作者审阅后接受修复稿，并确认赊销关键事实未变",
+        "confidence": 0.8,
+        "reversible": true,
+        "created_at": "2026-07-10T01:30:00+08:00",
+        "schema_version": "1.0",
+        "__unexpected__": true
+      }
+    },
+    {
+      "case_id": "NEG-D-24-bad-schema-version",
+      "schema": "D-24",
+      "description": "schema_version 不是 1.0",
+      "expected_keyword": "const",
+      "instance": {
+        "decision_id": "DEC-001",
+        "actor": "author",
+        "decision_type": "author_override",
+        "inputs": [
+          "EVAL-0001"
+        ],
+        "options": [
+          {
+            "id": "accept",
+            "summary": "接受修复稿"
+          },
+          {
+            "id": "reject",
+            "summary": "退回重写"
+          }
+        ],
+        "chosen": "accept",
+        "reason": "作者审阅后接受修复稿，并确认赊销关键事实未变",
+        "confidence": 0.8,
+        "reversible": true,
+        "created_at": "2026-07-10T01:30:00+08:00",
+        "schema_version": "0.9"
+      }
+    },
+    {
+      "case_id": "NEG-D-36-missing-required",
+      "schema": "D-36",
+      "description": "缺少必填字段 timestamp",
+      "expected_keyword": "required",
+      "instance": {
+        "ledger_id": "LED-0001",
+        "trace_id": "TRACE-0001",
+        "task_ref": "E4-DRYRUN-DEV-01",
+        "module_id": "M-10",
+        "model_id": "offline-rule-engine",
+        "model_version": "v0.1.0",
+        "prompt_version": "none",
+        "policy_version": "POL-0001",
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "cached": false,
+        "cost_rmb": 0.0,
+        "schema_version": "1.0"
+      }
+    },
+    {
+      "case_id": "NEG-D-36-extra-property",
+      "schema": "D-36",
+      "description": "出现 Schema 未允许的额外字段",
+      "expected_keyword": "additionalProperties",
+      "instance": {
+        "ledger_id": "LED-0001",
+        "trace_id": "TRACE-0001",
+        "task_ref": "E4-DRYRUN-DEV-01",
+        "module_id": "M-10",
+        "model_id": "offline-rule-engine",
+        "model_version": "v0.1.0",
+        "prompt_version": "none",
+        "policy_version": "POL-0001",
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "cached": false,
+        "cost_rmb": 0.0,
+        "timestamp": "2026-07-10T01:30:00+08:00",
+        "schema_version": "1.0",
+        "__unexpected__": true
+      }
+    },
+    {
+      "case_id": "NEG-D-36-bad-schema-version",
+      "schema": "D-36",
+      "description": "schema_version 不是 1.0",
+      "expected_keyword": "const",
+      "instance": {
+        "ledger_id": "LED-0001",
+        "trace_id": "TRACE-0001",
+        "task_ref": "E4-DRYRUN-DEV-01",
+        "module_id": "M-10",
+        "model_id": "offline-rule-engine",
+        "model_version": "v0.1.0",
+        "prompt_version": "none",
+        "policy_version": "POL-0001",
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "cached": false,
+        "cost_rmb": 0.0,
+        "timestamp": "2026-07-10T01:30:00+08:00",
+        "schema_version": "0.9"
+      }
+    },
+    {
+      "case_id": "NEG-D-38-missing-required",
+      "schema": "D-38",
+      "description": "缺少必填字段 targets",
+      "expected_keyword": "required",
+      "instance": {
+        "revision_id": "REV-0001",
+        "world_id": "W-1991",
+        "old_values": [
+          {
+            "statement": "旧值"
+          }
+        ],
+        "new_values": [
+          {
+            "statement": "新值"
+          }
+        ],
+        "reason": "作者更正表述",
+        "actor": "author",
+        "affected_chapters": [
+          3
+        ],
+        "needs_rebuild": true,
+        "created_at": "2026-07-10T01:30:00+08:00",
+        "schema_version": "1.0"
+      }
+    },
+    {
+      "case_id": "NEG-D-38-extra-property",
+      "schema": "D-38",
+      "description": "出现 Schema 未允许的额外字段",
+      "expected_keyword": "additionalProperties",
+      "instance": {
+        "revision_id": "REV-0001",
+        "world_id": "W-1991",
+        "targets": [
+          "F-0091"
+        ],
+        "old_values": [
+          {
+            "statement": "旧值"
+          }
+        ],
+        "new_values": [
+          {
+            "statement": "新值"
+          }
+        ],
+        "reason": "作者更正表述",
+        "actor": "author",
+        "affected_chapters": [
+          3
+        ],
+        "needs_rebuild": true,
+        "created_at": "2026-07-10T01:30:00+08:00",
+        "schema_version": "1.0",
+        "__unexpected__": true
+      }
+    },
+    {
+      "case_id": "NEG-D-38-bad-schema-version",
+      "schema": "D-38",
+      "description": "schema_version 不是 1.0",
+      "expected_keyword": "const",
+      "instance": {
+        "revision_id": "REV-0001",
+        "world_id": "W-1991",
+        "targets": [
+          "F-0091"
+        ],
+        "old_values": [
+          {
+            "statement": "旧值"
+          }
+        ],
+        "new_values": [
+          {
+            "statement": "新值"
+          }
+        ],
+        "reason": "作者更正表述",
+        "actor": "author",
+        "affected_chapters": [
+          3
+        ],
+        "needs_rebuild": true,
+        "created_at": "2026-07-10T01:30:00+08:00",
+        "schema_version": "0.9"
+      }
+    },
+    {
+      "case_id": "NEG-D-01-bad-intent-id",
+      "schema": "D-01",
+      "description": "intent_id 不符合 INT- 前缀",
+      "expected_keyword": "pattern",
+      "instance": {
+        "intent_id": "X-001",
+        "raw_seed": "一个普通人回到1991年，从县城供销社柜台做起。",
+        "mode": "original_fiction",
+        "genre_tags": [
+          "历史商业成长"
+        ],
+        "constraints": {
+          "hard": [
+            "主角没有预知能力，只有时代常识"
+          ],
+          "soft": [
+            "第三人称限知"
+          ],
+          "forbidden": [
+            "不套用现有小说人物与情节"
+          ]
+        },
+        "constraint_ref": "AC-001",
+        "length_target": "80-120万字",
+        "pov": "third_limited",
+        "assumptions": [
+          {
+            "text": "主角陈启明为虚构人物",
+            "confidence": 1.0,
+            "reversible": true,
+            "decided_by": "author"
+          }
+        ],
+        "status": "clarified",
+        "schema_version": "1.0"
+      }
+    },
+    {
+      "case_id": "NEG-D-01-bad-mode",
+      "schema": "D-01",
+      "description": "mode 不在枚举中",
+      "expected_keyword": "enum",
+      "instance": {
+        "intent_id": "INT-001",
+        "raw_seed": "一个普通人回到1991年，从县城供销社柜台做起。",
+        "mode": "fanfic",
+        "genre_tags": [
+          "历史商业成长"
+        ],
+        "constraints": {
+          "hard": [
+            "主角没有预知能力，只有时代常识"
+          ],
+          "soft": [
+            "第三人称限知"
+          ],
+          "forbidden": [
+            "不套用现有小说人物与情节"
+          ]
+        },
+        "constraint_ref": "AC-001",
+        "length_target": "80-120万字",
+        "pov": "third_limited",
+        "assumptions": [
+          {
+            "text": "主角陈启明为虚构人物",
+            "confidence": 1.0,
+            "reversible": true,
+            "decided_by": "author"
+          }
+        ],
+        "status": "clarified",
+        "schema_version": "1.0"
+      }
+    },
+    {
+      "case_id": "NEG-D-02-confidence-over-1",
+      "schema": "D-02",
+      "description": "confidence 超过 1",
+      "expected_keyword": "maximum",
+      "instance": {
+        "value_id": "RVP-001",
+        "intent_id": "INT-001",
+        "audience_hypothesis": [
+          "喜欢小人物在真实约束下靠算账和韧性翻身的读者"
+        ],
+        "contract": {
+          "core_experience": [
+            "在资源极少的条件下抓住时代缝隙"
+          ],
+          "must_have": [
+            "真实的1991年县城商业约束",
+            "每一次获利都有代价与风险"
+          ],
+          "delight": [
+            "账算得清、人情看得透的反转"
+          ],
+          "taboo": [
+            "凭空暴富",
+            "无视时代制度约束"
+          ]
+        },
+        "expectation_gaps": [
+          {
+            "gap": "多数年代文忽略供销社柜台承包的真实门槛",
+            "scope": "开篇三章",
+            "confidence": 0.4,
+            "source": "prior"
+          }
+        ],
+        "confidence": 1.1,
+        "evidence_refs": [
+          "INT-001"
+        ],
+        "schema_version": "1.0"
+      }
+    },
+    {
+      "case_id": "NEG-D-02-bad-gap-source",
+      "schema": "D-02",
+      "description": "expectation_gaps.source 不在枚举中",
+      "expected_keyword": "enum",
+      "instance": {
+        "value_id": "RVP-001",
+        "intent_id": "INT-001",
+        "audience_hypothesis": [
+          "喜欢小人物在真实约束下靠算账和韧性翻身的读者"
+        ],
+        "contract": {
+          "core_experience": [
+            "在资源极少的条件下抓住时代缝隙"
+          ],
+          "must_have": [
+            "真实的1991年县城商业约束",
+            "每一次获利都有代价与风险"
+          ],
+          "delight": [
+            "账算得清、人情看得透的反转"
+          ],
+          "taboo": [
+            "凭空暴富",
+            "无视时代制度约束"
+          ]
+        },
+        "expectation_gaps": [
+          {
+            "gap": "多数年代文忽略供销社柜台承包的真实门槛",
+            "scope": "开篇三章",
+            "confidence": 0.4,
+            "source": "web_scrape"
+          }
+        ],
+        "confidence": 0.6,
+        "evidence_refs": [
+          "INT-001"
+        ],
+        "schema_version": "1.0"
+      }
+    },
+    {
+      "case_id": "NEG-D-06-bad-hist-status",
+      "schema": "D-06",
+      "description": "historical_facts.status 不在枚举中",
+      "expected_keyword": "enum",
+      "instance": {
+        "world_id": "W-1991",
+        "period": {
+          "start": "1991-03",
+          "calendar": "公历",
+          "region": "虚构的澄江县"
+        },
+        "rules": [
+          {
+            "rule_id": "WR-01",
+            "type": "economic",
+            "text": "县城供销社试行柜台承包，押金与租金由县社核定",
+            "effects": [
+              "柜台承包需缴押金",
+              "赊货须经主任签字"
+            ],
+            "confidence": 0.6,
+            "historical_refs": [
+              "HIST-01"
+            ]
+          }
+        ],
+        "places": [
+          {
+            "place_id": "PLC-01",
+            "name": "澄江县供销社",
+            "attributes": {
+              "note": "虚构地点"
+            }
+          },
+          {
+            "place_id": "PLC-02",
+            "name": "供销社后院办公室",
+            "attributes": {
+              "note": "虚构地点"
+            }
+          }
+        ],
+        "organizations": [
+          {
+            "org_id": "ORG-01",
+            "name": "澄江县供销社",
+            "interests": [
+              "清理滞销库存",
+              "完成承包试点"
+            ],
+            "resources": {
+              "cash": 5000
+            }
+          }
+        ],
+        "resource_ledger": {
+          "currency": "CNY",
+          "balances": {
+            "ORG-01": 5000,
+            "CH-001": 320
+          }
+        },
+        "historical_facts": [
+          {
+            "fact_id": "HIST-01",
+            "text": "1991年价格双轨制仍在过渡",
+            "status": "verified",
+            "visible_to_characters": true,
+            "source_refs": [
+              "TODO-VERIFY"
+            ]
+          }
+        ],
+        "fictional_disclosures": [
+          {
+            "id": "FD-01",
+            "text": "澄江县及全部人物、商号均为虚构"
+          }
+        ],
+        "version": 1,
+        "schema_version": "1.0"
+      }
+    },
+    {
+      "case_id": "NEG-D-07-bad-sim-level",
+      "schema": "D-07",
+      "description": "sim_level 不在 CHAR-T 枚举中",
+      "expected_keyword": "enum",
+      "instance": {
+        "char_id": "CH-001",
+        "name": "陈启明",
+        "role": "protagonist",
+        "identity": {
+          "age": 24,
+          "origin": "澄江县青石镇",
+          "occupation": "供销社临时工",
+          "social_standing": "临时工",
+          "family": "母亲在食堂帮工，妹妹在读中学"
+        },
+        "values": [
+          {
+            "value": "让家人过上体面生活",
+            "weight": 0.9
+          },
+          {
+            "value": "不欠人情账",
+            "weight": 0.7
+          }
+        ],
+        "goals": [
+          {
+            "goal_id": "G-001",
+            "level": "arc",
+            "text": "承包日化柜台并还清赊销",
+            "status": "active"
+          }
+        ],
+        "desires": [
+          "摆脱临时工身份"
+        ],
+        "resources": {
+          "cash": 320,
+          "credit_line": 0,
+          "network": [
+            "阿坤"
+          ],
+          "information": [
+            "青鸟洗发水在百货大楼卖得动"
+          ]
+        },
+        "capabilities": [
+          {
+            "skill": "心算与盘点",
+            "level": 0.8,
+            "cost": "依赖纸笔，熬夜会出错"
+          }
+        ],
+        "limitations": [
+          "没有本钱",
+          "不懂正式账务"
+        ],
+        "beliefs_ref": [
+          "BLF-030"
+        ],
+        "misbeliefs": [
+          "周德贵肯赊货是看他可怜"
+        ],
+        "relationships": [
+          {
+            "to": "CH-002",
+            "type": "上下级",
+            "trust": 0.35,
+            "fear": 0.4,
+            "leverage": 0.5
+          }
+        ],
+        "behavioral_tendencies": [
+          "遇事先算账",
+          "被逼到墙角才冒险"
+        ],
+        "risk_preference": {
+          "type": "loss_averse_backed_into_corner",
+          "loss_aversion": 0.7,
+          "note": "输不起但敢押上柜台"
+        },
+        "commitments": [
+          {
+            "promise_id": "PRM-001",
+            "to": "CH-002",
+            "text": "三十天内还清八百元货款",
+            "due": "1991-04-10"
+          }
+        ],
+        "history": [
+          {
+            "event_id": "EV-0042",
+            "chapter": 3,
+            "summary": "签下赊销借款单"
+          }
+        ],
+        "sim_level": "L2",
+        "change_log": [
+          {
+            "chapter": 3,
+            "change": "现金320元降至20元",
+            "cause_event": "EV-0042",
+            "cost": "押金300元"
+          }
+        ],
+        "schema_version": "1.0"
+      }
+    },
+    {
+      "case_id": "NEG-D-07-capability-level-over-1",
+      "schema": "D-07",
+      "description": "capabilities.level 超过 1",
+      "expected_keyword": "maximum",
+      "instance": {
+        "char_id": "CH-001",
+        "name": "陈启明",
+        "role": "protagonist",
+        "identity": {
+          "age": 24,
+          "origin": "澄江县青石镇",
+          "occupation": "供销社临时工",
+          "social_standing": "临时工",
+          "family": "母亲在食堂帮工，妹妹在读中学"
+        },
+        "values": [
+          {
+            "value": "让家人过上体面生活",
+            "weight": 0.9
+          },
+          {
+            "value": "不欠人情账",
+            "weight": 0.7
+          }
+        ],
+        "goals": [
+          {
+            "goal_id": "G-001",
+            "level": "arc",
+            "text": "承包日化柜台并还清赊销",
+            "status": "active"
+          }
+        ],
+        "desires": [
+          "摆脱临时工身份"
+        ],
+        "resources": {
+          "cash": 320,
+          "credit_line": 0,
+          "network": [
+            "阿坤"
+          ],
+          "information": [
+            "青鸟洗发水在百货大楼卖得动"
+          ]
+        },
+        "capabilities": [
+          {
+            "skill": "心算与盘点",
+            "level": 1.2,
+            "cost": "依赖纸笔，熬夜会出错"
+          }
+        ],
+        "limitations": [
+          "没有本钱",
+          "不懂正式账务"
+        ],
+        "beliefs_ref": [
+          "BLF-030"
+        ],
+        "misbeliefs": [
+          "周德贵肯赊货是看他可怜"
+        ],
+        "relationships": [
+          {
+            "to": "CH-002",
+            "type": "上下级",
+            "trust": 0.35,
+            "fear": 0.4,
+            "leverage": 0.5
+          }
+        ],
+        "behavioral_tendencies": [
+          "遇事先算账",
+          "被逼到墙角才冒险"
+        ],
+        "risk_preference": {
+          "type": "loss_averse_backed_into_corner",
+          "loss_aversion": 0.7,
+          "note": "输不起但敢押上柜台"
+        },
+        "commitments": [
+          {
+            "promise_id": "PRM-001",
+            "to": "CH-002",
+            "text": "三十天内还清八百元货款",
+            "due": "1991-04-10"
+          }
+        ],
+        "history": [
+          {
+            "event_id": "EV-0042",
+            "chapter": 3,
+            "summary": "签下赊销借款单"
+          }
+        ],
+        "sim_level": "CHAR-T2_utility",
+        "change_log": [
+          {
+            "chapter": 3,
+            "change": "现金320元降至20元",
+            "cause_event": "EV-0042",
+            "cost": "押金300元"
+          }
+        ],
+        "schema_version": "1.0"
+      }
+    },
+    {
+      "case_id": "NEG-D-08-trust-negative",
+      "schema": "D-08",
+      "description": "trust 小于 0",
+      "expected_keyword": "minimum",
+      "instance": {
+        "edge_id": "EDGE-001",
+        "from": "CH-001",
+        "to": "CH-002",
+        "type": "上下级",
+        "trust": -0.1,
+        "fear": 0.4,
+        "leverage": 0.5,
+        "debt": "赊销货款800元",
+        "notes": "周德贵掌握柜台与货源审批",
+        "last_event": "EV-0042",
+        "version": 1,
+        "schema_version": "1.0"
+      }
+    },
+    {
+      "case_id": "NEG-D-08-bad-from-ref",
+      "schema": "D-08",
+      "description": "from 不是 CH- 引用",
+      "expected_keyword": "pattern",
+      "instance": {
+        "edge_id": "EDGE-001",
+        "from": "P-001",
+        "to": "CH-002",
+        "type": "上下级",
+        "trust": 0.35,
+        "fear": 0.4,
+        "leverage": 0.5,
+        "debt": "赊销货款800元",
+        "notes": "周德贵掌握柜台与货源审批",
+        "last_event": "EV-0042",
+        "version": 1,
+        "schema_version": "1.0"
+      }
+    },
+    {
+      "case_id": "NEG-D-09-bad-status",
+      "schema": "D-09",
+      "description": "status 不在枚举中",
+      "expected_keyword": "enum",
+      "instance": {
+        "drive_id": "DRV-001",
+        "type": "resource_race",
+        "statement": "陈启明必须在三十天内卖掉八百元青鸟洗化货并还清本息",
+        "stakes": {
+          "win": "留下柜台并赚到第一笔本钱",
+          "lose": "押金没收，回仓库搬货抵债"
+        },
+        "clock": {
+          "kind": "deadline",
+          "due": "1991-04-10",
+          "visible_to_reader": true
+        },
+        "linked_characters": [
+          "CH-001",
+          "CH-002"
+        ],
+        "linked_promises": [
+          "PRM-001"
+        ],
+        "intensity": 0.82,
+        "credibility": 0.8,
+        "freshness": 0.9,
+        "last_escalated_chapter": 3,
+        "expiry_policy": "resolve_or_transform_before_deadline",
+        "status": "paused",
+        "origin_event": "EV-0042",
+        "schema_version": "1.0"
+      }
+    },
+    {
+      "case_id": "NEG-D-09-intensity-over-1",
+      "schema": "D-09",
+      "description": "intensity 超过 1",
+      "expected_keyword": "maximum",
+      "instance": {
+        "drive_id": "DRV-001",
+        "type": "resource_race",
+        "statement": "陈启明必须在三十天内卖掉八百元青鸟洗化货并还清本息",
+        "stakes": {
+          "win": "留下柜台并赚到第一笔本钱",
+          "lose": "押金没收，回仓库搬货抵债"
+        },
+        "clock": {
+          "kind": "deadline",
+          "due": "1991-04-10",
+          "visible_to_reader": true
+        },
+        "linked_characters": [
+          "CH-001",
+          "CH-002"
+        ],
+        "linked_promises": [
+          "PRM-001"
+        ],
+        "intensity": 1.01,
+        "credibility": 0.8,
+        "freshness": 0.9,
+        "last_escalated_chapter": 3,
+        "expiry_policy": "resolve_or_transform_before_deadline",
+        "status": "active",
+        "origin_event": "EV-0042",
+        "schema_version": "1.0"
+      }
+    },
+    {
+      "case_id": "NEG-D-13-min-delta-over-1",
+      "schema": "D-13",
+      "description": "must_change.min_delta 超过 1",
+      "expected_keyword": "maximum",
+      "instance": {
+        "chapter_plan_id": "CP-003",
+        "work_id": "W-001",
+        "chapter_no": 3,
+        "must_change": [
+          {
+            "dimension": "resource",
+            "description": "陈启明现金降至20元并背负800元货款",
+            "min_delta": 1.5
+          }
+        ],
+        "banned": [
+          {
+            "pattern": "时间一分一秒地过去",
+            "evidence_ref": "CH-002"
+          }
+        ],
+        "exit_conditions": [
+          "赊销协议签署并留有书面借据"
+        ],
+        "scene_specs": [
+          "SC-007"
+        ],
+        "forecast_state_delta": 0.6,
+        "status": "planned",
+        "schema_version": "1.0"
+      }
+    },
+    {
+      "case_id": "NEG-D-13-bad-status",
+      "schema": "D-13",
+      "description": "status 不在枚举中",
+      "expected_keyword": "enum",
+      "instance": {
+        "chapter_plan_id": "CP-003",
+        "work_id": "W-001",
+        "chapter_no": 3,
+        "must_change": [
+          {
+            "dimension": "resource",
+            "description": "陈启明现金降至20元并背负800元货款",
+            "min_delta": 0.5
+          }
+        ],
+        "banned": [
+          {
+            "pattern": "时间一分一秒地过去",
+            "evidence_ref": "CH-002"
+          }
+        ],
+        "exit_conditions": [
+          "赊销协议签署并留有书面借据"
+        ],
+        "scene_specs": [
+          "SC-007"
+        ],
+        "forecast_state_delta": 0.6,
+        "status": "unknown",
+        "schema_version": "1.0"
+      }
+    },
+    {
+      "case_id": "NEG-D-14-bad-pov",
+      "schema": "D-14",
+      "description": "pov 既不是枚举也不是 CH- 引用",
+      "expected_keyword": "anyOf",
+      "instance": {
+        "scene_id": "SC-007",
+        "chapter_no": 3,
+        "order": 1,
+        "pov": "god_mode",
+        "time": "1991-03-11T19:30",
+        "place": "PLC-002",
+        "cast": [
+          "CH-001",
+          "CH-002"
+        ],
+        "purpose": "陈启明以柜台承包方案换得八百元赊销",
+        "must_change": [
+          {
+            "dimension": "resource",
+            "description": "签下800元、30天、月息1.5%的赊销协议",
+            "min_delta": 0.5
+          }
+        ],
+        "conflict_source": "goal_vs_resource",
+        "visible_facts": [
+          "F-0091"
+        ],
+        "forbidden_leaks": [
+          "F-0088"
+        ],
+        "target_words": 1250,
+        "exit_condition": "协议签署并盖章",
+        "beats": [
+          "BEAT-001"
+        ],
+        "schema_version": "1.0"
+      }
+    },
+    {
+      "case_id": "NEG-D-14-bad-time",
+      "schema": "D-14",
+      "description": "time 不是合法 story_time",
+      "expected_keyword": "pattern",
+      "instance": {
+        "scene_id": "SC-007",
+        "chapter_no": 3,
+        "order": 1,
+        "pov": "CH-001",
+        "time": "1991/03/11",
+        "place": "PLC-002",
+        "cast": [
+          "CH-001",
+          "CH-002"
+        ],
+        "purpose": "陈启明以柜台承包方案换得八百元赊销",
+        "must_change": [
+          {
+            "dimension": "resource",
+            "description": "签下800元、30天、月息1.5%的赊销协议",
+            "min_delta": 0.5
+          }
+        ],
+        "conflict_source": "goal_vs_resource",
+        "visible_facts": [
+          "F-0091"
+        ],
+        "forbidden_leaks": [
+          "F-0088"
+        ],
+        "target_words": 1250,
+        "exit_condition": "协议签署并盖章",
+        "beats": [
+          "BEAT-001"
+        ],
+        "schema_version": "1.0"
+      }
+    },
+    {
+      "case_id": "NEG-D-14-target-words-zero",
+      "schema": "D-14",
+      "description": "target_words 小于 1",
+      "expected_keyword": "minimum",
+      "instance": {
+        "scene_id": "SC-007",
+        "chapter_no": 3,
+        "order": 1,
+        "pov": "CH-001",
+        "time": "1991-03-11T19:30",
+        "place": "PLC-002",
+        "cast": [
+          "CH-001",
+          "CH-002"
+        ],
+        "purpose": "陈启明以柜台承包方案换得八百元赊销",
+        "must_change": [
+          {
+            "dimension": "resource",
+            "description": "签下800元、30天、月息1.5%的赊销协议",
+            "min_delta": 0.5
+          }
+        ],
+        "conflict_source": "goal_vs_resource",
+        "visible_facts": [
+          "F-0091"
+        ],
+        "forbidden_leaks": [
+          "F-0088"
+        ],
+        "target_words": 0,
+        "exit_condition": "协议签署并盖章",
+        "beats": [
+          "BEAT-001"
+        ],
+        "schema_version": "1.0"
+      }
+    },
+    {
+      "case_id": "NEG-D-17-score-over-1",
+      "schema": "D-17",
+      "description": "分项评分超过 1",
+      "expected_keyword": "maximum",
+      "instance": {
+        "eval_id": "EVAL-0001",
+        "target_type": "scene",
+        "target_id": "SC-007",
+        "rubric_version": "rubric-0.1",
+        "policy_version": "POL-0001",
+        "hard_violations": [
+          {
+            "rule_id": "R-KNOWLEDGE-LEAK",
+            "evidence": "fixture",
+            "severity": "high"
+          }
+        ],
+        "scores": {
+          "language": 1.2,
+          "plot": 0.74,
+          "reader_psychology": 0.81,
+          "long_term_narrative": 0.72
+        },
+        "confidence": 0.62,
+        "reviewers": [
+          {
+            "type": "rule"
+          },
+          {
+            "type": "llm",
+            "model_id": "stub-v0"
+          }
+        ],
+        "disagreement": {
+          "pairwise": 0.1,
+          "flip_rate": 0.05
+        },
+        "evidence_refs": [
+          "DRAFT-E4-DEV-01-v1"
+        ],
+        "gate_result": "pass",
+        "schema_version": "1.0"
+      }
+    },
+    {
+      "case_id": "NEG-D-17-bad-gate-result",
+      "schema": "D-17",
+      "description": "gate_result 不在枚举中",
+      "expected_keyword": "enum",
+      "instance": {
+        "eval_id": "EVAL-0001",
+        "target_type": "scene",
+        "target_id": "SC-007",
+        "rubric_version": "rubric-0.1",
+        "policy_version": "POL-0001",
+        "hard_violations": [
+          {
+            "rule_id": "R-KNOWLEDGE-LEAK",
+            "evidence": "fixture",
+            "severity": "high"
+          }
+        ],
+        "scores": {
+          "language": 0.78,
+          "plot": 0.74,
+          "reader_psychology": 0.81,
+          "long_term_narrative": 0.72
+        },
+        "confidence": 0.62,
+        "reviewers": [
+          {
+            "type": "rule"
+          },
+          {
+            "type": "llm",
+            "model_id": "stub-v0"
+          }
+        ],
+        "disagreement": {
+          "pairwise": 0.1,
+          "flip_rate": 0.05
+        },
+        "evidence_refs": [
+          "DRAFT-E4-DEV-01-v1"
+        ],
+        "gate_result": "skip",
+        "schema_version": "1.0"
+      }
+    },
+    {
+      "case_id": "NEG-D-17-bad-reviewer-type",
+      "schema": "D-17",
+      "description": "reviewer.type 不在 rule/llm/human",
+      "expected_keyword": "enum",
+      "instance": {
+        "eval_id": "EVAL-0001",
+        "target_type": "scene",
+        "target_id": "SC-007",
+        "rubric_version": "rubric-0.1",
+        "policy_version": "POL-0001",
+        "hard_violations": [
+          {
+            "rule_id": "R-KNOWLEDGE-LEAK",
+            "evidence": "fixture",
+            "severity": "high"
+          }
+        ],
+        "scores": {
+          "language": 0.78,
+          "plot": 0.74,
+          "reader_psychology": 0.81,
+          "long_term_narrative": 0.72
+        },
+        "confidence": 0.62,
+        "reviewers": [
+          {
+            "type": "robot"
+          },
+          {
+            "type": "llm",
+            "model_id": "stub-v0"
+          }
+        ],
+        "disagreement": {
+          "pairwise": 0.1,
+          "flip_rate": 0.05
+        },
+        "evidence_refs": [
+          "DRAFT-E4-DEV-01-v1"
+        ],
+        "gate_result": "pass",
+        "schema_version": "1.0"
+      }
+    },
+    {
+      "case_id": "NEG-D-18-bad-fact-id",
+      "schema": "D-18",
+      "description": "fact_id 不是 F- 前缀",
+      "expected_keyword": "pattern",
+      "instance": {
+        "fact_id": "X-0091",
+        "world_id": "W-1991",
+        "statement": "周德贵同意向陈启明赊销日化货800元，账期30天，月息1.5%",
+        "valid_from": "1991-03-11T19:30",
+        "status": "true",
+        "source_event": "EV-0042",
+        "truth_scope": "objective",
+        "tags": [
+          "商业",
+          "赊销"
+        ],
+        "spoiler_level": 1,
+        "schema_version": "1.0"
+      }
+    },
+    {
+      "case_id": "NEG-D-18-spoiler-over-3",
+      "schema": "D-18",
+      "description": "spoiler_level 超过 3",
+      "expected_keyword": "maximum",
+      "instance": {
+        "fact_id": "F-0091",
+        "world_id": "W-1991",
+        "statement": "周德贵同意向陈启明赊销日化货800元，账期30天，月息1.5%",
+        "valid_from": "1991-03-11T19:30",
+        "status": "true",
+        "source_event": "EV-0042",
+        "truth_scope": "objective",
+        "tags": [
+          "商业",
+          "赊销"
+        ],
+        "spoiler_level": 4,
+        "schema_version": "1.0"
+      }
+    },
+    {
+      "case_id": "NEG-D-19-truth-value-string",
+      "schema": "D-19",
+      "description": "truth_value 必须是 boolean",
+      "expected_keyword": "type",
+      "instance": {
+        "belief_id": "BLF-030",
+        "char_id": "CH-001",
+        "fact_id": "F-0091",
+        "content": "周德贵肯赊货是要利用我清旧账，没安好心",
+        "truth_value": "false",
+        "confidence": 0.55,
+        "source": "inferred",
+        "acquired_at": "1991-03-11T19:35",
+        "source_event": "EV-0042",
+        "visibility": "private",
+        "revisable_by": [
+          "EV-0050"
+        ],
+        "emotional_weight": 0.6,
+        "status": "active",
+        "schema_version": "1.0"
+      }
+    },
+    {
+      "case_id": "NEG-D-19-visibility-public",
+      "schema": "D-19",
+      "description": "visibility 只能是 private 或 shared_with 对象",
+      "expected_keyword": "anyOf",
+      "instance": {
+        "belief_id": "BLF-030",
+        "char_id": "CH-001",
+        "fact_id": "F-0091",
+        "content": "周德贵肯赊货是要利用我清旧账，没安好心",
+        "truth_value": false,
+        "confidence": 0.55,
+        "source": "inferred",
+        "acquired_at": "1991-03-11T19:35",
+        "source_event": "EV-0042",
+        "visibility": "public",
+        "revisable_by": [
+          "EV-0050"
+        ],
+        "emotional_weight": 0.6,
+        "status": "active",
+        "schema_version": "1.0"
+      }
+    },
+    {
+      "case_id": "NEG-D-20-bad-actor",
+      "schema": "D-20",
+      "description": "actor 既不是 CH-/ORG- 也不是 ENV",
+      "expected_keyword": "anyOf",
+      "instance": {
+        "event_id": "EV-0042",
+        "world_id": "W-1991",
+        "type": "credit_agreement",
+        "story_time": "1991-03-11T19:30",
+        "sequence": 42,
+        "actor": "NARRATOR",
+        "participants": [
+          "CH-001",
+          "CH-002"
+        ],
+        "witnesses": [
+          "CH-001",
+          "CH-002"
+        ],
+        "location": "PLC-002",
+        "causes": [
+          "G-002",
+          "DRV-001"
+        ],
+        "effects": [
+          {
+            "fact_id": "F-0091",
+            "op": "create_fact",
+            "payload": {
+              "statement": "赊销800元，账期30天，月息1.5%"
+            }
+          },
+          {
+            "op": "update_edge",
+            "payload": {
+              "from": "CH-001",
+              "to": "CH-002"
+            }
+          }
+        ],
+        "irreversible": false,
+        "visibility": "private",
+        "canonical": true,
+        "source_text_ref": "SC-007#p4",
+        "schema_version": "1.0"
+      }
+    },
+    {
+      "case_id": "NEG-D-20-effect-missing-op",
+      "schema": "D-20",
+      "description": "effects 元素缺少 op",
+      "expected_keyword": "required",
+      "instance": {
+        "event_id": "EV-0042",
+        "world_id": "W-1991",
+        "type": "credit_agreement",
+        "story_time": "1991-03-11T19:30",
+        "sequence": 42,
+        "actor": "CH-002",
+        "participants": [
+          "CH-001",
+          "CH-002"
+        ],
+        "witnesses": [
+          "CH-001",
+          "CH-002"
+        ],
+        "location": "PLC-002",
+        "causes": [
+          "G-002",
+          "DRV-001"
+        ],
+        "effects": [
+          {
+            "fact_id": "F-0091",
+            "payload": {
+              "statement": "赊销800元，账期30天，月息1.5%"
+            }
+          },
+          {
+            "op": "update_edge",
+            "payload": {
+              "from": "CH-001",
+              "to": "CH-002"
+            }
+          }
+        ],
+        "irreversible": false,
+        "visibility": "private",
+        "canonical": true,
+        "source_text_ref": "SC-007#p4",
+        "schema_version": "1.0"
+      }
+    },
+    {
+      "case_id": "NEG-D-20-sequence-negative",
+      "schema": "D-20",
+      "description": "sequence 为负",
+      "expected_keyword": "minimum",
+      "instance": {
+        "event_id": "EV-0042",
+        "world_id": "W-1991",
+        "type": "credit_agreement",
+        "story_time": "1991-03-11T19:30",
+        "sequence": -1,
+        "actor": "CH-002",
+        "participants": [
+          "CH-001",
+          "CH-002"
+        ],
+        "witnesses": [
+          "CH-001",
+          "CH-002"
+        ],
+        "location": "PLC-002",
+        "causes": [
+          "G-002",
+          "DRV-001"
+        ],
+        "effects": [
+          {
+            "fact_id": "F-0091",
+            "op": "create_fact",
+            "payload": {
+              "statement": "赊销800元，账期30天，月息1.5%"
+            }
+          },
+          {
+            "op": "update_edge",
+            "payload": {
+              "from": "CH-001",
+              "to": "CH-002"
+            }
+          }
+        ],
+        "irreversible": false,
+        "visibility": "private",
+        "canonical": true,
+        "source_text_ref": "SC-007#p4",
+        "schema_version": "1.0"
+      }
+    },
+    {
+      "case_id": "NEG-D-22-suspicion-over-1",
+      "schema": "D-22",
+      "description": "suspicions.level 超过 1",
+      "expected_keyword": "maximum",
+      "instance": {
+        "reader_state_id": "RS-001",
+        "work_id": "W-001",
+        "up_to_chapter": 3,
+        "reader_known_facts": [
+          "F-0088",
+          "F-0091"
+        ],
+        "open_questions": [
+          "PRM-002"
+        ],
+        "suspicions": [
+          {
+            "promise_id": "PRM-001",
+            "level": 1.2
+          }
+        ],
+        "reader_emotion_curve": [
+          {
+            "chapter": 3,
+            "valence": 0.1,
+            "arousal": 0.6
+          }
+        ],
+        "source_text_refs": [
+          "SC-007",
+          "SC-008"
+        ],
+        "schema_version": "1.0"
+      }
+    },
+    {
+      "case_id": "NEG-D-22-bad-promise-ref",
+      "schema": "D-22",
+      "description": "open_questions 不是 PRM- 引用",
+      "expected_keyword": "pattern",
+      "instance": {
+        "reader_state_id": "RS-001",
+        "work_id": "W-001",
+        "up_to_chapter": 3,
+        "reader_known_facts": [
+          "F-0088",
+          "F-0091"
+        ],
+        "open_questions": [
+          "Q-001"
+        ],
+        "suspicions": [
+          {
+            "promise_id": "PRM-001",
+            "level": 0.4
+          }
+        ],
+        "reader_emotion_curve": [
+          {
+            "chapter": 3,
+            "valence": 0.1,
+            "arousal": 0.6
+          }
+        ],
+        "source_text_refs": [
+          "SC-007",
+          "SC-008"
+        ],
+        "schema_version": "1.0"
+      }
+    },
+    {
+      "case_id": "NEG-D-24-actor-invalid",
+      "schema": "D-24",
+      "description": "actor 不在枚举中",
+      "expected_keyword": "enum",
+      "instance": {
+        "decision_id": "DEC-001",
+        "actor": "nobody",
+        "decision_type": "author_override",
+        "inputs": [
+          "EVAL-0001"
+        ],
+        "options": [
+          {
+            "id": "accept",
+            "summary": "接受修复稿"
+          },
+          {
+            "id": "reject",
+            "summary": "退回重写"
+          }
+        ],
+        "chosen": "accept",
+        "reason": "作者审阅后接受修复稿，并确认赊销关键事实未变",
+        "confidence": 0.8,
+        "reversible": true,
+        "created_at": "2026-07-10T01:30:00+08:00",
+        "schema_version": "1.0"
+      }
+    },
+    {
+      "case_id": "NEG-D-24-bad-created-at",
+      "schema": "D-24",
+      "description": "created_at 不是 ISO datetime",
+      "expected_keyword": "pattern",
+      "instance": {
+        "decision_id": "DEC-001",
+        "actor": "author",
+        "decision_type": "author_override",
+        "inputs": [
+          "EVAL-0001"
+        ],
+        "options": [
+          {
+            "id": "accept",
+            "summary": "接受修复稿"
+          },
+          {
+            "id": "reject",
+            "summary": "退回重写"
+          }
+        ],
+        "chosen": "accept",
+        "reason": "作者审阅后接受修复稿，并确认赊销关键事实未变",
+        "confidence": 0.8,
+        "reversible": true,
+        "created_at": "2026-07-10 01:30",
+        "schema_version": "1.0"
+      }
+    },
+    {
+      "case_id": "NEG-D-36-bad-module-id",
+      "schema": "D-36",
+      "description": "module_id 不是 M-数字",
+      "expected_keyword": "pattern",
+      "instance": {
+        "ledger_id": "LED-0001",
+        "trace_id": "TRACE-0001",
+        "task_ref": "E4-DRYRUN-DEV-01",
+        "module_id": "X-10",
+        "model_id": "offline-rule-engine",
+        "model_version": "v0.1.0",
+        "prompt_version": "none",
+        "policy_version": "POL-0001",
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "cached": false,
+        "cost_rmb": 0.0,
+        "timestamp": "2026-07-10T01:30:00+08:00",
+        "schema_version": "1.0"
+      }
+    },
+    {
+      "case_id": "NEG-D-36-negative-cost",
+      "schema": "D-36",
+      "description": "cost_rmb 为负",
+      "expected_keyword": "minimum",
+      "instance": {
+        "ledger_id": "LED-0001",
+        "trace_id": "TRACE-0001",
+        "task_ref": "E4-DRYRUN-DEV-01",
+        "module_id": "M-10",
+        "model_id": "offline-rule-engine",
+        "model_version": "v0.1.0",
+        "prompt_version": "none",
+        "policy_version": "POL-0001",
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "cached": false,
+        "cost_rmb": -1,
+        "timestamp": "2026-07-10T01:30:00+08:00",
+        "schema_version": "1.0"
+      }
+    },
+    {
+      "case_id": "NEG-D-36-tokens-not-integer",
+      "schema": "D-36",
+      "description": "tokens_in 不是整数",
+      "expected_keyword": "type",
+      "instance": {
+        "ledger_id": "LED-0001",
+        "trace_id": "TRACE-0001",
+        "task_ref": "E4-DRYRUN-DEV-01",
+        "module_id": "M-10",
+        "model_id": "offline-rule-engine",
+        "model_version": "v0.1.0",
+        "prompt_version": "none",
+        "policy_version": "POL-0001",
+        "tokens_in": 1.5,
+        "tokens_out": 0,
+        "cached": false,
+        "cost_rmb": 0.0,
+        "timestamp": "2026-07-10T01:30:00+08:00",
+        "schema_version": "1.0"
+      }
+    },
+    {
+      "case_id": "NEG-D-38-bad-actor",
+      "schema": "D-38",
+      "description": "actor 只能是 author/system",
+      "expected_keyword": "enum",
+      "instance": {
+        "revision_id": "REV-0001",
+        "world_id": "W-1991",
+        "targets": [
+          "F-0091"
+        ],
+        "old_values": [
+          {
+            "statement": "旧值"
+          }
+        ],
+        "new_values": [
+          {
+            "statement": "新值"
+          }
+        ],
+        "reason": "作者更正表述",
+        "actor": "admin",
+        "affected_chapters": [
+          3
+        ],
+        "needs_rebuild": true,
+        "created_at": "2026-07-10T01:30:00+08:00",
+        "schema_version": "1.0"
+      }
+    },
+    {
+      "case_id": "NEG-D-38-old-values-not-objects",
+      "schema": "D-38",
+      "description": "old_values 元素必须是对象",
+      "expected_keyword": "type",
+      "instance": {
+        "revision_id": "REV-0001",
+        "world_id": "W-1991",
+        "targets": [
+          "F-0091"
+        ],
+        "old_values": [
+          "旧值"
+        ],
+        "new_values": [
+          {
+            "statement": "新值"
+          }
+        ],
+        "reason": "作者更正表述",
+        "actor": "author",
+        "affected_chapters": [
+          3
+        ],
+        "needs_rebuild": true,
+        "created_at": "2026-07-10T01:30:00+08:00",
+        "schema_version": "1.0"
+      }
+    }
+  ]
+}

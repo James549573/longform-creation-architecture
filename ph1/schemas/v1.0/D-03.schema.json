@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://story-engine.local/schemas/v1.0/D-03.ThemeFrame.schema.json",
+  "title": "ThemeFrame",
+  "description": "PH1 core contract schema v1.0 for D-03.ThemeFrame ThemeFrame.",
+  "type": "object",
+  "required": [
+    "theme_id",
+    "intent_id",
+    "genre_contract",
+    "emotional_rewards",
+    "cognitive_rewards",
+    "forbidden_moves",
+    "evidence_refs",
+    "schema_version"
+  ],
+  "properties": {
+    "theme_id": {
+      "type": "string"
+    },
+    "intent_id": {
+      "type": "string",
+      "pattern": "^INT-"
+    },
+    "genre_contract": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "emotional_rewards": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "cognitive_rewards": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "social_rewards": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "forbidden_moves": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "tensions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "evidence_refs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "schema_version": {
+      "const": "1.0"
+    }
+  },
+  "additionalProperties": false
+}

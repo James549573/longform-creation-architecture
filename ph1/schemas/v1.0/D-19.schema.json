@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://story-engine.local/schemas/v1.0/D-19.Belief.schema.json",
+  "title": "Belief",
+  "description": "PH1 core contract schema v1.0 for D-19.Belief Belief.",
+  "type": "object",
+  "required": [
+    "belief_id",
+    "char_id",
+    "content",
+    "truth_value",
+    "confidence",
+    "source",
+    "acquired_at",
+    "source_event",
+    "visibility",
+    "schema_version"
+  ],
+  "properties": {
+    "belief_id": {
+      "type": "string",
+      "pattern": "^BLF-"
+    },
+    "char_id": {
+      "type": "string",
+      "pattern": "^CH-"
+    },
+    "fact_id": {
+      "type": "string",
+      "pattern": "^F-"
+    },
+    "content": {
+      "type": "string",
+      "minLength": 1
+    },
+    "truth_value": {
+      "type": "boolean"
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "source": {
+      "enum": [
+        "witnessed",
+        "told",
+        "inferred",
+        "hearsay",
+        "self_deception"
+      ]
+    },
+    "acquired_at": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}(:\\d{2})?)?$"
+    },
+    "source_event": {
+      "type": "string",
+      "pattern": "^EV-"
+    },
+    "visibility": {
+      "anyOf": [
+        {
+          "const": "private"
+        },
+        {
+          "type": "object",
+          "required": [
+            "shared_with"
+          ],
+          "properties": {
+            "shared_with": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^CH-"
+              }
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "revisable_by": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "emotional_weight": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "status": {
+      "enum": [
+        "active",
+        "doubted",
+        "replaced"
+      ]
+    },
+    "schema_version": {
+      "const": "1.0"
+    }
+  },
+  "additionalProperties": false
+}

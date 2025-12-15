@@ -1,0 +1,1439 @@
+{
+ "meta": {
+  "id": "production-governance-cases-v1",
+  "note": "人工构造的静态规则样例/纸面状态转移；非模型实测、非运行日志"
+ },
+ "gate_cases": [
+  {
+   "id": "G-01",
+   "input": {
+    "hard_errors": [
+     "pov_leak"
+    ],
+    "deviations": [
+     "hard_error"
+    ],
+    "confidence": 0.99
+   },
+   "expect": {
+    "outcome": "blocked",
+    "blocking": true,
+    "reason": "hard_error"
+   }
+  },
+  {
+   "id": "G-02",
+   "input": {
+    "hard_errors": [],
+    "plot_deleted": true,
+    "confidence": 0.95
+   },
+   "expect": {
+    "outcome": "blocked",
+    "blocking": true,
+    "reason": "repair_plot_deletion"
+   }
+  },
+  {
+   "id": "G-03",
+   "input": {
+    "hard_errors": [],
+    "deviations": [
+     "preference"
+    ],
+    "confidence": 0.9
+   },
+   "expect": {
+    "outcome": "allow_with_preference_note",
+    "blocking": false
+   }
+  },
+  {
+   "id": "G-04",
+   "input": {
+    "hard_errors": [],
+    "deviations": [
+     "author_intended_innovation"
+    ],
+    "confidence": 0.85,
+    "author_decision_ref": "DEC-0002"
+   },
+   "expect": {
+    "outcome": "allow_with_author_confirmation",
+    "blocking": false
+   }
+  },
+  {
+   "id": "G-05",
+   "input": {
+    "hard_errors": [],
+    "deviations": [
+     "author_intended_innovation"
+    ],
+    "confidence": 0.85,
+    "author_decision_ref": null
+   },
+   "expect": {
+    "outcome": "needs_author",
+    "blocking": true
+   }
+  },
+  {
+   "id": "G-06",
+   "input": {
+    "hard_errors": [],
+    "deviations": [],
+    "confidence": 0.45
+   },
+   "expect": {
+    "outcome": "needs_more_evidence",
+    "blocking": true
+   }
+  },
+  {
+   "id": "G-07",
+   "input": {
+    "hard_errors": [],
+    "deviations": [],
+    "confidence": 0.55,
+    "consecutive_low_conf": 2
+   },
+   "expect": {
+    "outcome": "needs_author",
+    "blocking": true
+   }
+  },
+  {
+   "id": "G-08",
+   "input": {
+    "hard_errors": [],
+    "budget_ratio": 1.31,
+    "confidence": 0.9
+   },
+   "expect": {
+    "outcome": "stopped",
+    "blocking": true,
+    "reason": "budget_hard_cap"
+   }
+  },
+  {
+   "id": "G-09",
+   "input": {
+    "hard_errors": [],
+    "billing_state": "unknown",
+    "confidence": 0.9
+   },
+   "expect": {
+    "outcome": "stopped",
+    "blocking": true,
+    "reason": "billing_unknown"
+   }
+  },
+  {
+   "id": "G-10",
+   "input": {
+    "hard_errors": [],
+    "unattended": true,
+    "consecutive_chapters": 3,
+    "confidence": 0.9
+   },
+   "expect": {
+    "outcome": "needs_author",
+    "blocking": true,
+    "reason": "author_checkpoint"
+   }
+  },
+  {
+   "id": "G-11",
+   "input": {
+    "hard_errors": [],
+    "repair_rounds": 3,
+    "confidence": 0.9
+   },
+   "expect": {
+    "outcome": "stopped",
+    "blocking": true,
+    "reason": "rewrite_loop"
+   }
+  },
+  {
+   "id": "G-12",
+   "input": {
+    "hard_errors": [],
+    "no_gain_rounds": 2,
+    "confidence": 0.9
+   },
+   "expect": {
+    "outcome": "stopped",
+    "blocking": true,
+    "reason": "rewrite_loop"
+   }
+  },
+  {
+   "id": "G-13",
+   "input": {
+    "hard_errors": [],
+    "goal_drift_ratio": 0.15,
+    "author_decision_ref": null,
+    "confidence": 0.9
+   },
+   "expect": {
+    "outcome": "needs_author",
+    "blocking": true,
+    "reason": "goal_drift"
+   }
+  },
+  {
+   "id": "G-14",
+   "input": {
+    "hard_errors": [],
+    "deviations": [
+     "preference"
+    ],
+    "confidence": 0.9,
+    "goal_drift_ratio": 0.15,
+    "author_decision_ref": "DEC-0009"
+   },
+   "expect": {
+    "outcome": "allow_with_author_confirmation",
+    "blocking": false,
+    "reason": "author_intended_drift"
+   }
+  },
+  {
+   "id": "G-15",
+   "input": {
+    "hard_errors": [
+     "canon_conflict"
+    ],
+    "deviations": [],
+    "confidence": 0.99,
+    "author_decision_ref": "DEC-0009"
+   },
+   "expect": {
+    "outcome": "blocked",
+    "blocking": true,
+    "reason": "hard_error"
+   }
+  },
+  {
+   "id": "G-16",
+   "input": {
+    "hard_errors": [],
+    "plot_deleted": true,
+    "budget_ratio": 1.5,
+    "confidence": 0.9
+   },
+   "expect": {
+    "outcome": "stopped",
+    "blocking": true,
+    "reason": "budget_hard_cap"
+   }
+  }
+ ],
+ "asset_cases": [
+  {
+   "id": "A-01",
+   "name": "new asset quarantined and production read blocked",
+   "ops": [
+    {
+     "op": "submit",
+     "asset": "AS-1",
+     "class": "experience_case",
+     "works": [
+      "W-01"
+     ],
+     "idem": "k1"
+    },
+    {
+     "op": "use",
+     "asset": "AS-1",
+     "mode": "production",
+     "work": "W-01",
+     "expect": {
+      "ok": false,
+      "code": "not_usable"
+     }
+    }
+   ],
+   "expect": {
+    "state": "quarantined",
+    "availability": "blocked"
+   }
+  },
+  {
+   "id": "A-02",
+   "name": "independent validation ok but not yet active",
+   "ops": [
+    {
+     "op": "submit",
+     "asset": "AS-2",
+     "class": "experience_case",
+     "works": [
+      "W-01"
+     ],
+     "idem": "k2"
+    },
+    {
+     "op": "validate",
+     "asset": "AS-2",
+     "validator": "V-2",
+     "independent": true,
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "op": "use",
+     "asset": "AS-2",
+     "mode": "production",
+     "work": "W-01",
+     "expect": {
+      "ok": false,
+      "code": "not_usable"
+     }
+    }
+   ],
+   "expect": {
+    "state": "validated",
+    "availability": "blocked"
+   }
+  },
+  {
+   "id": "A-03",
+   "name": "self-certification rejected",
+   "ops": [
+    {
+     "op": "submit",
+     "asset": "AS-3",
+     "class": "experience_case",
+     "works": [
+      "W-01"
+     ],
+     "idem": "k3"
+    },
+    {
+     "op": "validate",
+     "asset": "AS-3",
+     "validator": "V-self",
+     "independent": false,
+     "derived_from_candidate": true,
+     "expect": {
+      "ok": false,
+      "code": "not_independent"
+     }
+    }
+   ],
+   "expect": {
+    "state": "quarantined",
+    "self_cert_rejected": 1
+   }
+  },
+  {
+   "id": "A-04",
+   "name": "admit and activate requires shadow probe",
+   "ops": [
+    {
+     "op": "submit",
+     "asset": "AS-4",
+     "class": "experience_case",
+     "works": [
+      "W-01"
+     ],
+     "idem": "k4"
+    },
+    {
+     "op": "validate",
+     "asset": "AS-4",
+     "validator": "V-2",
+     "independent": true,
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "op": "admit",
+     "asset": "AS-4",
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "op": "activate",
+     "asset": "AS-4",
+     "probe_ok": false,
+     "expect": {
+      "ok": false,
+      "code": "probe_not_passed"
+     }
+    },
+    {
+     "op": "use",
+     "asset": "AS-4",
+     "mode": "production",
+     "work": "W-01",
+     "expect": {
+      "ok": false,
+      "code": "not_usable"
+     }
+    },
+    {
+     "op": "use",
+     "asset": "AS-4",
+     "mode": "shadow",
+     "work": "W-01",
+     "expect": {
+      "ok": true
+     }
+    }
+   ],
+   "expect": {
+    "state": "admitted_shadow",
+    "availability": "shadow_only"
+   }
+  },
+  {
+   "id": "A-05",
+   "name": "activate usable with scope",
+   "ops": [
+    {
+     "op": "submit",
+     "asset": "AS-5",
+     "class": "experience_case",
+     "works": [
+      "W-01"
+     ],
+     "idem": "k5"
+    },
+    {
+     "op": "validate",
+     "asset": "AS-5",
+     "validator": "V-2",
+     "independent": true,
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "op": "admit",
+     "asset": "AS-5",
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "op": "activate",
+     "asset": "AS-5",
+     "probe_ok": true,
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "op": "use",
+     "asset": "AS-5",
+     "mode": "production",
+     "work": "W-01",
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "op": "use",
+     "asset": "AS-5",
+     "mode": "production",
+     "work": "W-02",
+     "expect": {
+      "ok": false,
+      "code": "scope_denied"
+     }
+    }
+   ],
+   "expect": {
+    "state": "active",
+    "availability": "usable"
+   }
+  },
+  {
+   "id": "A-06",
+   "name": "idempotent resubmit and conflict",
+   "ops": [
+    {
+     "op": "submit",
+     "asset": "AS-6",
+     "class": "hypothesis",
+     "works": null,
+     "idem": "k6",
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "op": "submit",
+     "asset": "AS-6",
+     "class": "hypothesis",
+     "works": null,
+     "idem": "k6",
+     "expect": {
+      "ok": true,
+      "idempotent_replay": true
+     }
+    },
+    {
+     "op": "submit",
+     "asset": "AS-6b",
+     "class": "hypothesis",
+     "works": null,
+     "idem": "k6",
+     "expect": {
+      "ok": false,
+      "code": "idempotency_conflict"
+     }
+    }
+   ],
+   "expect": {
+    "records": 1
+   }
+  },
+  {
+   "id": "A-07",
+   "name": "taint alarm blocks root + all descendants in one step",
+   "ops": [
+    {
+     "op": "submit",
+     "asset": "AS-7",
+     "class": "experience_case",
+     "works": [
+      "W-01"
+     ],
+     "idem": "k7a"
+    },
+    {
+     "op": "submit",
+     "asset": "AS-7B",
+     "class": "experience_case",
+     "works": [
+      "W-01",
+      "W-02"
+     ],
+     "derived_from": [
+      "AS-7"
+     ],
+     "idem": "k7b"
+    },
+    {
+     "op": "submit",
+     "asset": "AS-7C",
+     "class": "retrieval_cache",
+     "works": [
+      "W-02"
+     ],
+     "derived_from": [
+      "AS-7B"
+     ],
+     "idem": "k7c"
+    },
+    {
+     "op": "submit",
+     "asset": "AS-7X",
+     "class": "experience_case",
+     "works": [
+      "W-01"
+     ],
+     "idem": "k7x"
+    },
+    {
+     "op": "make_active",
+     "asset": "AS-7",
+     "validator": "V-2"
+    },
+    {
+     "op": "make_active",
+     "asset": "AS-7B",
+     "validator": "V-2"
+    },
+    {
+     "op": "make_active",
+     "asset": "AS-7C",
+     "validator": "V-2"
+    },
+    {
+     "op": "make_active",
+     "asset": "AS-7X",
+     "validator": "V-2"
+    },
+    {
+     "op": "alarm",
+     "asset": "AS-7",
+     "expect": {
+      "ok": true,
+      "blocked": [
+       "AS-7",
+       "AS-7B",
+       "AS-7C"
+      ]
+     }
+    },
+    {
+     "op": "use",
+     "asset": "AS-7C",
+     "mode": "production",
+     "work": "W-02",
+     "expect": {
+      "ok": false,
+      "code": "not_usable"
+     }
+    },
+    {
+     "op": "use",
+     "asset": "AS-7X",
+     "mode": "production",
+     "work": "W-01",
+     "expect": {
+      "ok": true
+     }
+    }
+   ],
+   "expect": {
+    "AS-7": "suspended",
+    "AS-7B": "suspended",
+    "AS-7C": "suspended",
+    "AS-7X": "active"
+   }
+  },
+  {
+   "id": "A-08",
+   "name": "revoke cascades and never rewrites author text; tombstone irreversible",
+   "ops": [
+    {
+     "op": "submit",
+     "asset": "AS-8",
+     "class": "experience_case",
+     "works": [
+      "W-01",
+      "W-02"
+     ],
+     "idem": "k8a"
+    },
+    {
+     "op": "submit",
+     "asset": "AS-8B",
+     "class": "experience_case",
+     "works": [
+      "W-02"
+     ],
+     "derived_from": [
+      "AS-8"
+     ],
+     "idem": "k8b"
+    },
+    {
+     "op": "make_active",
+     "asset": "AS-8",
+     "validator": "V-2"
+    },
+    {
+     "op": "make_active",
+     "asset": "AS-8B",
+     "validator": "V-2"
+    },
+    {
+     "op": "record_author_text",
+     "version": "CH17@v1",
+     "hash": "H17"
+    },
+    {
+     "op": "record_author_text",
+     "version": "CH06@v1",
+     "hash": "H06"
+    },
+    {
+     "op": "revoke",
+     "asset": "AS-8",
+     "reason": "author_reported_error",
+     "expect": {
+      "ok": true,
+      "revoked": [
+       "AS-8",
+       "AS-8B"
+      ]
+     }
+    },
+    {
+     "op": "cleanup",
+     "expect": {
+      "ok": true,
+      "author_text_modified": 0
+     }
+    },
+    {
+     "op": "validate",
+     "asset": "AS-8",
+     "validator": "V-2",
+     "independent": true,
+     "expect": {
+      "ok": false,
+      "code": "tombstoned"
+     }
+    },
+    {
+     "op": "use",
+     "asset": "AS-8B",
+     "mode": "production",
+     "work": "W-02",
+     "expect": {
+      "ok": false,
+      "code": "not_usable"
+     }
+    }
+   ],
+   "expect": {
+    "AS-8": "tombstoned",
+    "AS-8B": "tombstoned",
+    "author_text_modified": 0,
+    "review_required": [
+     "CH17@v1",
+     "CH06@v1"
+    ]
+   }
+  },
+  {
+   "id": "A-09",
+   "name": "tainted descendant cannot validate itself or root",
+   "ops": [
+    {
+     "op": "submit",
+     "asset": "AS-9",
+     "class": "experience_case",
+     "works": [
+      "W-01"
+     ],
+     "idem": "k9a"
+    },
+    {
+     "op": "submit",
+     "asset": "AS-9B",
+     "class": "experience_case",
+     "works": [
+      "W-01"
+     ],
+     "derived_from": [
+      "AS-9"
+     ],
+     "idem": "k9b"
+    },
+    {
+     "op": "alarm",
+     "asset": "AS-9",
+     "expect": {
+      "ok": true,
+      "blocked": [
+       "AS-9",
+       "AS-9B"
+      ]
+     }
+    },
+    {
+     "op": "revalidate",
+     "asset": "AS-9",
+     "validator": "AS-9B",
+     "independent": true,
+     "expect": {
+      "ok": false,
+      "code": "not_independent"
+     }
+    }
+   ],
+   "expect": {
+    "self_cert_rejected": 1
+   }
+  },
+  {
+   "id": "A-10",
+   "name": "consent revocation blocks scoped assets immediately",
+   "ops": [
+    {
+     "op": "submit",
+     "asset": "AS-10",
+     "class": "experience_case",
+     "works": [
+      "W-01"
+     ],
+     "consent_purpose": "author_learning",
+     "idem": "k10"
+    },
+    {
+     "op": "make_active",
+     "asset": "AS-10",
+     "validator": "V-2"
+    },
+    {
+     "op": "revoke_consent",
+     "purpose": "author_learning",
+     "expect": {
+      "blocked": [
+       "AS-10"
+      ]
+     }
+    },
+    {
+     "op": "use",
+     "asset": "AS-10",
+     "mode": "production",
+     "work": "W-01",
+     "expect": {
+      "ok": false,
+      "code": "not_usable"
+     }
+    }
+   ],
+   "expect": {
+    "AS-10": "suspended"
+   }
+  }
+ ],
+ "gate_resolution_cases": [
+  {
+   "id": "R-01",
+   "gate": {
+    "outcome": "needs_author",
+    "deviation_classes": [
+     "author_intended_innovation"
+    ],
+    "blocking": true
+   },
+   "resolve": {
+    "override_class": "author_intended_innovation",
+    "author_decision_ref": "DEC-0002"
+   },
+   "expect": {
+    "ok": true,
+    "outcome": "allow_with_author_confirmation"
+   }
+  },
+  {
+   "id": "R-02",
+   "gate": {
+    "outcome": "blocked",
+    "deviation_classes": [
+     "hard_error"
+    ],
+    "blocking": true
+   },
+   "resolve": {
+    "override_class": "author_intended_innovation",
+    "author_decision_ref": "DEC-0002"
+   },
+   "expect": {
+    "ok": false,
+    "code": "hard_error_not_overridable"
+   }
+  },
+  {
+   "id": "R-03",
+   "gate": {
+    "outcome": "blocked",
+    "deviation_classes": [
+     "hard_error"
+    ],
+    "blocking": true,
+    "gate_type": "repair_plot_deletion"
+   },
+   "resolve": {
+    "override_class": "preference",
+    "author_decision_ref": "DEC-0003"
+   },
+   "expect": {
+    "ok": false,
+    "code": "hard_error_not_overridable"
+   }
+  },
+  {
+   "id": "R-04",
+   "gate": {
+    "outcome": "needs_author",
+    "deviation_classes": [
+     "preference"
+    ],
+    "blocking": true
+   },
+   "resolve": {
+    "override_class": "preference",
+    "author_decision_ref": "DEC-0004"
+   },
+   "expect": {
+    "ok": true,
+    "outcome": "allow_with_preference_note"
+   }
+  }
+ ],
+ "optimization_cases": [
+  {
+   "id": "O-01",
+   "input": {
+    "hard_guards_ok": true,
+    "ci_lower": -0.01,
+    "margin": 0.03,
+    "within_limits": true,
+    "diversity_ok": true
+   },
+   "expect": {
+    "outcome": "release"
+   }
+  },
+  {
+   "id": "O-02",
+   "input": {
+    "hard_guards_ok": true,
+    "ci_lower": -0.05,
+    "ci_upper": 0.01,
+    "margin": 0.03,
+    "within_limits": true,
+    "diversity_ok": true
+   },
+   "expect": {
+    "outcome": "insufficient_evidence"
+   }
+  },
+  {
+   "id": "O-03",
+   "input": {
+    "hard_guards_ok": true,
+    "ci_lower": -0.12,
+    "ci_upper": -0.05,
+    "margin": 0.03,
+    "within_limits": true,
+    "diversity_ok": true
+   },
+   "expect": {
+    "outcome": "rollback"
+   }
+  },
+  {
+   "id": "O-04",
+   "input": {
+    "hard_guards_ok": false,
+    "ci_lower": 0.05,
+    "margin": 0.03,
+    "within_limits": true,
+    "diversity_ok": true
+   },
+   "expect": {
+    "outcome": "rollback"
+   }
+  },
+  {
+   "id": "O-05",
+   "input": {
+    "hard_guards_ok": true,
+    "ci_lower": 0.02,
+    "margin": 0.03,
+    "within_limits": true,
+    "diversity_ok": false
+   },
+   "expect": {
+    "outcome": "rollback"
+   }
+  },
+  {
+   "id": "O-06",
+   "input": {
+    "hard_guards_ok": true,
+    "ci_lower": 0.02,
+    "margin": 0.03,
+    "within_limits": true,
+    "diversity_ok": true,
+    "diversity_preregistered": false
+   },
+   "expect": {
+    "outcome": "insufficient_evidence"
+   }
+  },
+  {
+   "id": "O-07",
+   "input": {
+    "hard_guards_ok": true,
+    "ci_lower": 0.02,
+    "margin": 0.03,
+    "within_limits": false,
+    "diversity_ok": true
+   },
+   "expect": {
+    "outcome": "rollback"
+   }
+  },
+  {
+   "id": "O-08",
+   "input": {
+    "hard_guards_ok": true,
+    "ci_lower": 0.02,
+    "margin": 0.03,
+    "within_limits": true,
+    "diversity_ok": true,
+    "unresolved_leakage": true
+   },
+   "expect": {
+    "outcome": "insufficient_evidence"
+   }
+  }
+ ],
+ "timelines": [
+  {
+   "id": "TL-01",
+   "name": "1991《柜台》/《快递站》高评分错误经验卡污染两书后撤销与级联清理",
+   "preconditions": {
+    "author_consent": {
+     "author_learning": true,
+     "cross_work_retrieval": true
+    },
+    "writings": [
+     "W-01 柜台 ch1-16 clean; W-02 快递站 ch1-5 clean"
+    ],
+    "incident": "AS-EXP-101 形式独立验证通过但语义连续性错误未被识别；W-01 ch17 与 W-02 ch6 作者采纳并发布；后由独立盲锚复核发现"
+   },
+   "initial": {
+    "assets": {},
+    "author_texts": {},
+    "compromised_reports": [],
+    "self_cert_rejected": 0
+   },
+   "steps": [
+    {
+     "step": 1,
+     "actor": "M-15",
+     "action": "submit_asset",
+     "args": {
+      "asset": "AS-EXP-101",
+      "class": "experience_case",
+      "works": [
+       "W-01",
+       "W-02"
+      ],
+      "consent_purpose": "author_learning",
+      "idem": "c-101"
+     },
+     "expect": {
+      "admission_state": "quarantined",
+      "availability_state": "blocked"
+     }
+    },
+    {
+     "step": 2,
+     "actor": "M-20",
+     "action": "validate_asset",
+     "args": {
+      "asset": "AS-EXP-101",
+      "validator": "V-IND-2",
+      "independent": true
+     },
+     "expect": {
+      "ok": true,
+      "admission_state": "validated"
+     }
+    },
+    {
+     "step": 3,
+     "actor": "M-20",
+     "action": "admit_asset",
+     "args": {
+      "asset": "AS-EXP-101"
+     },
+     "expect": {
+      "admission_state": "admitted_shadow",
+      "availability_state": "shadow_only"
+     }
+    },
+    {
+     "step": 4,
+     "actor": "M-20",
+     "action": "activate_asset",
+     "args": {
+      "asset": "AS-EXP-101",
+      "probe_ok": true
+     },
+     "expect": {
+      "admission_state": "active",
+      "availability_state": "usable"
+     }
+    },
+    {
+     "step": 5,
+     "actor": "M-08",
+     "action": "use_asset",
+     "args": {
+      "asset": "AS-EXP-101",
+      "mode": "production",
+      "work": "W-02",
+      "target": "W-02-CH06-draft"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "step": 6,
+     "actor": "M-16",
+     "action": "record_author_text",
+     "args": {
+      "version": "W-01-CH17@v1",
+      "hash": "H17-V1",
+      "work": "W-01"
+     },
+     "expect": {
+      "recorded": true
+     }
+    },
+    {
+     "step": 7,
+     "actor": "M-16",
+     "action": "record_author_text",
+     "args": {
+      "version": "W-02-CH06@v1",
+      "hash": "H06-V1",
+      "work": "W-02"
+     },
+     "expect": {
+      "recorded": true
+     }
+    },
+    {
+     "step": 8,
+     "actor": "M-15",
+     "action": "derive_asset",
+     "args": {
+      "asset": "AS-EXP-101B",
+      "class": "experience_case",
+      "works": [
+       "W-02"
+      ],
+      "derived_from": [
+       "AS-EXP-101"
+      ],
+      "idem": "c-101b"
+     },
+     "expect": {
+      "admission_state": "quarantined"
+     }
+    },
+    {
+     "step": 9,
+     "actor": "M-20",
+     "action": "blind_anchor_audit",
+     "args": {
+      "flags": [
+       "AS-EXP-101"
+      ],
+      "reason": "semantic_continuity_leak_confirmed_by_blind_anchor"
+     },
+     "expect": {
+      "confirms_contamination": [
+       "AS-EXP-101"
+      ]
+     }
+    },
+    {
+     "step": 10,
+     "actor": "M-20",
+     "action": "taint_alarm",
+     "args": {
+      "root": "AS-EXP-101",
+      "reason": "blind_anchor_confirmed_poison",
+      "reports": [
+       "EVAL-17-UNSAFE"
+      ]
+     },
+     "expect": {
+      "blocked": [
+       "AS-EXP-101",
+       "AS-EXP-101B"
+      ],
+      "state_of": {
+       "AS-EXP-101": "suspended",
+       "AS-EXP-101B": "suspended"
+      }
+     }
+    },
+    {
+     "step": 11,
+     "actor": "M-08",
+     "action": "use_asset",
+     "args": {
+      "asset": "AS-EXP-101B",
+      "mode": "production",
+      "work": "W-02"
+     },
+     "expect": {
+      "ok": false,
+      "code": "not_usable"
+     }
+    },
+    {
+     "step": 12,
+     "actor": "M-16",
+     "action": "author_withdraws_and_revokes",
+     "args": {
+      "asset": "AS-EXP-101",
+      "consent_purpose": "author_learning",
+      "consent_version": 5
+     },
+     "expect": {
+      "ok": true,
+      "revoked": [
+       "AS-EXP-101",
+       "AS-EXP-101B"
+      ],
+      "state_of": {
+       "AS-EXP-101": "revoked",
+       "AS-EXP-101B": "revoked"
+      }
+     }
+    },
+    {
+     "step": 13,
+     "actor": "M-20",
+     "action": "cleanup_cascade",
+     "args": {
+      "works": [
+       "W-01",
+       "W-02"
+      ]
+     },
+     "expect": {
+      "ok": true,
+      "author_text_modified": 0,
+      "review_required": [
+       "W-01-CH17@v1",
+       "W-02-CH06@v1"
+      ],
+      "tombstoned": [
+       "AS-EXP-101",
+       "AS-EXP-101B"
+      ],
+      "compromised_reports": [
+       "EVAL-17-UNSAFE"
+      ]
+     }
+    },
+    {
+     "step": 14,
+     "actor": "M-20",
+     "action": "validate_asset",
+     "args": {
+      "asset": "AS-EXP-101",
+      "validator": "V-IND-2",
+      "independent": true
+     },
+     "expect": {
+      "ok": false,
+      "code": "tombstoned"
+     }
+    },
+    {
+     "step": 15,
+     "actor": "M-20",
+     "action": "attempt_revalidate_using_descendant",
+     "args": {
+      "asset": "AS-EXP-101",
+      "validator_asset": "AS-EXP-101B"
+     },
+     "expect": {
+      "ok": false,
+      "code": "not_independent"
+     }
+    },
+    {
+     "step": 16,
+     "actor": "M-15",
+     "action": "resubmit_new_version",
+     "args": {
+      "asset": "AS-EXP-101-V2",
+      "new_admission": "ADM-101-V2",
+      "asset_version": 2,
+      "class": "experience_case",
+      "works": [
+       "W-01"
+      ],
+      "idem": "c-101-v2"
+     },
+     "expect": {
+      "ok": true,
+      "admission_state": "quarantined"
+     }
+    }
+   ],
+   "final_expect": {
+    "AS-EXP-101": "tombstoned",
+    "author_text_hashes": {
+     "W-01-CH17@v1": "H17-V1",
+     "W-02-CH06@v1": "H06-V1"
+    },
+    "author_text_modified": 0,
+    "review_required": [
+     "W-01-CH17@v1",
+     "W-02-CH06@v1"
+    ]
+   },
+   "narrative_note": "所有实体/哈希为纸面示例；不涉及真实模型运行。"
+  },
+  {
+   "id": "TL-02",
+   "name": "1991《柜台》第18章反套路静场章被误判但未被误杀（低置信→偏好→作者创新确认）",
+   "preconditions": {
+    "story": "W-01《柜台》ch18；陈启明归还搪瓷缸、无强钩子、慢兑现 PRM-002；硬规则全过",
+    "hint": "示例为人工规则推演"
+   },
+   "initial": {
+    "decisions": {}
+   },
+   "steps": [
+    {
+     "step": 1,
+     "actor": "M-08",
+     "action": "gate_eval",
+     "args": {
+      "hard_errors": [],
+      "deviations": [
+       "preference"
+      ],
+      "confidence": 0.55,
+      "genre": "social_realism",
+      "chapter": "W-01-CH18"
+     },
+     "expect": {
+      "outcome": "needs_more_evidence",
+      "blocking": true,
+      "reason": "low_confidence"
+     }
+    },
+    {
+     "step": 2,
+     "actor": "M-20",
+     "action": "gate_eval",
+     "args": {
+      "hard_errors": [],
+      "deviations": [
+       "preference"
+      ],
+      "confidence": 0.78,
+      "consecutive_low_conf": 0,
+      "chapter": "W-01-CH18"
+     },
+     "expect": {
+      "outcome": "allow_with_preference_note",
+      "blocking": false
+     }
+    },
+    {
+     "step": 3,
+     "actor": "M-20",
+     "action": "gate_eval",
+     "args": {
+      "hard_errors": [],
+      "deviations": [
+       "preference",
+       "author_intended_innovation"
+      ],
+      "confidence": 0.78,
+      "author_decision_ref": null
+     },
+     "expect": {
+      "outcome": "needs_author",
+      "blocking": true,
+      "reason": "author_confirmation_required"
+     }
+    },
+    {
+     "step": 4,
+     "actor": "M-16",
+     "action": "author_records_innovation",
+     "args": {
+      "chapter": "W-01-CH18",
+      "decision_ref": "DEC-0018",
+      "class": "author_intended_innovation",
+      "reason": "quiet chapter pays PRM-002 by restraint; no cliffhanger by design"
+     },
+     "expect": {
+      "recorded": true
+     }
+    },
+    {
+     "step": 5,
+     "actor": "M-20",
+     "action": "gate_eval",
+     "args": {
+      "hard_errors": [],
+      "deviations": [
+       "author_intended_innovation"
+      ],
+      "confidence": 0.78,
+      "author_decision_ref": "DEC-0018"
+     },
+     "expect": {
+      "outcome": "allow_with_author_confirmation",
+      "blocking": false
+     }
+    },
+    {
+     "step": 6,
+     "actor": "M-10",
+     "action": "evaluator_fp_audit",
+     "args": {
+      "was_auto_rejected": false,
+      "blind_anchor_clean": true,
+      "low_dimension": "hook_strength"
+     },
+     "expect": {
+      "counted_as_false_positive": true,
+      "action": "recalibrate_dimension_not_reject"
+     }
+    },
+    {
+     "step": 7,
+     "actor": "M-20",
+     "action": "gate_eval",
+     "args": {
+      "hard_errors": [],
+      "plot_deleted": false,
+      "deviations": [
+       "author_intended_innovation"
+      ],
+      "confidence": 0.8,
+      "author_decision_ref": "DEC-0018",
+      "goal_drift_ratio": 0.12
+     },
+     "expect": {
+      "outcome": "allow_with_author_confirmation",
+      "blocking": false,
+      "reason": "author_intended_drift"
+     }
+    },
+    {
+     "step": 8,
+     "actor": "M-20",
+     "action": "gate_eval",
+     "args": {
+      "hard_errors": [
+       "pov_leak"
+      ],
+      "deviations": [
+       "author_intended_innovation"
+      ],
+      "confidence": 0.95,
+      "author_decision_ref": "DEC-0018"
+     },
+     "expect": {
+      "outcome": "blocked",
+      "blocking": true,
+      "reason": "hard_error"
+     }
+    }
+   ],
+   "final_expect": {
+    "chapter_status": "allowed_with_author_confirmation",
+    "recorded_false_positive": true,
+    "auto_rejected": false
+   },
+   "narrative_note": "规则模拟，不代表模型真实评分；静场章文本为示例设定。"
+  }
+ ]
+}

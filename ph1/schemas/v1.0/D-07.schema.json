@@ -1,0 +1,358 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://story-engine.local/schemas/v1.0/D-07.Character.schema.json",
+  "title": "Character",
+  "description": "PH1 core contract schema v1.0 for D-07.Character Character.",
+  "type": "object",
+  "required": [
+    "char_id",
+    "name",
+    "role",
+    "identity",
+    "values",
+    "goals",
+    "desires",
+    "resources",
+    "capabilities",
+    "limitations",
+    "misbeliefs",
+    "relationships",
+    "behavioral_tendencies",
+    "risk_preference",
+    "commitments",
+    "history",
+    "schema_version"
+  ],
+  "properties": {
+    "char_id": {
+      "type": "string",
+      "pattern": "^CH-"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "role": {
+      "enum": [
+        "protagonist",
+        "deuteragonist",
+        "antagonist",
+        "ally",
+        "foil",
+        "minor",
+        "crowd"
+      ]
+    },
+    "identity": {
+      "type": "object",
+      "properties": {
+        "age": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "origin": {
+          "type": "string"
+        },
+        "occupation": {
+          "type": "string"
+        },
+        "social_standing": {
+          "type": "string"
+        },
+        "family": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "age",
+        "origin",
+        "occupation",
+        "social_standing",
+        "family"
+      ],
+      "additionalProperties": false
+    },
+    "values": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string"
+          },
+          "weight": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        },
+        "required": [
+          "value",
+          "weight"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "goals": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "goal_id": {
+            "type": "string"
+          },
+          "level": {
+            "enum": [
+              "ultimate",
+              "arc",
+              "scene"
+            ]
+          },
+          "text": {
+            "type": "string"
+          },
+          "deadline": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "goal_id",
+          "level",
+          "text"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "desires": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "resources": {
+      "type": "object",
+      "properties": {
+        "cash": {
+          "type": "number"
+        },
+        "credit_line": {
+          "type": "number"
+        },
+        "network": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "information": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "capabilities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "skill": {
+            "type": "string"
+          },
+          "level": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "cost": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "skill",
+          "level",
+          "cost"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "beliefs_ref": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "misbeliefs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "relationships": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "to": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "trust": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "fear": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "leverage": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        },
+        "required": [
+          "to",
+          "type",
+          "trust",
+          "fear",
+          "leverage"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "behavioral_tendencies": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "risk_preference": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string"
+        },
+        "loss_aversion": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "note": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "note"
+      ],
+      "additionalProperties": false
+    },
+    "commitments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "promise_id": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "due": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "promise_id",
+          "to",
+          "text",
+          "due"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "history": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "event_id": {
+            "type": "string"
+          },
+          "chapter": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "summary": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "event_id",
+          "chapter",
+          "summary"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "sim_level": {
+      "enum": [
+        "CHAR-T0_scripted",
+        "CHAR-T1_state_machine",
+        "CHAR-T2_utility",
+        "CHAR-T3_llm_actor",
+        "CHAR-T4_reflective"
+      ]
+    },
+    "change_log": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "chapter": {
+            "type": "integer"
+          },
+          "change": {
+            "type": "string"
+          },
+          "cause_event": {
+            "type": "string"
+          },
+          "cost": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "chapter",
+          "change",
+          "cause_event",
+          "cost"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "schema_version": {
+      "const": "1.0"
+    }
+  },
+  "additionalProperties": false
+}

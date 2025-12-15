@@ -1,0 +1,15 @@
+{
+  "fact_id": "F-0091",
+  "world_id": "W-1991",
+  "statement": "周德贵同意向陈启明赊销日化货800元，账期30天，月息1.5%",
+  "valid_from": "1991-03-11T19:30",
+  "status": "true",
+  "source_event": "EV-0042",
+  "truth_scope": "objective",
+  "tags": [
+    "商业",
+    "赊销"
+  ],
+  "spoiler_level": 1,
+  "schema_version": "1.0"
+}

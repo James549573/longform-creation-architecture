@@ -1,0 +1,144 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://story-engine.local/schemas/v1.0/D-17.EvalReport.schema.json",
+  "title": "EvalReport",
+  "description": "EvalReport (D-17). Scores are per-dimension only; no single total by default.",
+  "type": "object",
+  "required": [
+    "eval_id",
+    "target_type",
+    "target_id",
+    "rubric_version",
+    "hard_violations",
+    "scores",
+    "confidence",
+    "reviewers",
+    "evidence_refs",
+    "schema_version"
+  ],
+  "properties": {
+    "eval_id": {
+      "type": "string",
+      "pattern": "^EVAL-"
+    },
+    "target_type": {
+      "enum": [
+        "scene",
+        "chapter",
+        "volume",
+        "concept",
+        "work"
+      ]
+    },
+    "target_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "rubric_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "policy_version": {
+      "type": "string"
+    },
+    "hard_violations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "rule_id": {
+            "type": "string"
+          },
+          "evidence": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object"
+              }
+            ]
+          },
+          "severity": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "rule_id",
+          "evidence",
+          "severity"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "scores": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1
+      }
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "reviewers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "enum": [
+              "rule",
+              "llm",
+              "human"
+            ]
+          },
+          "model_id": {
+            "type": "string"
+          },
+          "anchor_set_version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "disagreement": {
+      "type": "object",
+      "properties": {
+        "pairwise": {
+          "type": "number"
+        },
+        "flip_rate": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "evidence_refs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "gate_result": {
+      "enum": [
+        "pass",
+        "fail",
+        "needs_review"
+      ]
+    },
+    "schema_version": {
+      "const": "1.0"
+    }
+  },
+  "additionalProperties": false
+}
