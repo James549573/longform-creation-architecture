@@ -1,0 +1,56 @@
+{
+  "policy_id": "POL-D40-DEFAULT",
+  "work_id": "W-001",
+  "enabled": false,
+  "reader_facing_disclosure": {
+    "disclosure_text": "本作品在章节节奏与悬念编排上存在公开的叙事设计；读者可随时关闭相关引导并撤回此前选择。",
+    "disclosed_to_reader": false
+  },
+  "allowed_techniques": [
+    "hook",
+    "expectation",
+    "pacing",
+    "foreshadowing",
+    "payoff"
+  ],
+  "prohibited_techniques": [
+    "guilt",
+    "urgency_pressure",
+    "false_scarcity",
+    "social_proof_fabrication",
+    "hidden_persuasion",
+    "dopamine_loop",
+    "withdrawal_pressure"
+  ],
+  "intensity_cap": 0.6,
+  "frequency_budget": {
+    "per_chapter": 1,
+    "per_10k_words": 3
+  },
+  "author_approval": {
+    "required": true,
+    "scope": "per_suggestion"
+  },
+  "exit_and_optout": {
+    "reader_can_disable": true,
+    "reader_can_withdraw": true,
+    "mechanism": "读者侧设置项可关闭引导设计；关闭或撤回选择后，后续建议不再下发。"
+  },
+  "degrade_policy": "no_suggestion",
+  "prohibited_uses": [
+    "steer_to_unwanted_purchase",
+    "hide_critical_risks",
+    "bypass_author_final_review",
+    "auto_publish_external",
+    "exploit_fragility",
+    "conceal_persuasion",
+    "target_minors"
+  ],
+  "audit": {
+    "policy_version": "reader-guidance-v1",
+    "recorded_by": "offline-rule-engine",
+    "retention": "随作品账本保留，下线后按既有日志策略限权保留",
+    "trace_enabled": true
+  },
+  "schema_version": "1.0"
+}

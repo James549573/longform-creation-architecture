@@ -1,0 +1,13 @@
+{
+  "schema_set": "story-engine-ph1-extensions",
+  "version": "1.0.0",
+  "json_schema_dialect": "https://json-schema.org/draft/2020-12/schema",
+  "note": "本索引为 v1.0 核心 17 个 schema 之外的增量扩展，不替代、不修改 ../index.json。",
+  "objects": [
+    {
+      "object_id": "D-40",
+      "file": "D-40.ReaderGuidancePolicy.schema.json",
+      "title": "ReaderGuidancePolicy"
+    }
+  ]
+}

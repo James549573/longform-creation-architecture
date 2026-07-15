@@ -1,0 +1,297 @@
+{
+  "meta": {
+    "purpose": "Negative contract fixtures for PH1 extension D-40 ReaderGuidancePolicy",
+    "note": "Each instance MUST be rejected by the D-40 schema with expected_keyword present in the emitted errors.",
+    "count": 12
+  },
+  "cases": [
+    {
+      "case_id": "NEG-D-40-missing-policy-id",
+      "description": "缺少必填字段 policy_id",
+      "expected_keyword": "required",
+      "instance": {
+        "work_id": "W-001",
+        "enabled": false,
+        "reader_facing_disclosure": {
+          "disclosure_text": "公开叙事设计说明",
+          "disclosed_to_reader": false
+        },
+        "allowed_techniques": ["hook", "pacing"],
+        "prohibited_techniques": ["guilt"],
+        "intensity_cap": 0.6,
+        "frequency_budget": {"per_chapter": 1, "per_10k_words": 3},
+        "author_approval": {"required": true},
+        "exit_and_optout": {"reader_can_disable": true, "reader_can_withdraw": true, "mechanism": "设置项可关闭"},
+        "degrade_policy": "no_suggestion",
+        "prohibited_uses": ["exploit_fragility"],
+        "audit": {"policy_version": "reader-guidance-v1", "recorded_by": "offline-rule-engine", "retention": "随账本保留", "trace_enabled": true},
+        "schema_version": "1.0"
+      }
+    },
+    {
+      "case_id": "NEG-D-40-enabled-wrong-type",
+      "description": "enabled 不是布尔值",
+      "expected_keyword": "type",
+      "instance": {
+        "policy_id": "POL-D40-FIXTURE",
+        "work_id": "W-001",
+        "enabled": "yes",
+        "reader_facing_disclosure": {
+          "disclosure_text": "公开叙事设计说明",
+          "disclosed_to_reader": false
+        },
+        "allowed_techniques": ["hook", "pacing"],
+        "prohibited_techniques": ["guilt"],
+        "intensity_cap": 0.6,
+        "frequency_budget": {"per_chapter": 1, "per_10k_words": 3},
+        "author_approval": {"required": true},
+        "exit_and_optout": {"reader_can_disable": true, "reader_can_withdraw": true, "mechanism": "设置项可关闭"},
+        "degrade_policy": "no_suggestion",
+        "prohibited_uses": ["exploit_fragility"],
+        "audit": {"policy_version": "reader-guidance-v1", "recorded_by": "offline-rule-engine", "retention": "随账本保留", "trace_enabled": true},
+        "schema_version": "1.0"
+      }
+    },
+    {
+      "case_id": "NEG-D-40-dark-pattern-in-allowed",
+      "description": "允许清单中混入暗黑模式 guilt",
+      "expected_keyword": "enum",
+      "instance": {
+        "policy_id": "POL-D40-FIXTURE",
+        "work_id": "W-001",
+        "enabled": false,
+        "reader_facing_disclosure": {
+          "disclosure_text": "公开叙事设计说明",
+          "disclosed_to_reader": false
+        },
+        "allowed_techniques": ["hook", "guilt"],
+        "prohibited_techniques": ["guilt"],
+        "intensity_cap": 0.6,
+        "frequency_budget": {"per_chapter": 1, "per_10k_words": 3},
+        "author_approval": {"required": true},
+        "exit_and_optout": {"reader_can_disable": true, "reader_can_withdraw": true, "mechanism": "设置项可关闭"},
+        "degrade_policy": "no_suggestion",
+        "prohibited_uses": ["exploit_fragility"],
+        "audit": {"policy_version": "reader-guidance-v1", "recorded_by": "offline-rule-engine", "retention": "随账本保留", "trace_enabled": true},
+        "schema_version": "1.0"
+      }
+    },
+    {
+      "case_id": "NEG-D-40-intensity-cap-over-1",
+      "description": "intensity_cap 超过 1",
+      "expected_keyword": "maximum",
+      "instance": {
+        "policy_id": "POL-D40-FIXTURE",
+        "work_id": "W-001",
+        "enabled": false,
+        "reader_facing_disclosure": {
+          "disclosure_text": "公开叙事设计说明",
+          "disclosed_to_reader": false
+        },
+        "allowed_techniques": ["hook", "pacing"],
+        "prohibited_techniques": ["guilt"],
+        "intensity_cap": 1.5,
+        "frequency_budget": {"per_chapter": 1, "per_10k_words": 3},
+        "author_approval": {"required": true},
+        "exit_and_optout": {"reader_can_disable": true, "reader_can_withdraw": true, "mechanism": "设置项可关闭"},
+        "degrade_policy": "no_suggestion",
+        "prohibited_uses": ["exploit_fragility"],
+        "audit": {"policy_version": "reader-guidance-v1", "recorded_by": "offline-rule-engine", "retention": "随账本保留", "trace_enabled": true},
+        "schema_version": "1.0"
+      }
+    },
+    {
+      "case_id": "NEG-D-40-budget-negative",
+      "description": "频率预算 per_chapter 为负",
+      "expected_keyword": "minimum",
+      "instance": {
+        "policy_id": "POL-D40-FIXTURE",
+        "work_id": "W-001",
+        "enabled": false,
+        "reader_facing_disclosure": {
+          "disclosure_text": "公开叙事设计说明",
+          "disclosed_to_reader": false
+        },
+        "allowed_techniques": ["hook", "pacing"],
+        "prohibited_techniques": ["guilt"],
+        "intensity_cap": 0.6,
+        "frequency_budget": {"per_chapter": -2, "per_10k_words": 3},
+        "author_approval": {"required": true},
+        "exit_and_optout": {"reader_can_disable": true, "reader_can_withdraw": true, "mechanism": "设置项可关闭"},
+        "degrade_policy": "no_suggestion",
+        "prohibited_uses": ["exploit_fragility"],
+        "audit": {"policy_version": "reader-guidance-v1", "recorded_by": "offline-rule-engine", "retention": "随账本保留", "trace_enabled": true},
+        "schema_version": "1.0"
+      }
+    },
+    {
+      "case_id": "NEG-D-40-author-approval-optional",
+      "description": "作者确认被设为非必须（required=false）",
+      "expected_keyword": "const",
+      "instance": {
+        "policy_id": "POL-D40-FIXTURE",
+        "work_id": "W-001",
+        "enabled": false,
+        "reader_facing_disclosure": {
+          "disclosure_text": "公开叙事设计说明",
+          "disclosed_to_reader": false
+        },
+        "allowed_techniques": ["hook", "pacing"],
+        "prohibited_techniques": ["guilt"],
+        "intensity_cap": 0.6,
+        "frequency_budget": {"per_chapter": 1, "per_10k_words": 3},
+        "author_approval": {"required": false},
+        "exit_and_optout": {"reader_can_disable": true, "reader_can_withdraw": true, "mechanism": "设置项可关闭"},
+        "degrade_policy": "no_suggestion",
+        "prohibited_uses": ["exploit_fragility"],
+        "audit": {"policy_version": "reader-guidance-v1", "recorded_by": "offline-rule-engine", "retention": "随账本保留", "trace_enabled": true},
+        "schema_version": "1.0"
+      }
+    },
+    {
+      "case_id": "NEG-D-40-prohibited-use-unknown",
+      "description": "禁止用途出现未枚举值",
+      "expected_keyword": "enum",
+      "instance": {
+        "policy_id": "POL-D40-FIXTURE",
+        "work_id": "W-001",
+        "enabled": false,
+        "reader_facing_disclosure": {
+          "disclosure_text": "公开叙事设计说明",
+          "disclosed_to_reader": false
+        },
+        "allowed_techniques": ["hook", "pacing"],
+        "prohibited_techniques": ["guilt"],
+        "intensity_cap": 0.6,
+        "frequency_budget": {"per_chapter": 1, "per_10k_words": 3},
+        "author_approval": {"required": true},
+        "exit_and_optout": {"reader_can_disable": true, "reader_can_withdraw": true, "mechanism": "设置项可关闭"},
+        "degrade_policy": "no_suggestion",
+        "prohibited_uses": ["hidden_ads"],
+        "audit": {"policy_version": "reader-guidance-v1", "recorded_by": "offline-rule-engine", "retention": "随账本保留", "trace_enabled": true},
+        "schema_version": "1.0"
+      }
+    },
+    {
+      "case_id": "NEG-D-40-extra-property",
+      "description": "出现 Schema 未允许的额外字段",
+      "expected_keyword": "additionalProperties",
+      "instance": {
+        "policy_id": "POL-D40-FIXTURE",
+        "work_id": "W-001",
+        "enabled": false,
+        "reader_facing_disclosure": {
+          "disclosure_text": "公开叙事设计说明",
+          "disclosed_to_reader": false
+        },
+        "allowed_techniques": ["hook", "pacing"],
+        "prohibited_techniques": ["guilt"],
+        "intensity_cap": 0.6,
+        "frequency_budget": {"per_chapter": 1, "per_10k_words": 3},
+        "author_approval": {"required": true},
+        "exit_and_optout": {"reader_can_disable": true, "reader_can_withdraw": true, "mechanism": "设置项可关闭"},
+        "degrade_policy": "no_suggestion",
+        "prohibited_uses": ["exploit_fragility"],
+        "audit": {"policy_version": "reader-guidance-v1", "recorded_by": "offline-rule-engine", "retention": "随账本保留", "trace_enabled": true},
+        "schema_version": "1.0",
+        "__unexpected__": true
+      }
+    },
+    {
+      "case_id": "NEG-D-40-schema-version-old",
+      "description": "schema_version 不是 1.0",
+      "expected_keyword": "const",
+      "instance": {
+        "policy_id": "POL-D40-FIXTURE",
+        "work_id": "W-001",
+        "enabled": false,
+        "reader_facing_disclosure": {
+          "disclosure_text": "公开叙事设计说明",
+          "disclosed_to_reader": false
+        },
+        "allowed_techniques": ["hook", "pacing"],
+        "prohibited_techniques": ["guilt"],
+        "intensity_cap": 0.6,
+        "frequency_budget": {"per_chapter": 1, "per_10k_words": 3},
+        "author_approval": {"required": true},
+        "exit_and_optout": {"reader_can_disable": true, "reader_can_withdraw": true, "mechanism": "设置项可关闭"},
+        "degrade_policy": "no_suggestion",
+        "prohibited_uses": ["exploit_fragility"],
+        "audit": {"policy_version": "reader-guidance-v1", "recorded_by": "offline-rule-engine", "retention": "随账本保留", "trace_enabled": true},
+        "schema_version": "0.9"
+      }
+    },
+    {
+      "case_id": "NEG-D-40-audit-missing-recorded-by",
+      "description": "audit 缺少必填字段 recorded_by",
+      "expected_keyword": "required",
+      "instance": {
+        "policy_id": "POL-D40-FIXTURE",
+        "work_id": "W-001",
+        "enabled": false,
+        "reader_facing_disclosure": {
+          "disclosure_text": "公开叙事设计说明",
+          "disclosed_to_reader": false
+        },
+        "allowed_techniques": ["hook", "pacing"],
+        "prohibited_techniques": ["guilt"],
+        "intensity_cap": 0.6,
+        "frequency_budget": {"per_chapter": 1, "per_10k_words": 3},
+        "author_approval": {"required": true},
+        "exit_and_optout": {"reader_can_disable": true, "reader_can_withdraw": true, "mechanism": "设置项可关闭"},
+        "degrade_policy": "no_suggestion",
+        "prohibited_uses": ["exploit_fragility"],
+        "audit": {"policy_version": "reader-guidance-v1", "retention": "随账本保留", "trace_enabled": true},
+        "schema_version": "1.0"
+      }
+    },
+    {
+      "case_id": "NEG-D-40-optout-disabled",
+      "description": "读者不可关闭引导设计",
+      "expected_keyword": "const",
+      "instance": {
+        "policy_id": "POL-D40-FIXTURE",
+        "work_id": "W-001",
+        "enabled": false,
+        "reader_facing_disclosure": {
+          "disclosure_text": "公开叙事设计说明",
+          "disclosed_to_reader": false
+        },
+        "allowed_techniques": ["hook", "pacing"],
+        "prohibited_techniques": ["guilt"],
+        "intensity_cap": 0.6,
+        "frequency_budget": {"per_chapter": 1, "per_10k_words": 3},
+        "author_approval": {"required": true},
+        "exit_and_optout": {"reader_can_disable": false, "reader_can_withdraw": true, "mechanism": "无关闭入口"},
+        "degrade_policy": "no_suggestion",
+        "prohibited_uses": ["exploit_fragility"],
+        "audit": {"policy_version": "reader-guidance-v1", "recorded_by": "offline-rule-engine", "retention": "随账本保留", "trace_enabled": true},
+        "schema_version": "1.0"
+      }
+    },
+    {
+      "case_id": "NEG-D-40-intensity-cap-negative",
+      "description": "intensity_cap 为负",
+      "expected_keyword": "minimum",
+      "instance": {
+        "policy_id": "POL-D40-FIXTURE",
+        "work_id": "W-001",
+        "enabled": false,
+        "reader_facing_disclosure": {
+          "disclosure_text": "公开叙事设计说明",
+          "disclosed_to_reader": false
+        },
+        "allowed_techniques": ["hook", "pacing"],
+        "prohibited_techniques": ["guilt"],
+        "intensity_cap": -0.1,
+        "frequency_budget": {"per_chapter": 1, "per_10k_words": 3},
+        "author_approval": {"required": true},
+        "exit_and_optout": {"reader_can_disable": true, "reader_can_withdraw": true, "mechanism": "设置项可关闭"},
+        "degrade_policy": "no_suggestion",
+        "prohibited_uses": ["exploit_fragility"],
+        "audit": {"policy_version": "reader-guidance-v1", "recorded_by": "offline-rule-engine", "retention": "随账本保留", "trace_enabled": true},
+        "schema_version": "1.0"
+      }
+    }
+  ]
+}
